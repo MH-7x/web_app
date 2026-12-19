@@ -4,12 +4,11 @@ import { logActivity } from "@/lib/client-activity"
 import { db } from "@/lib/db"
 import { dateKey } from "@/lib/gbp-posts-types"
 import { getCalendarDetail } from "@/lib/social"
-import { calendarGone, fail, handleError, requireSession } from "@/lib/social-api"
-import { isCalendarBeingWritten } from "@/lib/social-jobs"
+import { calendarGone, handleError, requireSession } from "@/lib/social-api"
 
 type Ctx = { params: Promise<{ id: string }> }
 
-/** A calendar with all its posts, by date. */
+/** Get a single calendar with all its posts, ordered by postDate asc then postNumber asc. */
 export async function GET(_request: Request, { params }: Ctx) {
   const denied = await requireSession()
   if (denied) return denied
@@ -22,20 +21,23 @@ export async function GET(_request: Request, { params }: Ctx) {
   }
 }
 
-/** Delete a calendar and every post in it. */
+/** Delete a calendar and all its posts (cascade). */
 export async function DELETE(_request: Request, { params }: Ctx) {
   const denied = await requireSession()
   if (denied) return denied
   try {
     const { id } = await params
-    const row = await db.socialCalendar.findUnique({ where: { id }, select: { clientId: true, startDate: true, endDate: true, _count: { select: { posts: true } } } })
+    const row = await db.socialCalendar.findUnique({
+      where: { id },
+      select: { clientId: true, startDate: true, endDate: true, _count: { select: { posts: true } } },
+    })
     if (!row) return calendarGone()
-    if (isCalendarBeingWritten(id)) return fail("This calendar is still being written. Wait for it to finish, then delete it.", 409)
-    await db.socialCalendar.deleteMany({ where: { id } })
+
+    await db.socialCalendar.delete({ where: { id } })
     await logActivity(row.clientId, {
       type: "social",
       subtype: "deleted",
-      description: `Deleted social media calendar ${dateKey(row.startDate)} to ${dateKey(row.endDate)} (${row._count.posts} posts)`,
+      description: `Deleted social calendar ${dateKey(row.startDate)} to ${dateKey(row.endDate)} (${row._count.posts} posts)`,
       linkTo: "/social",
     })
     return NextResponse.json({ ok: true })

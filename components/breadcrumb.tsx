@@ -28,10 +28,15 @@ export function Breadcrumb() {
   const crumbs: { label: string; href: string }[] = []
   segments.forEach((segment, i) => {
     const href = `/${segments.slice(0, i + 1).join("/")}`
-    // /clients/<id> is an opaque id
+    // /clients/<id>, /proposals/<id>, /social/<id> are opaque ids
     if (segments[0] === "clients" && i === 1 && segment !== "new") crumbs.push({ label: "Client Details", href })
     else if (segments[0] === "proposals" && i === 1 && segment !== "new") crumbs.push({ label: "Project", href })
-    else if (segment === "new") crumbs.push({ label: segments[0] === "proposals" ? "New Project" : "Add Client", href })
+    else if (segments[0] === "social" && i === 1 && segment !== "new") crumbs.push({ label: "Calendar Details", href })
+    else if (segment === "new")
+      crumbs.push({
+        label: segments[0] === "proposals" ? "New Project" : segments[0] === "social" ? "New Calendar" : "Add Client",
+        href,
+      })
     else crumbs.push({ label: LABELS[segment] ?? segment, href })
   })
 

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 import { getSession } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { fail } from "@/lib/gbp-posts-api"
-import { postInclude, toPostDTO } from "@/lib/social"
+import { toPostDTO } from "@/lib/social"
 
 export { asObject, fail, handleError, readJson } from "@/lib/gbp-posts-api"
 
@@ -12,9 +12,9 @@ export async function requireSession() {
   return (await getSession()) ? null : NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 }
 
-/** A post with its pillar, or a 404 response. */
+/** Find a post by id. */
 export async function findPost(id: string) {
-  const row = await db.socialPost.findUnique({ where: { id }, include: postInclude })
+  const row = await db.socialPost.findUnique({ where: { id } })
   return row ? { row, dto: toPostDTO(row) } : null
 }
 
