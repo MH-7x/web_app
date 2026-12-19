@@ -26,6 +26,7 @@ const NAV = [
   { href: "/content", label: "Content", icon: FileText },
   { href: "/ads", label: "Facebook Ads", icon: Megaphone },
   { href: "/gbp-posts", label: "GBP Posts", icon: CalendarDays },
+  { href: "/social", label: "Social Calendar", icon: CalendarDays },
   { href: "/reviews", label: "Reviews", icon: MessageCircle },
   { href: "/seo", label: "SEO Audit", icon: Search },
   { href: "/citations", label: "Citations", icon: Link2 },

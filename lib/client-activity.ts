@@ -28,9 +28,23 @@ const monthName = (key: string) => {
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" })
 }
 
-/** Everything the dashboard has done for one client, newest first. Reads existing tables only. */
+/**
+ * Record something done for a client that no other table keeps track of (editing a social post, exporting a calendar...).
+ * It never throws: a failed log line must not fail the action it describes.
+ */
+export async function logActivity(clientId: string, entry: { type: "social"; subtype: string; description: string; linkTo?: string; metadata?: Record<string, unknown> }) {
+  try {
+    await db.clientActivityLog.create({
+      data: { clientId, type: entry.type, subtype: entry.subtype, description: entry.description.slice(0, 300), linkTo: entry.linkTo ?? null, metadata: JSON.stringify(entry.metadata ?? {}) },
+    })
+  } catch (error) {
+    console.error("[activity] could not log", error instanceof Error ? error.message : error)
+  }
+}
+
+/** Everything the dashboard has done for one client, newest first: derived from the content tables, plus the logged entries. */
 export async function getClientActivity(clientId: string): Promise<ActivityItem[]> {
-  const [content, audits, posts] = await Promise.all([
+  const [content, audits, posts, logged] = await Promise.all([
     db.generatedContent.findMany({
       where: { clientId },
       orderBy: { createdAt: "desc" },
@@ -44,9 +58,20 @@ export async function getClientActivity(clientId: string): Promise<ActivityItem[
       take: PER_SOURCE * 3,
       select: { id: true, scheduledDate: true, category: true, status: true, publishedAt: true, createdAt: true },
     }),
+    db.clientActivityLog.findMany({ where: { clientId }, orderBy: { createdAt: "desc" }, take: PER_SOURCE }),
   ])
 
   const items: ActivityItem[] = []
+
+  for (const row of logged) {
+    let metadata: Record<string, unknown> = {}
+    try {
+      metadata = asRecord(JSON.parse(row.metadata))
+    } catch {
+      // a malformed metadata column only loses the extras
+    }
+    items.push({ id: `log-${row.id}`, type: "social", subtype: row.subtype, description: row.description, date: row.createdAt.toISOString(), linkTo: row.linkTo, metadata })
+  }
 
   for (const row of content) {
     const ads = ADS_TYPES.has(row.type)

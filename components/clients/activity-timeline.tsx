@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar, FileText, History, Search, Target, type LucideIcon } from "lucide-react"
+import { Calendar, FileText, History, Search, Share2, Target, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 
@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/empty-state"
 import { ACTIVITY_FILTERS, type ActivityItem, type ActivityType } from "@/lib/client-activity-types"
 import { cn } from "@/lib/utils"
 
-const ICONS: Record<ActivityType, LucideIcon> = { content: FileText, ads: Target, gbp: Calendar, audit: Search }
+const ICONS: Record<ActivityType, LucideIcon> = { content: FileText, ads: Target, gbp: Calendar, audit: Search, social: Share2 }
 
 type State = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; items: ActivityItem[] }
 

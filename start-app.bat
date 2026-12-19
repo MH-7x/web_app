@@ -44,7 +44,8 @@ echo  Leave this window open while you work. Close it, or press Ctrl+C, to stop 
 echo.
 
 rem Open the browser once the app answers. Set NO_BROWSER=1 to skip this.
-if not defined NO_BROWSER start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for ($i = 0; $i -lt 120; $i++) { try { Invoke-WebRequest -Uri http://localhost:3000/login -UseBasicParsing -TimeoutSec 3 | Out-Null; Start-Process http://localhost:3000; break } catch { Start-Sleep -Seconds 1 } }"
+rem No /b here: it would share this console, and -WindowStyle Hidden would then hide this window.
+if not defined NO_BROWSER start "" powershell -NoProfile -WindowStyle Hidden -Command "for ($i = 0; $i -lt 120; $i++) { try { Invoke-WebRequest -Uri http://localhost:3000/login -UseBasicParsing -TimeoutSec 3 | Out-Null; Start-Process http://localhost:3000; break } catch { Start-Sleep -Seconds 1 } }"
 
 call pnpm dev
 

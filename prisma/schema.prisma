@@ -41,6 +41,10 @@ model Client {
   reviews        Review[]
   citations           ClientCitation[]
   citationCompetitors CitationCompetitor[]
+  contentPillars      ContentPillar[]
+  socialCalendars     SocialCalendar[]
+  socialPosts         SocialPost[]
+  activityLog         ClientActivityLog[]
 }
 
 model GeneratedContent {
@@ -258,6 +262,88 @@ model CitationCompetitor {
   updatedAt DateTime @updatedAt
 
   @@index([clientId])
+}
+
+/// A reusable content theme for a client's social posts ("Tips & Education", "Social Proof"...).
+model ContentPillar {
+  id          String       @id @default(cuid())
+  clientId    String
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name        String
+  description String? // what kind of posts fall here
+  color       String? // hex colour used for the dots on the calendar
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  posts       SocialPost[]
+
+  @@index([clientId])
+}
+
+/// One generation batch of Facebook + Instagram posts ("3 months of content for Al Afnan").
+model SocialCalendar {
+  id          String       @id @default(cuid())
+  clientId    String
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  language    String       @default("en") // en, ar
+  months      Int // how many months were requested
+  startDate   DateTime // first post date
+  endDate     DateTime // last post date
+  keywords    String // JSON array of the keywords used
+  pillars     String // JSON array of the pillar names used
+  status      String       @default("draft") // draft, reviewing, approved, exported
+  postingDays String       @default("[0,2,4]") // JSON array of weekday indices (0 = Sunday)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  posts       SocialPost[]
+
+  @@index([clientId, createdAt])
+}
+
+/// One generated social post: caption, hashtags, banner headline and an image prompt, scheduled for a day and time.
+model SocialPost {
+  id               String         @id @default(cuid())
+  calendarId       String
+  calendar         SocialCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  clientId         String
+  client           Client         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  pillarId         String?
+  pillar           ContentPillar? @relation(fields: [pillarId], references: [id])
+  weekNumber       Int // week 1, 2, 3... of the calendar
+  postDate         DateTime // scheduled publish day
+  postTime         String // "10:00", "18:30"
+  platform         String         @default("both") // facebook, instagram, both
+  language         String         @default("en")
+  caption          String // full post text with the keywords worked in
+  hashtags         String // space-separated
+  headline         String // 3-8 word banner headline
+  imagePrompt      String // image brief for a designer or an image model
+  primaryKeyword   String // the keyword placed in the first line
+  locationKeywords String? // JSON array of the location keywords used
+  status           String         @default("draft") // draft, approved, humanized, exported
+  humanizedCaption String? // the caption after the Humanizer pass
+  isEdited         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([calendarId, postDate])
+  @@index([clientId])
+  @@index([pillarId])
+}
+
+/// Things done for a client that no other table records (editing a social post, exporting a calendar...), shown on the
+/// client's activity timeline next to what is derived from the other tables.
+model ClientActivityLog {
+  id          String   @id @default(cuid())
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type        String // social
+  subtype     String? // generated, edited, regenerated, approved, exported, humanized
+  description String
+  linkTo      String?
+  metadata    String   @default("{}") // JSON
+  createdAt   DateTime @default(now())
+
+  @@index([clientId, createdAt])
 }
 
 /// A person who can log in. The first one is created by the /setup wizard as "super_admin"; the rest are "admin".

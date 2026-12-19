@@ -11,6 +11,7 @@ const LABELS: Record<string, string> = {
   content: "Content",
   ads: "Facebook Ads",
   "gbp-posts": "GBP Posts",
+  social: "Social Calendar",
   reviews: "Reviews",
   seo: "SEO Audit",
   citations: "Citations",

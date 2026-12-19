@@ -1,4 +1,4 @@
-export type ActivityType = "content" | "ads" | "gbp" | "audit"
+export type ActivityType = "content" | "ads" | "gbp" | "audit" | "social"
 
 export type ActivityItem = {
   id: string
@@ -18,5 +18,6 @@ export const ACTIVITY_FILTERS: { value: "all" | ActivityType; label: string }[] 
   { value: "content", label: "Content" },
   { value: "ads", label: "Ads" },
   { value: "gbp", label: "GBP Posts" },
+  { value: "social", label: "Social" },
   { value: "audit", label: "Audits" },
 ]

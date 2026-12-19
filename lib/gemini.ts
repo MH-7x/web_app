@@ -149,9 +149,9 @@ export async function generateText(prompt: string, { systemInstruction, temperat
 }
 
 /** One-shot generation constrained to a JSON schema; returns the parsed value. */
-export async function generateJSON<T>(prompt: string, schema: ResponseSchema, { systemInstruction, temperature }: GenerateOptions = {}) {
+export async function generateJSON<T>(prompt: string, schema: ResponseSchema, { systemInstruction, temperature, timeoutMs }: GenerateOptions = {}) {
   return withRetry(async () => {
-    const result = await (await getGeminiModel({ systemInstruction, temperature, json: { schema } })).generateContent(sanitizePrompt(prompt))
+    const result = await (await getGeminiModel({ systemInstruction, temperature, timeoutMs, json: { schema } })).generateContent(sanitizePrompt(prompt))
     const text = result.response.text().trim()
     try {
       return JSON.parse(text) as T

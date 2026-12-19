@@ -47,6 +47,17 @@ web_app
 │  │  │  │  └─ route.ts
 │  │  │  └─ [id]
 │  │  │     └─ route.ts
+│  │  ├─ auth
+│  │  │  ├─ login
+│  │  │  │  └─ route.ts
+│  │  │  ├─ logout
+│  │  │  │  └─ route.ts
+│  │  │  ├─ me
+│  │  │  │  └─ route.ts
+│  │  │  ├─ reset-password
+│  │  │  │  └─ route.ts
+│  │  │  └─ setup
+│  │  │     └─ route.ts
 │  │  ├─ citations
 │  │  │  └─ sources
 │  │  │     └─ route.ts
@@ -170,13 +181,19 @@ web_app
 │  │     │  └─ route.ts
 │  │     ├─ models
 │  │     │  └─ route.ts
-│  │     └─ prompts
-│  │        └─ [name]
-│  │           ├─ reset
-│  │           │  └─ route.ts
-│  │           ├─ route.ts
-│  │           └─ test
-│  │              └─ route.ts
+│  │     ├─ prompts
+│  │     │  └─ [name]
+│  │     │     ├─ reset
+│  │     │     │  └─ route.ts
+│  │     │     ├─ route.ts
+│  │     │     └─ test
+│  │     │        └─ route.ts
+│  │     ├─ sessions
+│  │     │  └─ route.ts
+│  │     └─ users
+│  │        ├─ route.ts
+│  │        └─ [id]
+│  │           └─ route.ts
 │  ├─ citations
 │  │  └─ page.tsx
 │  ├─ clients
@@ -201,6 +218,8 @@ web_app
 │  ├─ keywords
 │  │  └─ page.tsx
 │  ├─ layout.tsx
+│  ├─ login
+│  │  └─ page.tsx
 │  ├─ not-found.tsx
 │  ├─ page.tsx
 │  ├─ proposals
@@ -217,7 +236,9 @@ web_app
 │  │  └─ page.tsx
 │  ├─ seo
 │  │  └─ page.tsx
-│  └─ settings
+│  ├─ settings
+│  │  └─ page.tsx
+│  └─ setup
 │     └─ page.tsx
 ├─ components
 │  ├─ ads
@@ -225,6 +246,12 @@ web_app
 │  │  ├─ parts.tsx
 │  │  ├─ use-ads-generator.ts
 │  │  └─ workspace.tsx
+│  ├─ auth
+│  │  ├─ auth-api.ts
+│  │  ├─ auth-card.tsx
+│  │  ├─ forgot-password-dialog.tsx
+│  │  ├─ login-form.tsx
+│  │  └─ setup-form.tsx
 │  ├─ breadcrumb.tsx
 │  ├─ category-badge.tsx
 │  ├─ citations
@@ -287,6 +314,7 @@ web_app
 │  │  ├─ keyword-table.tsx
 │  │  ├─ summary-cards.tsx
 │  │  └─ workspace.tsx
+│  ├─ local-only-notice.tsx
 │  ├─ network-error-shim.tsx
 │  ├─ proposals
 │  │  ├─ project-form.tsx
@@ -315,20 +343,23 @@ web_app
 │  │  ├─ api-keys-tab.tsx
 │  │  ├─ general-tab.tsx
 │  │  ├─ prompts-tab.tsx
+│  │  ├─ session-log-tab.tsx
+│  │  ├─ users-tab.tsx
 │  │  └─ workspace.tsx
 │  ├─ sidebar.tsx
 │  ├─ skeletons.tsx
 │  ├─ theme-toggle.tsx
 │  ├─ topbar.tsx
-│  └─ ui
-│     ├─ alert-dialog.tsx
-│     ├─ badge.tsx
-│     ├─ button.tsx
-│     ├─ card.tsx
-│     ├─ dialog.tsx
-│     ├─ input.tsx
-│     ├─ popover.tsx
-│     └─ sonner.tsx
+│  ├─ ui
+│  │  ├─ alert-dialog.tsx
+│  │  ├─ badge.tsx
+│  │  ├─ button.tsx
+│  │  ├─ card.tsx
+│  │  ├─ dialog.tsx
+│  │  ├─ input.tsx
+│  │  ├─ popover.tsx
+│  │  └─ sonner.tsx
+│  └─ user-menu.tsx
 ├─ components.json
 ├─ eslint.config.mjs
 ├─ lib
@@ -336,6 +367,7 @@ web_app
 │  ├─ activity.ts
 │  ├─ ads-api.ts
 │  ├─ ads-types.ts
+│  ├─ app-config.ts
 │  ├─ audit
 │  │  ├─ browser.ts
 │  │  ├─ checks
@@ -370,6 +402,8 @@ web_app
 │  │  ├─ site-probes.ts
 │  │  ├─ text.ts
 │  │  └─ types.ts
+│  ├─ auth-token.ts
+│  ├─ auth.ts
 │  ├─ business-types.ts
 │  ├─ citation-sources-seed.ts
 │  ├─ citations-types.ts
@@ -389,7 +423,6 @@ web_app
 │  ├─ db.ts
 │  ├─ diff.ts
 │  ├─ download.ts
-│  ├─ env-file.ts
 │  ├─ format.ts
 │  ├─ gbp-api.ts
 │  ├─ gbp-jobs.ts
@@ -419,10 +452,13 @@ web_app
 │  ├─ landing-page-types.ts
 │  ├─ landing-requirements.ts
 │  ├─ link-check.ts
+│  ├─ live.ts
 │  ├─ onboarding-checklist-types.ts
 │  ├─ onboarding-checklist.ts
 │  ├─ onboarding-templates.ts
 │  ├─ onboarding.ts
+│  ├─ password-rules.ts
+│  ├─ password.ts
 │  ├─ places-api.ts
 │  ├─ prompts
 │  │  ├─ fb-examples.ts
@@ -437,10 +473,14 @@ web_app
 │  ├─ proposal-text.ts
 │  ├─ proposals-types.ts
 │  ├─ proposals.ts
+│  ├─ rate-limit.ts
 │  ├─ reports-types.ts
 │  ├─ review-import.ts
 │  ├─ reviews-types.ts
 │  ├─ reviews.ts
+│  ├─ roles.ts
+│  ├─ secret-box.ts
+│  ├─ security-questions.ts
 │  ├─ settings.ts
 │  └─ utils.ts
 ├─ next.config.ts
@@ -448,8 +488,15 @@ web_app
 ├─ pnpm-lock.yaml
 ├─ pnpm-workspace.yaml
 ├─ prisma
+│  ├─ migrations
+│  │  ├─ 20261029000000_init
+│  │  │  └─ migration.sql
+│  │  ├─ 20261030000000_rate_limit
+│  │  │  └─ migration.sql
+│  │  └─ migration_lock.toml
 │  └─ schema.prisma
 ├─ prisma.config.ts
+├─ proxy.ts
 ├─ public
 │  ├─ file.svg
 │  ├─ globe.svg
@@ -459,6 +506,7 @@ web_app
 │  ├─ vercel.svg
 │  └─ window.svg
 ├─ README.md
+├─ start-app.bat
 └─ tsconfig.json
 
 ```
