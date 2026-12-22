@@ -10,10 +10,10 @@ import {
   LangCard,
   LanguageToggle,
   OutputPlaceholder,
-  confirmDiscard,
   langsIn,
   textDir,
 } from "@/components/content/parts"
+import { useConfirmDiscard } from "@/components/confirm-dialog"
 import { useGenerator } from "@/components/content/use-generator"
 import type { WorkspaceClient } from "@/components/content/workspace"
 import { Input, Textarea } from "@/components/ui/input"
@@ -29,13 +29,14 @@ import { cn } from "@/lib/utils"
 
 export function MetaPanel({ client }: { client: WorkspaceClient }) {
   const g = useGenerator("meta", client.id)
+  const { confirmDiscard, confirmDialog } = useConfirmDiscard()
   const [language, setLanguage] = useState<Language>("en")
   const [pages, setPages] = useState<string[]>(["home", "services"])
 
   const choices = metaPageChoices(client)
 
-  const run = () => {
-    if (pages.length && confirmDiscard(g.dirty)) void g.generate(language, { pages })
+  const run = async () => {
+    if (pages.length && (await confirmDiscard(g.dirty))) void g.generate(language, { pages })
   }
 
   function update(lang: "en" | "ar", index: number, patch: Partial<MetaEntry>) {
@@ -44,6 +45,7 @@ export function MetaPanel({ client }: { client: WorkspaceClient }) {
 
   return (
     <div className="space-y-5">
+      {confirmDialog}
       <div className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Pages</legend>

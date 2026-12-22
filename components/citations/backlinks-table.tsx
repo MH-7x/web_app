@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { BacklinkDialog } from "@/components/citations/backlink-dialog"
 import { LinkStatusBadge } from "@/components/citations/parts"
+import { useConfirm } from "@/components/confirm-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -22,6 +23,7 @@ const createdOn = (iso: string | null) => (iso ? new Date(iso).toLocaleDateStrin
 
 /** Backlink sources for one client: just the link, whether it is live, and when it was created. No name/address/phone checks. */
 export function BacklinksTable({ clientId, citations, onReplace }: { clientId: string; citations: CitationDTO[]; onReplace: (next: CitationDTO) => void }) {
+  const { confirm, confirmDialog } = useConfirm()
   const [filter, setFilter] = useState<Filter>("all")
   const [editing, setEditing] = useState<CitationDTO | null>(null)
   /** ids with a request in flight, so each row's buttons can show progress */
@@ -72,13 +74,20 @@ export function BacklinksTable({ clientId, citations, onReplace }: { clientId: s
     }
   }
 
-  function remove(c: CitationDTO) {
-    if (!window.confirm(`Clear the ${c.source.name} link? The URL and status are removed and the source goes back to "Not created".`)) return
+  async function remove(c: CitationDTO) {
+    const confirmed = await confirm({
+      title: `Clear the ${c.source.name} link?`,
+      description: 'The URL and status are removed and the source goes back to "Not created".',
+      confirmLabel: "Clear link",
+      destructive: true,
+    })
+    if (!confirmed) return
     void save(c, { linkUrl: "", linkStatus: "" }, `${c.source.name} link cleared`)
   }
 
   return (
     <Card className="overflow-hidden">
+      {confirmDialog}
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3" role="group" aria-label="Filter backlinks by status">
         {FILTERS.map((f) => {
           const count = f === "all" ? rows.length : rows.filter((c) => statusOf(c) === f).length

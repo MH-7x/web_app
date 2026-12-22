@@ -9,10 +9,10 @@ import {
   LangCard,
   LanguageToggle,
   OutputPlaceholder,
-  confirmDiscard,
   langsIn,
   textDir,
 } from "@/components/content/parts"
+import { useConfirmDiscard } from "@/components/confirm-dialog"
 import { useGenerator } from "@/components/content/use-generator"
 import type { WorkspaceClient } from "@/components/content/workspace"
 import { Input, Label, Textarea } from "@/components/ui/input"
@@ -21,12 +21,13 @@ import { cn } from "@/lib/utils"
 
 export function FaqPanel({ client }: { client: WorkspaceClient }) {
   const g = useGenerator("faq", client.id)
+  const { confirmDiscard, confirmDialog } = useConfirmDiscard()
   const [language, setLanguage] = useState<Language>("en")
   const [count, setCount] = useState(FAQ_COUNT.default)
   const [topic, setTopic] = useState("")
 
-  const run = () => {
-    if (confirmDiscard(g.dirty)) void g.generate(language, { count, topic: topic.trim() })
+  const run = async () => {
+    if (await confirmDiscard(g.dirty)) void g.generate(language, { count, topic: topic.trim() })
   }
 
   function update(lang: "en" | "ar", index: number, patch: Partial<FaqItem>) {
@@ -35,6 +36,7 @@ export function FaqPanel({ client }: { client: WorkspaceClient }) {
 
   return (
     <div className="space-y-5">
+      {confirmDialog}
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
         <div className="space-y-1.5">
           <Label htmlFor="faq-count">

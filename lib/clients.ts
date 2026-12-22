@@ -1,4 +1,3 @@
-import { parseNotes } from "@/lib/client-notes"
 import { asOtherLinks, asRecord, asStringArray } from "@/lib/client-schema"
 import { DEFAULT_CATEGORY, PAGE_SIZE, isCategory, type ClientCategory } from "@/lib/constants"
 import { db } from "@/lib/db"
@@ -122,7 +121,6 @@ export async function getClient(id: string) {
       .map((t) => t.trim())
       .filter(Boolean),
     notes: client.notes ?? "",
-    quickNotes: parseNotes(client.clientNotes),
     checklist: checklistProgress(parseChecklist(client.onboardingChecklist)),
     companyProfile: client.companyProfile,
     facebookUrl: client.facebookUrl,

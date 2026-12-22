@@ -1,4 +1,5 @@
 import { Box, TriangleAlert } from "lucide-react"
+import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { Card } from "@/components/ui/card"
@@ -21,6 +22,14 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
           <h2 className="mb-5 text-base font-semibold">{title}</h2>
           {children}
         </Card>
+        <nav aria-label="Legal" className="flex justify-center gap-4 text-xs text-muted-foreground">
+          <Link href="/about" className="hover:text-foreground hover:underline">
+            About
+          </Link>
+          <Link href="/privacy" className="hover:text-foreground hover:underline">
+            Privacy Policy
+          </Link>
+        </nav>
       </div>
     </div>
   )

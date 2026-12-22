@@ -7,6 +7,7 @@ import { AdsActionBar, BatchToggle, LimitCounter, langName } from "@/components/
 import { useAdsGenerator } from "@/components/ads/use-ads-generator"
 import type { AdsClient } from "@/components/ads/workspace"
 import { ClientAvatar } from "@/components/client-avatar"
+import { useConfirmDiscard } from "@/components/confirm-dialog"
 import { ErrorNote, GenerateButton, LanguageToggle, OutputPlaceholder } from "@/components/content/parts"
 import { CopyButton } from "@/components/copy-button"
 import { Badge } from "@/components/ui/badge"
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils"
 
 export function FacebookPanel({ client }: { client: AdsClient }) {
   const g = useAdsGenerator(client.id)
+  const { confirmDiscard, confirmDialog } = useConfirmDiscard()
   const [emirate, setEmirate] = useState(client.emirate)
   const [batch, setBatch] = useState(false)
   const [language, setLanguage] = useState<Language>("en")
@@ -28,8 +30,8 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
   const [count, setCount] = useState(FB_COUNT.default)
   const [usedObjective, setUsedObjective] = useState<FbObjective>("messages")
 
-  function run() {
-    if (g.dirty && !window.confirm("You have unsaved edits that will be replaced. Generate anyway?")) return
+  async function run() {
+    if (!(await confirmDiscard(g.dirty))) return
     setUsedObjective(objective)
     void g.generate(language, { emirate, batch, objective, offer: offer.trim(), audience: audience.trim(), count })
   }
@@ -45,6 +47,7 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[22rem_1fr]">
+      {confirmDialog}
       <Card className="h-fit space-y-5 p-5">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <Megaphone className="size-4 text-muted-foreground" /> Ad Setup

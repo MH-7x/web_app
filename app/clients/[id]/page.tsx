@@ -28,7 +28,6 @@ import { ClientDetailSkeleton } from "@/components/skeletons"
 import { ClientAvatar } from "@/components/client-avatar"
 import { ActivityTimeline } from "@/components/clients/activity-timeline"
 import { OnboardingChecklist } from "@/components/clients/onboarding-checklist"
-import { QuickNotes } from "@/components/clients/quick-notes"
 import { MessageBuilder } from "@/components/clients/message-builder"
 import { CopyButton } from "@/components/copy-button"
 import { DeleteClientDialog } from "@/components/delete-client-dialog"
@@ -153,9 +152,6 @@ async function ClientDetailContent({
       ) : (
         <History clientId={client.id} total={stats.total} type={first(sp.type)} q={first(sp.q)} now={now} />
       )}
-
-      {/* outside the tab switch, so the notes stay one click away on every tab */}
-      <QuickNotes key={client.id} clientId={client.id} initialNotes={client.quickNotes} />
     </div>
   )
 }

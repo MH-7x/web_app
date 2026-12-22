@@ -10,10 +10,10 @@ import {
   LangCard,
   LanguageToggle,
   OutputPlaceholder,
-  confirmDiscard,
   langsIn,
   textDir,
 } from "@/components/content/parts"
+import { useConfirmDiscard } from "@/components/confirm-dialog"
 import { Markdown } from "@/components/content/markdown"
 import { useGenerator } from "@/components/content/use-generator"
 import type { WorkspaceClient } from "@/components/content/workspace"
@@ -25,6 +25,7 @@ const wordsIn = (text: string) => text.trim().split(/\s+/).filter(Boolean).lengt
 
 export function BlogPanel({ client }: { client: WorkspaceClient }) {
   const g = useGenerator("blog", client.id)
+  const { confirmDiscard, confirmDialog } = useConfirmDiscard()
   const [language, setLanguage] = useState<Language>("en")
   const [topic, setTopic] = useState("")
   const [keyword, setKeyword] = useState("")
@@ -32,13 +33,13 @@ export function BlogPanel({ client }: { client: WorkspaceClient }) {
   const [topicError, setTopicError] = useState(false)
   const [editing, setEditing] = useState<{ en: boolean; ar: boolean }>({ en: false, ar: false })
 
-  const run = () => {
+  const run = async () => {
     if (!topic.trim()) {
       setTopicError(true)
       return
     }
     setTopicError(false)
-    if (confirmDiscard(g.dirty)) void g.generate(language, { topic: topic.trim(), keyword: keyword.trim(), wordCount })
+    if (await confirmDiscard(g.dirty)) void g.generate(language, { topic: topic.trim(), keyword: keyword.trim(), wordCount })
   }
 
   function update(lang: "en" | "ar", patch: Partial<BlogPost>) {
@@ -47,6 +48,7 @@ export function BlogPanel({ client }: { client: WorkspaceClient }) {
 
   return (
     <div className="space-y-5">
+      {confirmDialog}
       <div className="flex flex-wrap items-end gap-x-5 gap-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
         <div className="min-w-60 flex-1 space-y-1.5">
           <Label htmlFor="blog-topic">

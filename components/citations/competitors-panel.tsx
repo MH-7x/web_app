@@ -5,6 +5,7 @@ import { useId, useState } from "react"
 import { toast } from "sonner"
 
 import { Chip } from "@/components/citations/parts"
+import { useConfirm } from "@/components/confirm-dialog"
 import { ErrorNote } from "@/components/content/parts"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -28,6 +29,7 @@ export function CompetitorsPanel({
   onChange: (next: CompetitorDTO[]) => void
 }) {
   const id = useId()
+  const { confirm, confirmDialog } = useConfirm()
   const [open, setOpen] = useState(true)
   /** the competitor being edited, "new" for the add form, null when closed */
   const [editing, setEditing] = useState<CompetitorDTO | "new" | null>(null)
@@ -37,7 +39,13 @@ export function CompetitorsPanel({
   const rows = competitors.map((c) => compareCompetitor(c, citations)).sort((a, b) => b.listedOn - a.listedOn)
 
   async function remove(c: CompetitorDTO) {
-    if (!window.confirm(`Stop tracking ${c.name}?`)) return
+    const confirmed = await confirm({
+      title: `Stop tracking ${c.name}?`,
+      description: "The competitor and its directory list are removed from this client.",
+      confirmLabel: "Stop tracking",
+      destructive: true,
+    })
+    if (!confirmed) return
     try {
       const res = await fetch(`/api/clients/${clientId}/citations/competitors?competitorId=${encodeURIComponent(c.id)}`, { method: "DELETE" })
       if (!res.ok) throw new Error(`Request failed (${res.status}).`)
@@ -49,6 +57,7 @@ export function CompetitorsPanel({
 
   return (
     <Card className="overflow-hidden">
+      {confirmDialog}
       <div className="flex items-center gap-3 px-5 py-4">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Swords className="size-5 text-muted-foreground" />

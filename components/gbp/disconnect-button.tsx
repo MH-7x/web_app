@@ -5,14 +5,22 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { toast } from "sonner"
+import { useConfirm } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
 
 export function DisconnectGbpButton({ clientId }: { clientId: string }) {
   const router = useRouter()
+  const { confirm, confirmDialog } = useConfirm()
   const [busy, setBusy] = useState(false)
 
   async function disconnect() {
-    if (!window.confirm("Disconnect Google Business Profile? Posts already published stay live on Google. You can connect again at any time.")) return
+    const confirmed = await confirm({
+      title: "Disconnect Google Business Profile?",
+      description: "Posts already published stay live on Google. You can connect again at any time.",
+      confirmLabel: "Disconnect",
+      destructive: true,
+    })
+    if (!confirmed) return
     setBusy(true)
     try {
       const res = await fetch(`/api/gbp-connect?clientId=${encodeURIComponent(clientId)}`, { method: "DELETE" })
@@ -27,8 +35,11 @@ export function DisconnectGbpButton({ clientId }: { clientId: string }) {
   }
 
   return (
-    <Button variant="outline" size="lg" onClick={disconnect} disabled={busy}>
-      {busy ? <Loader2 className="animate-spin" /> : <Unplug />} Disconnect
-    </Button>
+    <>
+      {confirmDialog}
+      <Button variant="outline" size="lg" onClick={disconnect} disabled={busy}>
+        {busy ? <Loader2 className="animate-spin" /> : <Unplug />} Disconnect
+      </Button>
+    </>
   )
 }

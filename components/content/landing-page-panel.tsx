@@ -7,8 +7,9 @@ import { toast } from "sonner"
 
 import { CompetitorInsights, type CompetitorAnalysis } from "@/components/content/competitor-insights"
 import { ComparisonCard, LandingPreview, SeoChecklist } from "@/components/content/landing-page-preview"
-import { ErrorNote, GenerateButton, LanguageToggle, OutputPlaceholder, confirmDiscard, langsIn } from "@/components/content/parts"
+import { ErrorNote, GenerateButton, LanguageToggle, OutputPlaceholder, langsIn } from "@/components/content/parts"
 import type { WorkspaceClient } from "@/components/content/workspace"
+import { useConfirmDiscard } from "@/components/confirm-dialog"
 import { CopyButton } from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
 import { Input, Label, Select, Textarea } from "@/components/ui/input"
@@ -24,6 +25,7 @@ const LANDING_LANGUAGES = ["en", "ar"] as const
 type LandingLanguage = (typeof LANDING_LANGUAGES)[number]
 
 export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
+  const { confirmDiscard, confirmDialog } = useConfirmDiscard()
   const [language, setLanguage] = useState<LandingLanguage>("en")
   const [primaryKeyword, setPrimaryKeyword] = useState("")
   const [secondary, setSecondary] = useState("")
@@ -108,7 +110,7 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
     if (secondaryKeywords.length > MAX_SECONDARY_KEYWORDS) return setKeywordError(`Use up to ${MAX_SECONDARY_KEYWORDS} secondary keywords.`)
     if (!subject) return setKeywordError(subjectMissing)
     setKeywordError(null)
-    if (!confirmDiscard(dirty)) return
+    if (!(await confirmDiscard(dirty))) return
 
     abort.current?.abort()
     const controller = new AbortController()
@@ -195,6 +197,7 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
 
   return (
     <div className="space-y-5">
+      {confirmDialog}
       <div
         role="note"
         className={cn(

@@ -17,6 +17,7 @@ import {
 import { getSession } from "@/lib/auth"
 import { ACTIVE_CLIENT_COOKIE, DEFAULT_CATEGORY, isCategory } from "@/lib/constants"
 import { db } from "@/lib/db"
+import { disconnect as disconnectGbp } from "@/lib/gbp-api"
 import { getDefaultChecklist } from "@/lib/onboarding-templates"
 
 export type ActionResult = { ok: false; errors: FieldErrors; message?: string }
@@ -155,6 +156,9 @@ export async function deleteClientAction(id: string, redirectTo?: string): Promi
   if (!session) return { ok: false, message: SIGNED_OUT }
   if (session.role !== "super_admin") return { ok: false, message: "Only the super admin can delete clients." }
   await db.client.deleteMany({ where: { id } }) // cascades to GeneratedContent; no throw if already gone
+  // GBPConnection has no relation to Client, so the cascade misses it. Without this its Google refresh token would stay
+  // valid in the database after the client is gone. disconnect() revokes the token at Google (best effort) and deletes the row.
+  await disconnectGbp(id)
   const jar = await cookies()
   if (jar.get(ACTIVE_CLIENT_COOKIE)?.value === id) jar.delete(ACTIVE_CLIENT_COOKIE)
   revalidatePath("/", "layout")

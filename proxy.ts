@@ -8,6 +8,7 @@ import {
   REFRESH_WITHIN_SECONDS,
   SESSION_COOKIE,
   isPublicPage,
+  isSiteVerificationFile,
   sessionCookieOptions,
   signToken,
   verifySessionToken,
@@ -37,7 +38,7 @@ export async function proxy(request: NextRequest) {
   headers.set("x-pathname", pathname)
   const pass = () => NextResponse.next({ request: { headers } })
 
-  if (PUBLIC_FILE_PREFIXES.some((p) => pathname.startsWith(p)) || PUBLIC_FILES.includes(pathname)) return pass()
+  if (PUBLIC_FILE_PREFIXES.some((p) => pathname.startsWith(p)) || PUBLIC_FILES.includes(pathname) || isSiteVerificationFile(pathname)) return pass()
   if (isPublicPage(pathname) || PUBLIC_API_ROUTES.includes(pathname)) return pass()
 
   const deny = (clearCookie: boolean) => {

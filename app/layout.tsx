@@ -2,10 +2,11 @@ import type { Metadata } from "next"
 import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google"
 import "./globals.css"
 
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
+import { QuickNotes } from "@/components/clients/quick-notes"
 import { Sidebar, SidebarFallback } from "@/components/sidebar"
 import { themeInitScript } from "@/components/theme-toggle"
 import { NetworkErrorShim } from "@/components/network-error-shim"
@@ -13,6 +14,7 @@ import { Topbar } from "@/components/topbar"
 import { Toaster } from "@/components/ui/sonner"
 import { getSession } from "@/lib/auth"
 import { isPublicPage } from "@/lib/auth-token"
+import { ACTIVE_CLIENT_COOKIE } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
  * the page in parallel with this layout, so this redirect is NOT a data boundary and must not be relied on as one.
  */
 async function AppShell({ children }: { children: React.ReactNode }) {
-  const [session, h] = await Promise.all([getSession(), headers()])
+  const [session, h, jar] = await Promise.all([getSession(), headers(), cookies()])
   // set by proxy.ts. Missing means proxy.ts did not run, so fail closed and treat the page as protected
   const pathname = h.get("x-pathname") ?? ""
   if (isPublicPage(pathname)) return <>{children}</>
@@ -49,6 +51,8 @@ async function AppShell({ children }: { children: React.ReactNode }) {
       </Suspense>
       <Topbar user={{ name: session.name, email: session.email, role: session.role }} />
       <main className="ml-[200px] min-h-screen px-6 pt-[calc(3rem+1.5rem)] pb-10">{children}</main>
+      {/* on every page: the client whose page is open, else the one picked in the top bar (see the component) */}
+      <QuickNotes activeClientId={jar.get(ACTIVE_CLIENT_COOKIE)?.value ?? null} />
     </>
   )
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { toast } from "sonner"
+import { useConfirm } from "@/components/confirm-dialog"
 import { Counter, ErrorNote } from "@/components/content/parts"
 import { CopyButton } from "@/components/copy-button"
 import { Badge } from "@/components/ui/badge"
@@ -38,6 +39,7 @@ export function PostDetail({
   onDeleted: () => void
 }) {
   const router = useRouter()
+  const { confirm, confirmDialog } = useConfirm()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState({ textAr: post.textAr, textEn: post.textEn, imagePrompt: post.imagePrompt, cta: post.cta, imageUrl: post.imageUrl })
   const [busy, setBusy] = useState<null | "save" | "approve" | "regenerate" | "delete">(null)
@@ -74,6 +76,7 @@ export function PostDetail({
 
   return (
     <Card className="space-y-5 p-6">
+      {confirmDialog}
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -105,8 +108,14 @@ export function PostDetail({
               <Button
                 variant="outline"
                 disabled={busy !== null || published}
-                onClick={() => {
-                  if (window.confirm("Replace this post with a new version? Your edits to it will be lost and it goes back to draft.")) void call("regenerate", `/api/gbp-posts/${post.id}/regenerate`, { method: "POST" })
+                onClick={async () => {
+                  const confirmed = await confirm({
+                    title: "Replace this post with a new version?",
+                    description: "Your edits to it will be lost and it goes back to draft.",
+                    confirmLabel: "Regenerate post",
+                    destructive: true,
+                  })
+                  if (confirmed) void call("regenerate", `/api/gbp-posts/${post.id}/regenerate`, { method: "POST" })
                 }}
               >
                 <RefreshCw className={cn(busy === "regenerate" && "animate-spin")} /> {busy === "regenerate" ? "Regenerating…" : "Regenerate"}
@@ -131,8 +140,9 @@ export function PostDetail({
                 size="icon"
                 aria-label="Delete post"
                 disabled={busy !== null}
-                onClick={() => {
-                  if (window.confirm("Delete this post? This cannot be undone.")) void call("delete", `/api/gbp-posts/${post.id}`, { method: "DELETE" }, onDeleted)
+                onClick={async () => {
+                  const confirmed = await confirm({ title: "Delete this post?", description: "This cannot be undone.", confirmLabel: "Delete post", destructive: true })
+                  if (confirmed) void call("delete", `/api/gbp-posts/${post.id}`, { method: "DELETE" }, onDeleted)
                 }}
               >
                 <Trash2 />

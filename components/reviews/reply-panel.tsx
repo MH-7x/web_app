@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, Save, Sparkles, Trash2, X } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { useConfirm } from "@/components/confirm-dialog"
 import { ErrorNote } from "@/components/content/parts"
 import { CopyButton } from "@/components/copy-button"
 import { CategoryBadge } from "@/components/category-badge"
@@ -34,6 +35,7 @@ export function ReplyPanel({
   onDelete: (id: string) => void
   onClose: () => void
 }) {
+  const { confirm, confirmDialog } = useConfirm()
   const [text, setText] = useState(review.replyDraft)
   const [busy, setBusy] = useState<Busy>(null)
   const [error, setError] = useState<string | null>(null)
@@ -74,7 +76,13 @@ export function ReplyPanel({
   }
 
   async function remove() {
-    if (!window.confirm(`Delete this review from ${review.authorName}? Only the copy in this dashboard is removed; the review on Google stays.`)) return
+    const confirmed = await confirm({
+      title: `Delete this review from ${review.authorName}?`,
+      description: "Only the copy in this dashboard is removed; the review on Google stays.",
+      confirmLabel: "Delete review",
+      destructive: true,
+    })
+    if (!confirmed) return
     await run("delete", async () => {
       const res = await fetch(`/api/reviews/${review.id}`, { method: "DELETE" })
       if (!res.ok) throw new Error(`Request failed (${res.status}).`)
@@ -92,6 +100,7 @@ export function ReplyPanel({
 
   return (
     <div className="flex h-full flex-col gap-4">
+      {confirmDialog}
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar name={review.authorName} />

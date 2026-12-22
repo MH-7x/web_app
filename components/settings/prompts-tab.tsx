@@ -4,6 +4,7 @@ import { Braces, Check, Loader2, RotateCcw, Zap } from "lucide-react"
 import { useMemo, useRef, useState } from "react"
 
 import { toast } from "sonner"
+import { useConfirm } from "@/components/confirm-dialog"
 import { ErrorNote } from "@/components/content/parts"
 import { CopyButton } from "@/components/copy-button"
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils"
 const pretty = (v: unknown) => JSON.stringify(v ?? [], null, 2)
 
 export function PromptsTab({ initial }: { initial: TemplateRecord[] }) {
+  const { confirm, confirmDialog } = useConfirm()
   const [records, setRecords] = useState(initial)
   const [selected, setSelected] = useState(initial[0].name)
   const [dirty, setDirty] = useState(false)
@@ -24,9 +26,17 @@ export function PromptsTab({ initial }: { initial: TemplateRecord[] }) {
 
   const record = records.find((r) => r.name === selected)!
 
-  function choose(name: string) {
+  async function choose(name: string) {
     if (name === selected) return
-    if (dirty && !window.confirm("You have unsaved changes to this prompt. Discard them?")) return
+    if (dirty) {
+      const discard = await confirm({
+        title: "Discard your changes?",
+        description: "You have unsaved changes to this prompt.",
+        confirmLabel: "Discard changes",
+        destructive: true,
+      })
+      if (!discard) return
+    }
     setDirty(false)
     setNotice(null)
     setSelected(name as typeof selected)
@@ -39,6 +49,7 @@ export function PromptsTab({ initial }: { initial: TemplateRecord[] }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      {confirmDialog}
       <nav aria-label="Prompt templates" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {records.map((r) => (
           <button
@@ -65,6 +76,7 @@ export function PromptsTab({ initial }: { initial: TemplateRecord[] }) {
 type Test = { state: "idle" } | { state: "running" } | { state: "done"; output: string } | { state: "error"; message: string }
 
 function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; notice: string | null; onDirty: (d: boolean) => void; onSaved: (r: TemplateRecord, message: string) => void }) {
+  const { confirm, confirmDialog } = useConfirm()
   const [prompt, setPrompt] = useState(record.systemPrompt)
   const [examples, setExamples] = useState(pretty(record.examples))
   const [saving, setSaving] = useState(false)
@@ -121,7 +133,13 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
   }
 
   async function reset() {
-    if (!window.confirm(`Reset "${record.label}" to the built-in default? Your edits to this prompt will be lost.`)) return
+    const confirmed = await confirm({
+      title: `Reset "${record.label}" to the default?`,
+      description: "Your edits to this prompt will be lost and the built-in version is restored.",
+      confirmLabel: "Reset to default",
+      destructive: true,
+    })
+    if (!confirmed) return
     setSaving(true)
     setError(null)
     try {
@@ -157,6 +175,7 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
 
   return (
     <div className="min-w-0 space-y-5">
+      {confirmDialog}
       <Card className="space-y-5 p-5">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">

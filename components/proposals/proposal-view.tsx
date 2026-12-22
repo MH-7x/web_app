@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { toast } from "sonner"
+import { useConfirm } from "@/components/confirm-dialog"
 import { ErrorNote } from "@/components/content/parts"
 import { ProposalDocument } from "@/components/proposals/proposal-document"
 import { StatusBadge } from "@/components/proposals/status-badge"
@@ -24,6 +25,7 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 
 export function ProposalView({ project: initial, business, dateLabel }: { project: ProjectData; business: BusinessSettings; dateLabel: string }) {
   const router = useRouter()
+  const { confirm, confirmDialog } = useConfirm()
   const [project, setProject] = useState(initial)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(initial.proposal)
@@ -86,6 +88,7 @@ export function ProposalView({ project: initial, business, dateLabel }: { projec
 
   return (
     <div className="space-y-5">
+      {confirmDialog}
       <div className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 print:hidden">
         <div className="min-w-56 flex-1 space-y-1">
           <h1 className="text-xl font-semibold tracking-tight">{project.name}</h1>
@@ -167,8 +170,14 @@ export function ProposalView({ project: initial, business, dateLabel }: { projec
                 )}
                 <Button
                   variant="ghost"
-                  onClick={() => {
-                    if (window.confirm("Write a new proposal? This replaces the current text, including any edits you made.")) void generate()
+                  onClick={async () => {
+                    const confirmed = await confirm({
+                      title: "Write a new proposal?",
+                      description: "This replaces the current text, including any edits you made.",
+                      confirmLabel: "Write new proposal",
+                      destructive: true,
+                    })
+                    if (confirmed) void generate()
                   }}
                   disabled={busy !== null}
                 >

@@ -37,7 +37,6 @@ export const SAMPLE_CLIENT: ClientDetail = {
   initialSetup: [],
   tones: ["Professional", "Trustworthy"],
   notes: "",
-  quickNotes: [],
   companyProfile:
     "Al Noor Movers is a family-run company in Sharjah that does villa and apartment moves, packing and storage. Two crews of four movers each, three closed box trucks. Free on-site estimate within a day. Packing materials are included in villa moves. Customers say the crew arrives on time and handles furniture carefully.",
   checklist: { done: 0, total: 0, percent: 0 },

@@ -248,8 +248,3 @@ export function ActionBar<T extends ContentType>({
     </div>
   )
 }
-
-/** Confirm before throwing away unsaved edits. */
-export function confirmDiscard(dirty: boolean) {
-  return !dirty || window.confirm("You have unsaved edits that will be replaced. Generate anyway?")
-}

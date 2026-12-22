@@ -11,10 +11,10 @@ import {
   LangCard,
   LanguageToggle,
   OutputPlaceholder,
-  confirmDiscard,
   langsIn,
   textDir,
 } from "@/components/content/parts"
+import { useConfirmDiscard } from "@/components/confirm-dialog"
 import { useGenerator } from "@/components/content/use-generator"
 import type { WorkspaceClient } from "@/components/content/workspace"
 import { Card } from "@/components/ui/card"
@@ -24,12 +24,13 @@ import { cn } from "@/lib/utils"
 
 export function GbpPanel({ client }: { client: WorkspaceClient }) {
   const g = useGenerator("gbp", client.id)
+  const { confirmDiscard, confirmDialog } = useConfirmDiscard()
   const [language, setLanguage] = useState<Language>("both")
   const [highlights, setHighlights] = useState<string[]>([])
   const [custom, setCustom] = useState("")
 
-  const run = () => {
-    if (confirmDiscard(g.dirty)) void g.generate(language, { highlights, maxChars: GBP_MAX_CHARS })
+  const run = async () => {
+    if (await confirmDiscard(g.dirty)) void g.generate(language, { highlights, maxChars: GBP_MAX_CHARS })
   }
   const toggle = (h: string) => setHighlights((cur) => (cur.includes(h) ? cur.filter((x) => x !== h) : [...cur, h]))
   const addCustom = () => {
@@ -41,6 +42,7 @@ export function GbpPanel({ client }: { client: WorkspaceClient }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[22rem_1fr]">
+      {confirmDialog}
       <Card className="h-fit space-y-5 p-5">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <SlidersHorizontal className="size-4 text-muted-foreground" /> Generator Setup

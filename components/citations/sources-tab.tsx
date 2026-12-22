@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { PriorityBadge, RelevantTags } from "@/components/citations/parts"
 import { SourceDialog } from "@/components/citations/source-dialog"
+import { useConfirm } from "@/components/confirm-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils"
 
 /** The master list of directories. It applies to every client: adding one here makes it available to each client's tracking. */
 export function SourcesTab({ sources, onChange }: { sources: SourceDTO[]; onChange: () => void }) {
+  const { confirm, confirmDialog } = useConfirm()
   const [sourceType, setSourceType] = useState<"all" | SourceType>("all")
   const [category, setCategory] = useState("")
   const [priority, setPriority] = useState("")
@@ -31,7 +33,13 @@ export function SourcesTab({ sources, onChange }: { sources: SourceDTO[]; onChan
   const typeCount = (t: "all" | SourceType) => (t === "all" ? sources.length : sources.filter((s) => s.sourceType === t).length)
 
   async function remove(s: SourceDTO) {
-    if (!window.confirm(`Delete ${s.name}? It will also be removed from every client's citation tracking, including anything recorded for it.`)) return
+    const confirmed = await confirm({
+      title: `Delete ${s.name}?`,
+      description: "It will also be removed from every client's citation tracking, including anything recorded for it.",
+      confirmLabel: "Delete directory",
+      destructive: true,
+    })
+    if (!confirmed) return
     try {
       const res = await fetch(`/api/citations/sources?id=${encodeURIComponent(s.id)}`, { method: "DELETE" })
       if (!res.ok) throw new Error(`Request failed (${res.status}).`)
@@ -44,6 +52,7 @@ export function SourcesTab({ sources, onChange }: { sources: SourceDTO[]; onChan
 
   return (
     <div className="space-y-4">
+      {confirmDialog}
       <div className="flex items-start gap-2.5 rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" />
         <p>These sources apply to all clients. Adding a source here makes it available for every client&apos;s citation tracking.</p>

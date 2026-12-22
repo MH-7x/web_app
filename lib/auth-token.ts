@@ -87,7 +87,7 @@ export function sessionCookieOptions(rememberMe: boolean) {
 }
 
 /** Pages anyone may open. proxy.ts and the root layout both read this. */
-export const PUBLIC_PAGES = ["/login", "/setup"]
+export const PUBLIC_PAGES = ["/login", "/setup", "/about", "/privacy"]
 
 /** API routes that work without a session. Exact paths, not prefixes. */
 export const PUBLIC_API_ROUTES = ["/api/auth/login", "/api/auth/logout", "/api/auth/setup", "/api/auth/reset-password"]
@@ -95,6 +95,14 @@ export const PUBLIC_API_ROUTES = ["/api/auth/login", "/api/auth/logout", "/api/a
 /** Folders in /public that are served as-is. The trailing slash matters: "/proposal" would also match the /proposals pages. */
 export const PUBLIC_FILE_PREFIXES = ["/_next/", "/proposal/"]
 export const PUBLIC_FILES = ["/favicon.ico", "/file.svg", "/globe.svg", "/next.svg", "/vercel.svg", "/window.svg"]
+
+/**
+ * The file Google Search Console asks you to upload to prove you own the site: /google<16 hex characters>.html, kept in
+ * /public. Google's crawler is not signed in, so this one exact name pattern is served without a session.
+ */
+export function isSiteVerificationFile(pathname: string) {
+  return /^\/google[0-9a-f]{16}\.html$/.test(pathname)
+}
 
 export function isPublicPage(pathname: string) {
   return PUBLIC_PAGES.includes(pathname)
