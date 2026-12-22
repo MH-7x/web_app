@@ -182,26 +182,6 @@ export function AuditSkeleton() {
   )
 }
 
-export function ReportsSkeleton() {
-  return (
-    <Wrap className="max-w-5xl">
-      <div className="flex gap-4">
-        <Skeleton className="h-9 w-48" />
-        <Skeleton className="h-9 w-56" />
-      </div>
-      <Panel className="space-y-4 p-5">
-        <Skeleton className="h-4 w-40" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {Array.from({ length: 7 }, (_, i) => (
-            <Skeleton key={i} className="h-10" />
-          ))}
-        </div>
-        <Skeleton className="h-10 w-40" />
-      </Panel>
-    </Wrap>
-  )
-}
-
 export function SettingsSkeleton() {
   return (
     <Wrap className="max-w-6xl">

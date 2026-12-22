@@ -18,7 +18,6 @@ const GENERATED: Record<string, string> = {
   rsa: "Google RSA copy generated",
   "fb-ad": "Facebook ad copy generated",
   humanized: "Text humanized",
-  report: "Monthly report generated",
 }
 
 const LANGUAGES: Record<string, string> = { en: "English", ar: "Arabic", both: "English + Arabic" }

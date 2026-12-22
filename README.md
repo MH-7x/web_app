@@ -148,9 +148,6 @@ web_app
 │  │  │     ├─ generate
 │  │  │     │  └─ route.ts
 │  │  │     └─ route.ts
-│  │  ├─ reports
-│  │  │  └─ generate
-│  │  │     └─ route.ts
 │  │  ├─ reviews
 │  │  │  ├─ import
 │  │  │  │  ├─ route.ts
@@ -230,8 +227,6 @@ web_app
 │  │     ├─ edit
 │  │     │  └─ page.tsx
 │  │     └─ page.tsx
-│  ├─ reports
-│  │  └─ page.tsx
 │  ├─ reviews
 │  │  └─ page.tsx
 │  ├─ seo
@@ -322,8 +317,6 @@ web_app
 │  │  ├─ proposal-view.tsx
 │  │  ├─ row-actions.tsx
 │  │  └─ status-badge.tsx
-│  ├─ reports
-│  │  └─ workspace.tsx
 │  ├─ reviews
 │  │  ├─ add-review-dialog.tsx
 │  │  ├─ bulk-upload.tsx
@@ -438,7 +431,6 @@ web_app
 │  │  ├─ humanizer.ts
 │  │  ├─ landing-page.ts
 │  │  ├─ proposals.ts
-│  │  ├─ reports.ts
 │  │  ├─ review-reply.ts
 │  │  └─ serp-brief.ts
 │  ├─ humanizer-patterns.ts
@@ -465,7 +457,6 @@ web_app
 │  │  ├─ gbp-examples.ts
 │  │  ├─ humanizer.ts
 │  │  ├─ proposal.ts
-│  │  ├─ report.ts
 │  │  ├─ sample-run.ts
 │  │  ├─ shared.ts
 │  │  ├─ store.ts
@@ -474,7 +465,6 @@ web_app
 │  ├─ proposals-types.ts
 │  ├─ proposals.ts
 │  ├─ rate-limit.ts
-│  ├─ reports-types.ts
 │  ├─ review-import.ts
 │  ├─ reviews-types.ts
 │  ├─ reviews.ts

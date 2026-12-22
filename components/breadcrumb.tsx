@@ -17,7 +17,6 @@ const LABELS: Record<string, string> = {
   citations: "Citations",
   keywords: "Keywords",
   humanizer: "Humanizer",
-  reports: "Reports",
   proposals: "Proposals",
   settings: "Settings",
 }

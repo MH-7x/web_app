@@ -9,10 +9,8 @@ import { briefAsText, type CompetitorSummary } from "@/lib/competitor-types"
 import { expandSampleSection, generateLandingPage, planLandingPage, reviseSampleDraft } from "@/lib/generators/landing-page"
 import { generateSerpBrief } from "@/lib/generators/serp-brief"
 import { generateProposal } from "@/lib/generators/proposals"
-import { generateReport } from "@/lib/generators/reports"
 import { dateKey } from "@/lib/gbp-posts-types"
 import { landingMarkdown } from "@/lib/landing-page-types"
-import { parseMonth } from "@/lib/reports-types"
 import type { TemplateName } from "@/lib/prompts/templates"
 
 /** A made-up client used by "Test with sample client". It is never saved. */
@@ -157,9 +155,5 @@ export async function runSample(name: TemplateName): Promise<string> {
         paymentTerms: "50% upfront, 50% on delivery",
         deliveryWeeks: 4,
       })
-    case "report": {
-      const r = await generateReport(c, parseMonth("2026-09"), { impressions: 24500, clicks: 1230, gbpViews: 8340, gbpCalls: 47, adSpend: 3200, conversions: 38 }, { impressions: 20760, clicks: 1098, gbpCalls: 35, adSpend: 3000, conversions: 30 })
-      return [r.summary, "Wins:\n" + r.wins.map((w) => `- ${w}`).join("\n"), "Areas to improve:\n" + r.improvements.map((w) => `- ${w}`).join("\n"), "Recommendations:\n" + r.recommendations.map((w) => `- ${w}`).join("\n")].join("\n\n")
-    }
   }
 }

@@ -11,9 +11,8 @@ import { FB_EXAMPLES_AR, FB_EXAMPLES_EN } from "@/lib/prompts/fb-examples"
 import { GBP_EXAMPLES_AR, GBP_EXAMPLES_EN } from "@/lib/prompts/gbp-examples"
 import { HUMANIZER_RULES, SCORER_SYSTEM_PROMPT } from "@/lib/prompts/humanizer"
 import { PROPOSAL_SYSTEM_PROMPT } from "@/lib/prompts/proposal"
-import { REPORT_SYSTEM_PROMPT } from "@/lib/prompts/report"
 
-export type TemplateName = "gbp-description" | "faq-generation" | "blog-post" | "meta-tags" | "serp-analysis" | "landing-page-brief" | "landing-page" | "landing-page-revise" | "landing-page-section" | "fb-ad" | "gbp-posts" | "humanizer" | "humanizer-scorer" | "report" | "proposal"
+export type TemplateName = "gbp-description" | "faq-generation" | "blog-post" | "meta-tags" | "serp-analysis" | "landing-page-brief" | "landing-page" | "landing-page-revise" | "landing-page-section" | "fb-ad" | "gbp-posts" | "humanizer" | "humanizer-scorer" | "proposal"
 
 export type TemplateVariable = { name: string; description: string }
 
@@ -686,14 +685,6 @@ Company details:
 {{#examples}}Calibration examples:
 
 {{examples}}{{/examples}}`,
-    examples: [],
-  },
-  {
-    name: "report",
-    label: "Monthly Report",
-    description: "The narrative monthly performance report.",
-    variables: [CATEGORY_CONTEXT, EXAMPLES],
-    systemPrompt: REPORT_SYSTEM_PROMPT,
     examples: [],
   },
   {

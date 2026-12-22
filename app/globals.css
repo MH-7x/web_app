@@ -135,7 +135,7 @@
     @apply font-sans;
   }
 }
-/* Print / Save as PDF: only the page content, on white, whatever the theme (used by Reports). */
+/* Print / Save as PDF: only the page content, on white, whatever the theme (used by Proposals). */
 @media print {
   body > :not(main) {
     display: none !important;

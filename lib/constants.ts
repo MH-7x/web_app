@@ -87,7 +87,6 @@ export const CONTENT_TYPES: Record<string, { label: string; tone: string }> = {
   rsa: { label: "Google RSA", tone: "stone" },
   "fb-ad": { label: "Facebook Ad", tone: "teal" },
   humanized: { label: "Humanized Text", tone: "stone" },
-  report: { label: "Monthly Report", tone: "teal" },
 }
 
 export const ACTIVE_CLIENT_COOKIE = "active_client_id"

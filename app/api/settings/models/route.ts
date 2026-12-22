@@ -16,7 +16,7 @@ export type GeminiModelInfo = {
 }
 
 /**
- * The dashboard only does text generation, including JSON-schema output (content, ads, GBP posts, reports, humanizer).
+ * The dashboard only does text generation, including JSON-schema output (content, ads, GBP posts, humanizer).
  * Keep general Gemini text models; drop image, audio/speech, live, embedding, agent and other specialised variants.
  */
 const SUITABLE = /^gemini-/

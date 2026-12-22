@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  BarChart3,
   CalendarDays,
   KeyRound,
   FileText,
@@ -32,7 +31,6 @@ const NAV = [
   { href: "/citations", label: "Citations", icon: Link2 },
   { href: "/keywords", label: "Keywords", icon: KeyRound },
   { href: "/humanizer", label: "Humanizer", icon: Wand2 },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/proposals", label: "Proposals", icon: FileText },
 ] as const
 
