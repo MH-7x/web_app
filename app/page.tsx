@@ -1,34 +1,18 @@
-import {
-  Activity,
-  ArrowRight,
-  Building2,
-  CalendarDays,
-  FileText,
-  Link2,
-  ListChecks,
-  Megaphone,
-  MessageCircle,
-  Search,
-  Sparkles,
-  TrendingDown,
-  TrendingUp,
-  UserPlus,
-  UserX,
-} from "lucide-react"
+import { Activity, ArrowRight, ArrowUp, CalendarDays, FileSignature, Plus, Sparkles, TrendingUp, Wand2 } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
-import { DashboardSkeleton } from "@/components/skeletons"
-import { ClientAvatar } from "@/components/client-avatar"
+import { ActivityList } from "@/components/dashboard/activity-list"
+import { ContentChart } from "@/components/dashboard/content-chart"
 import { EmptyState } from "@/components/empty-state"
-import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/page-header"
+import { DashboardSkeleton } from "@/components/skeletons"
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, Eyebrow } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getRecentActivity } from "@/lib/activity"
-import { getDashboardData, greeting, longDate } from "@/lib/dashboard"
-import { timeAgo } from "@/lib/format"
+import { getDashboardData, longDate } from "@/lib/dashboard"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Dashboard" }
@@ -42,297 +26,122 @@ export default function DashboardPage() {
 }
 
 const QUICK_ACTIONS = [
-  { href: "/clients/new", title: "New Client", hint: "Onboard a mover profile", icon: UserPlus },
-  { href: "/gbp-posts", title: "Generate GBP Post", hint: "Localized CTA & offers", icon: CalendarDays },
-  { href: "/ads", title: "Create Ad Campaign", hint: "Facebook & Instagram copy", icon: Megaphone },
-  { href: "/seo", title: "Run SEO Audit", hint: "Local movers SERP check", icon: Search },
+  { href: "/gbp-posts", title: "Generate GBP posts", icon: CalendarDays },
+  { href: "/social/new", title: "New social calendar", icon: Sparkles },
+  { href: "/proposals/new", title: "Create proposal", icon: FileSignature },
+  { href: "/seo", title: "Run SEO audit", icon: TrendingUp },
+  { href: "/humanizer", title: "Humanize content", icon: Wand2 },
 ]
 
 async function Dashboard() {
   await connection()
   const now = new Date()
-  const [data, activity] = await Promise.all([getDashboardData(now), getRecentActivity(10)])
-  const maxDay = Math.max(1, ...data.week.map((d) => d.count))
-  const weekTotal = data.week.reduce((sum, d) => sum + d.count, 0)
-  const peak = data.week.reduce((best, d) => (d.count > best.count ? d : best), data.week[0])
-  const delta = data.lastMonth > 0 ? Math.round(((data.thisMonth - data.lastMonth) / data.lastMonth) * 100) : null
+  const [data, activity] = await Promise.all([getDashboardData(now), getRecentActivity(8)])
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <Eyebrow className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-primary" /> UAE operational hub · multi-client engine
-          </Eyebrow>
-          <h1 className="text-3xl font-semibold tracking-tight">{greeting(now)}, Mashal</h1>
-        </div>
-        <p className="flex h-8 items-center gap-2 rounded-lg bg-muted px-3 text-sm">
-          <CalendarDays className="size-4 text-muted-foreground" /> {longDate(now)}
-        </p>
-      </header>
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+      <PageHeader title="Dashboard" description={longDate(now)}>
+        <Link href="/clients/new" className={buttonVariants()}>
+          <Plus /> New client
+        </Link>
+      </PageHeader>
 
       <section aria-label="Key numbers" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Active Clients" icon={<Building2 />} value={data.clients} unit="registered" badge="UAE market" />
-        <Stat
-          label="Content This Month"
-          icon={<Sparkles />}
-          value={data.thisMonth}
-          unit="assets"
-          trend={delta === null ? undefined : { delta, label: `${delta >= 0 ? "+" : ""}${delta}% m/m` }}
-        />
-        <Stat label="Total Generated" icon={<FileText />} value={data.total} unit="assets" badge="All time" />
-        <Stat
-          label="Idle Clients (30d)"
-          icon={<UserX />}
-          value={data.idle}
-          unit={data.idle === 1 ? "client" : "clients"}
-          badge={data.idle > 0 ? "Needs content" : "All active"}
-          warn={data.idle > 0}
-        />
+        <Stat accent href="/clients" label="Total clients" value={data.clients} up={data.newClients > 0} note={data.newClients > 0 ? `${data.newClients} new this month` : "No new clients this month"} />
+        <Stat href="/content" label="Content generated" value={data.thisMonth} note={`This month · ${data.total} all time`} />
+        <Stat href="/reviews?status=none" label="Pending reviews" value={data.pendingReviews} attention={data.pendingReviews > 0} note={data.pendingReviews > 0 ? "Need a reply" : "All answered"} />
+        <Stat href="/social" label="Active calendars" value={data.activeCalendars} note="Running now or scheduled" />
       </section>
 
-      <section aria-label="Needs attention" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <Stat
-          label="Reviews Needing Reply"
-          icon={<MessageCircle />}
-          value={data.reviewsNeedingReply}
-          unit={data.reviewsNeedingReply === 1 ? "review" : "reviews"}
-          badge={data.reviewsNeedingReply > 0 ? "Negative, no reply" : "All answered"}
-          warn={data.reviewsNeedingReply > 0}
-          href="/reviews?rating=negative&status=none"
-        />
-        <Stat
-          label="NAP Issues"
-          icon={<Link2 />}
-          value={data.napIssues}
-          unit={data.napIssues === 1 ? "listing" : "listings"}
-          badge={data.napIssues > 0 ? "Details don't match" : "All consistent"}
-          warn={data.napIssues > 0}
-          href="/citations"
-        />
-        <Stat
-          label="Onboarding Progress"
-          icon={<ListChecks />}
-          value={data.onboardingAverage}
-          unit="% average"
-          badge={`${data.clients} ${data.clients === 1 ? "client" : "clients"}`}
-          href="/clients"
-        />
-      </section>
-
-      <section aria-label="Quick actions" className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <Eyebrow>Fast execution</Eyebrow>
-          <Eyebrow>Jump straight in</Eyebrow>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {QUICK_ACTIONS.map(({ href, title, hint, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group flex items-center gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 transition-shadow hover:ring-primary/40"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <Icon className="size-4" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium">{title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{hint}</span>
-              </span>
-              <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <ContentChart series={data.series} />
         <Card>
-          <CardHeader className="pb-1">
-            <Eyebrow>Spotlight client</Eyebrow>
-            {data.topClient && <Badge variant="success">Top this month</Badge>}
+          <CardHeader>
+            <CardTitle>Quick actions</CardTitle>
           </CardHeader>
           <CardContent>
-            {data.topClient?.client ? (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <ClientAvatar id={data.topClient.client.id} name={data.topClient.client.name} className="size-11 rounded-xl" />
-                  <div className="min-w-0">
-                    <p className="truncate text-lg font-semibold">{data.topClient.client.name}</p>
-                    <p className="text-sm text-muted-foreground">{data.topClient.client.emirate}</p>
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  <span className="text-2xl font-semibold text-foreground tabular-nums">{data.topClient.count}</span> assets generated this month.
-                </p>
-                <Link href={`/clients/${data.topClient.client.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-                  Open Workspace <ArrowRight className="size-4" />
-                </Link>
-              </div>
-            ) : (
-              <EmptyNote>No content generated this month yet.</EmptyNote>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-1">
-            <Eyebrow>Weekly output velocity</Eyebrow>
-            <Eyebrow>Last 7 days</Eyebrow>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p>
-              <span className="text-3xl font-semibold tabular-nums">{weekTotal}</span>{" "}
-              <span className="text-sm text-muted-foreground">{weekTotal === 1 ? "asset" : "assets"}</span>
-            </p>
-            <div
-              role="img"
-              aria-label={`Assets per day: ${data.week.map((d) => `${d.label} ${d.count}`).join(", ")}`}
-              className="flex h-28 items-end gap-2 rounded-lg bg-muted/60 p-3"
-            >
-              {data.week.map((d) => (
-                <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                  <div
-                    className={cn("w-full rounded-sm", d.count === maxDay && d.count > 0 ? "bg-primary dark:bg-chart-2" : "bg-chart-2/60")}
-                    style={{ height: `${d.count === 0 ? 3 : Math.max(8, (d.count / maxDay) * 100)}%` }}
-                  />
-                  <span className="text-[10px] text-muted-foreground">{d.label.slice(0, 1)}</span>
-                </div>
+            <ul className="space-y-1">
+              {QUICK_ACTIONS.map(({ href, title, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} className="group flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors hover:bg-primary-light hover:text-primary">
+                    <Icon aria-hidden className="size-5 text-muted-foreground group-hover:text-primary" />
+                    <span className="flex-1">{title}</span>
+                    <ArrowRight aria-hidden className="size-4" />
+                  </Link>
+                </li>
               ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {weekTotal > 0 ? `Highest: ${peak.label} (${peak.count} ${peak.count === 1 ? "item" : "items"})` : "No output in the last 7 days."}
-            </p>
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="min-w-0 lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Recent activity</CardTitle>
+            <Link href="/activity" className="flex min-h-10 items-center gap-1 text-sm font-medium text-primary hover:underline">
+              See all <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {activity.length === 0 ? (
+              <EmptyState icon={Activity} title="No activity yet" description="Content, posts, audits and proposals show up here as they are made." className="border-0 py-8">
+                <Link href="/content" className={buttonVariants()}>
+                  Generate content
+                </Link>
+              </EmptyState>
+            ) : (
+              <ActivityList items={activity} now={now} />
+            )}
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="pb-1">
-            <Eyebrow>Newest clients</Eyebrow>
-            <Link href="/clients" className="text-xs text-primary hover:underline">
-              View all
-            </Link>
+          <CardHeader>
+            <CardTitle>Needs attention</CardTitle>
           </CardHeader>
           <CardContent>
-            {data.recentClients.length ? (
-              <ul className="divide-y divide-border">
-                {data.recentClients.map((c) => (
-                  <li key={c.id}>
-                    <Link href={`/clients/${c.id}`} className="flex items-center gap-3 py-2.5 hover:text-primary">
-                      <ClientAvatar id={c.id} name={c.name} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{c.name}</span>
-                        <span className="block text-xs text-muted-foreground">{c.emirate}</span>
-                      </span>
-                      <span className="text-xs text-muted-foreground">{timeAgo(c.createdAt, now)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyNote>
-                No clients yet.{" "}
-                <Link href="/clients/new" className="text-primary hover:underline">
-                  Add the first one
-                </Link>
-                .
-              </EmptyNote>
-            )}
+            <dl className="divide-y divide-border">
+              <Row href="/reviews?rating=negative&status=none" label="Negative reviews without a reply" value={data.negativeReviews} attention={data.negativeReviews > 0} />
+              <Row href="/citations" label="Listings with wrong details" value={data.napIssues} attention={data.napIssues > 0} />
+              <Row href="/clients" label="Clients with no content in 30 days" value={data.idle} attention={data.idle > 0} />
+              <Row href="/clients" label="Average onboarding progress" value={`${data.onboardingAverage}%`} />
+              {data.topClient?.client && <Row href={`/clients/${data.topClient.client.id}`} label={`Most active: ${data.topClient.client.name}`} value={data.topClient.count} />}
+            </dl>
           </CardContent>
         </Card>
-      </section>
-
-      <section aria-label="Recent activity" className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Eyebrow>Recent activity</Eyebrow>
-          <Badge variant="muted">Last {activity.length} {activity.length === 1 ? "item" : "items"} · all clients</Badge>
-        </div>
-        {activity.length === 0 ? (
-          <EmptyState
-            icon={Activity}
-            title="Nothing generated yet"
-            description="Content, GBP posts and audits you create for any client will show up here, newest first."
-          >
-            <Link href={data.clients === 0 ? "/clients/new" : "/content"} className={buttonVariants()}>
-              {data.clients === 0 ? "Add your first client" : "Generate content"}
-            </Link>
-          </EmptyState>
-        ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
-            {activity.map((item) => (
-              <li key={item.id}>
-                <Link href={item.href} className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/40">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">
-                    {item.kind === "audit" ? <Search /> : item.kind === "gbp-posts" ? <CalendarDays /> : <FileText />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-sm font-medium">{item.clientName}</span>
-                      <Badge variant="muted">{item.label}</Badge>
-                    </span>
-                    <span dir="auto" className="mt-0.5 block truncate text-sm text-muted-foreground">
-                      {item.summary}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">{timeAgo(item.createdAt, now)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      </div>
     </div>
   )
 }
 
-function Stat({
-  label,
-  icon,
-  value,
-  unit,
-  badge,
-  trend,
-  warn,
-  href,
-}: {
-  label: string
-  icon: React.ReactNode
-  value: number
-  unit: string
-  badge?: string
-  trend?: { delta: number; label: string }
-  warn?: boolean
-  href?: string
-}) {
-  const card = (
-    <Card className={cn("p-5 transition-shadow", href && "group-hover/stat:ring-primary/40")}>
-      <div className="flex items-center justify-between text-sm text-muted-foreground [&_svg]:size-4">
-        {label}
-        {icon}
-      </div>
-      <div className="mt-3 flex items-end justify-between gap-2">
-        <p>
-          <span className="text-3xl font-semibold tabular-nums">{value}</span> <span className="text-sm text-muted-foreground">{unit}</span>
-        </p>
-        {trend ? (
-          <span className={cn("flex items-center gap-1 text-xs font-medium", trend.delta >= 0 ? "text-primary" : "text-destructive")}>
-            {trend.delta >= 0 ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}
-            {trend.label}
-          </span>
-        ) : (
-          badge && <Badge variant={warn ? "destructive" : "muted"}>{badge}</Badge>
-        )}
-      </div>
-    </Card>
-  )
-  if (!href) return card
+function Stat({ label, value, note, href, accent, up, attention }: { label: string; value: number; note: string; href: string; accent?: boolean; up?: boolean; attention?: boolean }) {
   return (
-    <Link href={href} className="group/stat rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-      {card}
+    <Link href={href} className={cn("block rounded-xl border p-4 transition-colors duration-150 hover:border-border-hover md:p-6", accent ? "border-primary/20 bg-primary-light" : "border-border bg-card")}>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums md:text-3xl">{value.toLocaleString()}</p>
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+        {up && <ArrowUp aria-hidden className="size-4 text-success" />}
+        {attention && <span aria-hidden className="size-2 rounded-full bg-primary" />}
+        {note}
+      </p>
     </Link>
   )
 }
 
-function EmptyNote({ children }: { children: React.ReactNode }) {
-  return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
+function Row({ href, label, value, attention }: { href: string; label: string; value: number | string; attention?: boolean }) {
+  return (
+    <div className="relative flex min-h-11 items-center justify-between gap-3 py-2">
+      <dt className="min-w-0 text-sm text-muted-foreground">
+        {/* the link covers the whole row */}
+        <Link href={href} className="after:absolute after:inset-0 hover:text-primary">
+          {label}
+        </Link>
+      </dt>
+      <dd className="flex items-center gap-2 text-sm font-semibold tabular-nums">
+        {attention && <span aria-hidden className="size-2 rounded-full bg-primary" />}
+        {value}
+      </dd>
+    </div>
+  )
 }
-

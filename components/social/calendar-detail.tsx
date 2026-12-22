@@ -1,13 +1,15 @@
 "use client"
 
-import { ArrowLeft, CheckCircle2, Download, Globe, Loader2, Search, Trash2 } from "lucide-react"
-import Link from "next/link"
+import { CheckCircle2, Download, Globe, Loader2, Search, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
+import { PageHeader } from "@/components/page-header"
+import { downloadCalendarCsv } from "@/components/social/download-calendar"
 import { CalendarStatusBadge, LanguageBadge } from "@/components/social/parts"
-import { PostCard } from "@/components/social/post-card"
+import { PostTable } from "@/components/social/post-table"
+import { chipClass } from "@/components/tab-styles"
 import {
   AlertDialog,
   AlertDialogClose,
@@ -27,7 +29,6 @@ import {
   type SocialCalendarStatus,
   type SocialPostDTO,
 } from "@/lib/social-types"
-import { cn } from "@/lib/utils"
 
 interface CalendarDetailProps {
   initialCalendar: SocialCalendarDTO
@@ -98,32 +99,7 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
   async function handleExportCSV() {
     setExporting(true)
     try {
-      const res = await fetch("/api/social/export", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ calendarId: calendar.id }),
-      })
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null
-        throw new Error(body?.error ?? `Export failed (${res.status})`)
-      }
-
-      const blob = await res.blob()
-      const disposition = res.headers.get("content-disposition") ?? ""
-      const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
-      const asciiMatch = /filename="([^"]+)"/i.exec(disposition)
-      const filename = utf8Match
-        ? decodeURIComponent(utf8Match[1])
-        : asciiMatch?.[1] ?? `${calendar.clientName}-social-calendar-${calendar.startDate}-to-${calendar.endDate}.csv`
-
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = url
-      a.download = filename
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      URL.revokeObjectURL(url)
+      await downloadCalendarCsv(calendar.id, `${calendar.clientName}-social-calendar-${calendar.startDate}-to-${calendar.endDate}.csv`)
 
       setCalendar((prev) => ({ ...prev, status: "exported" }))
       setPosts((prev) => prev.map((p) => ({ ...p, status: "exported" })))
@@ -154,46 +130,25 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
 
   return (
     <div className="space-y-5">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5">
-          <Link href="/social" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-3.5" /> Back to Social Calendars
-          </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">{calendar.clientName}</h1>
-            <CalendarStatusBadge status={calendar.status} />
-            <LanguageBadge language={calendar.language} />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {formatShortDate(calendar.startDate)} – {formatShortDate(calendar.endDate)} · {posts.length} posts · {calendar.postsPerWeek}/week ·{" "}
-            {calendar.months} {calendar.months === 1 ? "month" : "months"}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => void handleExportCSV()} disabled={exporting || posts.length === 0}>
-            {exporting ? <Loader2 className="animate-spin" /> : <Download />}
-            Export CSV
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Delete calendar"
-            className="text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => setDeleteOpen(true)}
-          >
-            <Trash2 />
-          </Button>
-        </div>
-      </div>
+      <PageHeader title={calendar.clientName} description={`${formatShortDate(calendar.startDate)} – ${formatShortDate(calendar.endDate)} · ${posts.length} posts · ${calendar.postsPerWeek} a week`}>
+        <Button onClick={() => void handleExportCSV()} disabled={exporting || posts.length === 0}>
+          {exporting ? <Loader2 className="animate-spin" /> : <Download />}
+          Export CSV
+        </Button>
+        <Button variant="outline" size="icon" aria-label="Delete calendar" className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => setDeleteOpen(true)}>
+          <Trash2 />
+        </Button>
+      </PageHeader>
 
       {/* Status Workflow + Metadata Card */}
-      <Card className="space-y-4 border border-border p-4 ring-0">
+      <Card className="space-y-4 p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Workflow Status</p>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              Status <CalendarStatusBadge status={calendar.status} /> <LanguageBadge language={calendar.language} />
+            </p>
+            <p className="text-xs text-muted-foreground">Changing the status updates every post.</p>
+            <div className="flex flex-wrap items-center gap-2">
               {WORKFLOW_STEPS.map((step, i) => {
                 const active = calendar.status === step.value
                 const passed = i < currentIdx
@@ -204,21 +159,14 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
                     type="button"
                     disabled={updatingStatus !== null}
                     onClick={() => void changeStatus(step.value)}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                      active
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : passed
-                          ? "border-border bg-muted/60 text-foreground hover:bg-muted"
-                          : "border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                    )}
+                    className={chipClass(active)}
                   >
                     {busy ? (
-                      <Loader2 className="size-3 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" />
                     ) : passed || active ? (
-                      <CheckCircle2 className="size-3" />
+                      <CheckCircle2 className="size-4" />
                     ) : (
-                      <span className="size-1.5 rounded-full bg-current opacity-50" />
+                      <span className="size-2 rounded-full bg-current opacity-50" />
                     )}
                     {step.label}
                   </button>
@@ -232,9 +180,9 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
               href={calendar.websiteUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-primary"
+              className="inline-flex min-h-10 max-w-full items-center gap-2 text-sm break-all text-muted-foreground hover:text-primary"
             >
-              <Globe className="size-3.5" />
+              <Globe className="size-4 shrink-0" />
               {calendar.websiteUrl}
             </a>
           )}
@@ -242,7 +190,7 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
 
         {calendar.keywords.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
-            <span className="mr-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+            <span className="mr-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
               Keywords ({calendar.keywords.length}):
             </span>
             {calendar.keywords.slice(0, 12).map((kw) => (
@@ -260,12 +208,13 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
       {/* Search Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search posts by keyword, headline, caption, or date..."
+            placeholder="Search posts..."
+            aria-label="Search posts"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-8 pl-8 text-xs"
+            className="pl-9"
           />
         </div>
         <p className="text-xs text-muted-foreground tabular-nums">
@@ -273,26 +222,16 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
         </p>
       </div>
 
-      {/* Posts List */}
-      <div className="space-y-3">
-        {filteredPosts.map((post) => (
-          <PostCard
-            key={post.id}
-            post={post}
-            onUpdated={(updated) => setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))}
-          />
-        ))}
-        {filteredPosts.length === 0 && (
-          <Card className="border border-border p-10 text-center text-sm text-muted-foreground ring-0">
-            No posts match &ldquo;{query}&rdquo;.
-          </Card>
-        )}
-      </div>
+      {filteredPosts.length === 0 ? (
+        <p className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">No posts match &ldquo;{query}&rdquo;</p>
+      ) : (
+        <PostTable posts={filteredPosts} onUpdated={(updated) => setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))} />
+      )}
 
       {/* Delete Confirmation */}
       <AlertDialog open={deleteOpen} onOpenChange={(open) => !deleting && setDeleteOpen(open)}>
         <AlertDialogContent>
-          <AlertDialogTitle>Delete this social calendar?</AlertDialogTitle>
+          <AlertDialogTitle>Delete this calendar?</AlertDialogTitle>
           <AlertDialogDescription>
             This permanently deletes the {calendar.clientName} calendar and all {posts.length} posts. This cannot be undone.
           </AlertDialogDescription>
@@ -302,7 +241,7 @@ export function CalendarDetail({ initialCalendar, initialPosts }: CalendarDetail
             </AlertDialogClose>
             <Button variant="destructive" disabled={deleting} onClick={() => void handleDelete()}>
               {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
-              Delete Calendar
+              Delete calendar
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

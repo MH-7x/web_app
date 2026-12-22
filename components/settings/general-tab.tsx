@@ -33,13 +33,13 @@ export function GeneralTab({ business }: { business: BusinessSettings }) {
 
   return (
     <div className="space-y-5">
-      <Card className="max-w-xl space-y-5 p-5">
+      <Card className="max-w-2xl p-4 md:p-6">
         <div className="flex items-center justify-between gap-6">
           <div className="space-y-0.5">
             <p id="dark-label" className="flex items-center gap-2 text-sm font-medium">
               {dark ? <Moon className="size-4" /> : <Sun className="size-4" />} Dark mode
             </p>
-            <p className="text-sm text-muted-foreground">Switch between the light and dark themes. Your choice is remembered in this browser.</p>
+            <p className="text-sm text-muted-foreground">Saved in this browser</p>
           </div>
           <button
             type="button"
@@ -47,9 +47,9 @@ export function GeneralTab({ business }: { business: BusinessSettings }) {
             aria-checked={dark}
             aria-labelledby="dark-label"
             onClick={() => set(!dark)}
-            className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none", dark ? "bg-primary" : "bg-muted-foreground/30")}
+            className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none", dark ? "bg-primary" : "bg-muted-foreground/30")}
           >
-            <span className={cn("absolute top-0.5 left-0.5 size-5 rounded-full bg-background shadow transition-transform", dark && "translate-x-5")} />
+            <span className={cn("absolute top-0.5 left-0.5 size-5 rounded-full bg-background transition-transform", dark && "translate-x-5")} />
           </button>
         </div>
       </Card>
@@ -84,13 +84,13 @@ function BusinessCard({ initial }: { initial: BusinessSettings }) {
   }
 
   return (
-    <Card className="max-w-2xl p-5">
+    <Card className="max-w-2xl p-4 md:p-6">
       <form onSubmit={save} className="space-y-4">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <Building2 className="size-4 text-muted-foreground" /> Business details
           </h2>
-          <p className="text-sm text-muted-foreground">Used on the cover, header, contact page and terms of every proposal.</p>
+          <p className="text-sm text-muted-foreground">Printed on every proposal</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -116,11 +116,10 @@ function BusinessCard({ initial }: { initial: BusinessSettings }) {
             <Input id="biz-website" value={values.website} onChange={(e) => set("website", e.target.value)} maxLength={200} placeholder="www.example.com" />
           </div>
         </div>
-        <p className="-mt-2 text-xs text-muted-foreground">Shown in the “Let’s work together” contact block on the last page of a proposal. Leave any empty to hide it.</p>
+        <p className="-mt-2 text-xs text-muted-foreground">Contact details appear on the last page. Empty fields are hidden.</p>
         <div className="space-y-1.5">
           <Label htmlFor="biz-terms">Terms and conditions</Label>
           <Textarea id="biz-terms" value={values.terms} onChange={(e) => set("terms", e.target.value)} rows={6} maxLength={6000} placeholder="e.g. Prices exclude VAT. Work starts after the first payment. Changes outside the agreed pages are quoted separately." />
-          <p className="text-xs text-muted-foreground">Printed as the footer of every proposal. Leave empty for none.</p>
         </div>
         <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
           Header preview:{" "}
@@ -130,9 +129,11 @@ function BusinessCard({ initial }: { initial: BusinessSettings }) {
           </span>
         </p>
         {error && <ErrorNote message={error} />}
-        <Button type="submit" disabled={saving || !values.businessName.trim()}>
-          {saving ? <Loader2 className="animate-spin" /> : <Check />} Save details
-        </Button>
+        <div className="flex justify-end">
+          <Button type="submit" disabled={saving || !values.businessName.trim()}>
+            {saving ? <Loader2 className="animate-spin" /> : <Check />} Save
+          </Button>
+        </div>
       </form>
     </Card>
   )

@@ -50,7 +50,7 @@ export function PromptsTab({ initial }: { initial: TemplateRecord[] }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
       {confirmDialog}
-      <nav aria-label="Prompt templates" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+      <nav aria-label="Prompt templates" className="flex flex-col gap-1">
         {records.map((r) => (
           <button
             key={r.name}
@@ -58,12 +58,12 @@ export function PromptsTab({ initial }: { initial: TemplateRecord[] }) {
             aria-current={r.name === selected}
             onClick={() => choose(r.name)}
             className={cn(
-              "flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors",
-              r.name === selected ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              "flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors",
+              r.name === selected ? "bg-primary-light font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
             {r.label}
-            {r.edited && <span title="Edited from the default" className={cn("size-1.5 shrink-0 rounded-full", r.name === selected ? "bg-primary-foreground" : "bg-primary")} />}
+            {r.edited && <span title="Edited from the default" className="size-1.5 shrink-0 rounded-full bg-primary" />}
           </button>
         ))}
       </nav>
@@ -176,27 +176,27 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
   return (
     <div className="min-w-0 space-y-5">
       {confirmDialog}
-      <Card className="space-y-5 p-5">
+      <Card className="space-y-5 p-4 md:p-6">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold">{record.label}: System Prompt</h2>
+            <h2 className="text-base font-semibold">{record.label}</h2>
             {record.edited ? <Badge>Edited</Badge> : <Badge variant="muted">Default</Badge>}
             <span className="text-xs text-muted-foreground">v{record.version}</span>
           </div>
-          <p className="text-sm text-muted-foreground">{record.description} Saved changes apply to the next generation.</p>
+          <p className="text-sm text-muted-foreground">{record.description}</p>
         </div>
 
         <div className="space-y-2">
-          <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Variables (click to insert)</p>
+          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Variables</p>
           <div className="flex flex-wrap gap-1.5">
             {record.variables.map((v) => (
-              <button key={v.name} type="button" onClick={() => insert(v.name)} title={v.description} className="rounded-md bg-muted px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground">
+              <button key={v.name} type="button" onClick={() => insert(v.name)} title={v.description} className="min-h-10 rounded-lg bg-muted px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground">
                 {`{{${v.name}}}`}
               </button>
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Wrap text in <code className="font-mono">{"{{#name}} … {{/name}}"}</code> to include it only when that variable has a value.
+            Conditional block: <code className="font-mono">{"{{#name}} … {{/name}}"}</code>
           </p>
         </div>
 
@@ -211,7 +211,7 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
             }}
             spellCheck={false}
             rows={18}
-            className="min-h-80 resize-y bg-muted/40 py-3 font-mono text-[13px] leading-relaxed"
+            className="min-h-80 resize-y bg-muted/40 py-3 font-mono text-sm leading-relaxed"
           />
           {promptProblems.map((p) => (
             <p key={p} role="alert" className="text-sm text-destructive">
@@ -222,16 +222,16 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
 
         <div className="space-y-1.5 border-t border-border pt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-semibold">Few-Shot Examples</h3>
+            <h3 className="text-base font-semibold">Examples</h3>
             <div className="flex items-center gap-2">
-              <span className={cn("text-xs", examplesError ? "text-destructive" : "text-emerald-600 dark:text-emerald-400")}>{examplesError ? "Needs fixing" : "Valid JSON"}</span>
+              <span className={cn("text-xs", examplesError ? "text-destructive" : "text-success-text")}>{examplesError ? "Needs fixing" : "Valid JSON"}</span>
               <Button type="button" variant="outline" size="sm" disabled={!parsed.ok} onClick={() => parsed.ok && setExamples(pretty(parsed.value))}>
                 <Braces /> Format
               </Button>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            An array of strings, or <code className="font-mono">{`{"en": ["…"], "ar": ["…"]}`}</code> for per-language examples. They appear where the prompt has <code className="font-mono">{"{{examples}}"}</code>.
+            Array of strings or <code className="font-mono">{`{"en": ["…"], "ar": ["…"]}`}</code>. Inserted at <code className="font-mono">{"{{examples}}"}</code>.
           </p>
           <Textarea
             aria-label={`${record.label} few-shot examples (JSON)`}
@@ -243,7 +243,7 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
             }}
             spellCheck={false}
             rows={10}
-            className="min-h-40 resize-y bg-muted/40 py-3 font-mono text-[13px] leading-relaxed"
+            className="min-h-40 resize-y bg-muted/40 py-3 font-mono text-sm leading-relaxed"
           />
           {examplesError && (
             <p role="alert" className="text-sm text-destructive">
@@ -255,29 +255,29 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
         {error && <ErrorNote message={error} />}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={save} disabled={saving || !changed || !valid} size="lg" className="h-9 px-4">
+          <Button onClick={save} disabled={saving || !changed || !valid}>
             {saving ? <Loader2 className="animate-spin" /> : <Check />} Save
           </Button>
-          <Button variant="outline" size="lg" onClick={reset} disabled={saving || (!record.edited && !changed)} className="h-9 px-4">
-            <RotateCcw /> Reset to Default
+          <Button variant="outline" onClick={reset} disabled={saving || (!record.edited && !changed)}>
+            <RotateCcw /> Reset to default
           </Button>
-          <Button variant="outline" size="lg" onClick={runTest} disabled={saving || !valid || test.state === "running"} className="h-9 px-4">
-            {test.state === "running" ? <Loader2 className="animate-spin" /> : <Zap />} Test with Sample Client
+          <Button variant="outline" onClick={runTest} disabled={saving || !valid || test.state === "running"}>
+            {test.state === "running" ? <Loader2 className="animate-spin" /> : <Zap />} Test with sample client
           </Button>
-          {notice && !changed && <span role="status" className="text-sm text-emerald-600 dark:text-emerald-400">{notice}</span>}
-          {changed && !saving && <span className="text-xs text-muted-foreground">Unsaved changes. The test uses what is in the editor.</span>}
+          {notice && !changed && <span role="status" className="text-sm text-success-text">{notice}</span>}
+          {changed && !saving && <span className="text-xs text-muted-foreground">Unsaved changes</span>}
         </div>
       </Card>
 
       {test.state !== "idle" && (
-        <Card className="space-y-3 p-5">
+        <Card className="space-y-3 p-4 md:p-6">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-base font-semibold">Sample output</h3>
             {test.state === "done" && <CopyButton text={test.output} />}
           </div>
           {test.state === "running" && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin text-primary" /> Running the real generator for a sample client (Al Noor Movers, Sharjah). This can take up to a minute.
+              <Loader2 className="size-4 animate-spin text-primary" /> Sample client: Al Noor Movers, Sharjah
             </p>
           )}
           {test.state === "error" && <ErrorNote message={test.message} onRetry={runTest} />}
@@ -286,7 +286,7 @@ function Editor({ record, notice, onDirty, onSaved }: { record: TemplateRecord; 
               {test.output || "The generator returned nothing."}
             </pre>
           )}
-          <p className="text-xs text-muted-foreground">The sample client is made up and nothing is saved.</p>
+          <p className="text-xs text-muted-foreground">Sample data. Nothing is saved.</p>
         </Card>
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Building2, Code2, FileText, HelpCircle, LayoutTemplate, Store } from "lucide-react"
+import { Code2, FileText, HelpCircle, LayoutTemplate, Store } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -11,9 +11,8 @@ import { LandingPagePanel } from "@/components/content/landing-page-panel"
 import { LocalOnlyNotice } from "@/components/local-only-notice"
 import { MetaPanel } from "@/components/content/meta-panel"
 import { TYPE_TITLES } from "@/components/content/parts"
-import { Badge } from "@/components/ui/badge"
+import { tabClass, tabListClass } from "@/components/tab-styles"
 import type { ContentType } from "@/lib/content-types"
-import { cn } from "@/lib/utils"
 
 export type WorkspaceClient = {
   id: string
@@ -47,23 +46,17 @@ export function ContentWorkspace({ client, landingPageDisabled }: { client: Work
   const [tab, setTab] = useState<TabId>("gbp")
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <Building2 className="size-4" />
+    <div className="space-y-4">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <span>
+          Generating for <span className="font-semibold text-foreground">{client.name}</span>, {client.emirate}
         </span>
-        <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Generating for</span>
-        <span className="font-semibold">{client.name}</span>
-        <Badge variant="muted">{client.emirate}</Badge>
-        <div className="ml-auto flex items-center gap-3 text-sm text-muted-foreground">
-          <span className="max-md:hidden">Switch client from the top bar</span>
-          <Link href={`/clients/${client.id}`} className="text-primary hover:underline">
-            View profile
-          </Link>
-        </div>
-      </div>
+        <Link href={`/clients/${client.id}`} className="font-medium text-primary hover:underline">
+          View profile
+        </Link>
+      </p>
 
-      <div role="tablist" aria-label="Content type" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:grid-cols-5">
+      <div role="tablist" aria-label="Content type" className={tabListClass}>
         {TABS.map(({ id, icon: Icon }) => (
           <button
             key={id}
@@ -81,10 +74,7 @@ export function ContentWorkspace({ client, landingPageDisabled }: { client: Work
               setTab(next)
               document.getElementById(`tab-${next}`)?.focus()
             }}
-            className={cn(
-              "flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors [&_svg]:size-4",
-              tab === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
+            className={tabClass(tab === id)}
           >
             <Icon />
             {TITLES[id]}

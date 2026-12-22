@@ -83,10 +83,11 @@ export function OnboardingChecklist({ clientId, initialItems }: { clientId: stri
   }
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-3 rounded-xl bg-card p-6 ring-1 ring-foreground/10">
+    <div id="onboarding" className="scroll-mt-20 space-y-3">
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4 md:p-6">
+        <h2 className="text-base font-semibold">Onboarding</h2>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-lg font-semibold tracking-tight">
+          <p className="text-sm font-medium">
             {done}/{total} completed <span className="text-muted-foreground">({percent}%)</span>
           </p>
           {total > 0 && done === total && <span className="text-sm font-medium text-primary">All set up</span>}
@@ -100,9 +101,9 @@ export function OnboardingChecklist({ clientId, initialItems }: { clientId: stri
         const rows = items.filter((i) => i.section === section)
         const sectionDone = rows.filter((i) => i.checked).length
         return (
-          <section key={section} aria-label={section} className="rounded-xl bg-card ring-1 ring-foreground/10">
-            <header className="flex items-center justify-between gap-2 border-b border-border px-5 py-3">
-              <h2 className="text-sm font-semibold">{section}</h2>
+          <section key={section} aria-label={section} className="rounded-xl bg-card border border-border">
+            <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+              <h3 className="text-sm font-semibold">{section}</h3>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {sectionDone}/{rows.length}
               </span>
@@ -111,21 +112,21 @@ export function OnboardingChecklist({ clientId, initialItems }: { clientId: stri
             {rows.length > 0 && (
               <ul className="divide-y divide-border">
                 {rows.map((item) => (
-                  <li key={item.id} className="group flex items-center gap-3 px-5 py-2.5">
+                  <li key={item.id} className="group flex min-h-11 items-center gap-3 px-4 py-2">
                     <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                       <input type="checkbox" checked={item.checked} onChange={() => void toggle(item)} className="peer sr-only" />
                       <span
                         aria-hidden
                         className={cn(
-                          "flex size-5 shrink-0 items-center justify-center rounded-md ring-1 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-                          item.checked ? "bg-primary text-primary-foreground ring-primary" : "bg-background ring-foreground/25 hover:ring-foreground/50"
+                          "flex size-5 shrink-0 items-center justify-center rounded-lg border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                          item.checked ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:border-border-hover"
                         )}
                       >
                         {item.checked && <Check className="size-3.5" />}
                       </span>
                       <span className={cn("min-w-0 text-sm", item.checked && "text-muted-foreground line-through")}>
                         {item.label}
-                        {item.isCustom && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground no-underline">Custom</span>}
+                        {item.isCustom && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground no-underline">Custom</span>}
                       </span>
                     </label>
                     {item.checked && item.checkedAt && <time dateTime={item.checkedAt} className="shrink-0 text-xs text-muted-foreground">{doneOn(item.checkedAt)}</time>}
@@ -147,10 +148,10 @@ export function OnboardingChecklist({ clientId, initialItems }: { clientId: stri
               </ul>
             )}
 
-            <div className={cn("px-5 py-3", rows.length > 0 && "border-t border-border")}>
+            <div className={cn("px-4 py-2", rows.length > 0 && "border-t border-border")}>
               {adding === section ? (
                 <form
-                  className="flex gap-2"
+                  className="flex flex-wrap gap-2"
                   onSubmit={(e) => {
                     e.preventDefault()
                     void add(section)
@@ -170,13 +171,12 @@ export function OnboardingChecklist({ clientId, initialItems }: { clientId: stri
                       }
                     }}
                   />
-                  <Button type="submit" size="lg" disabled={busy || !draft.trim()}>
+                  <Button type="submit" disabled={busy || !draft.trim()}>
                     Add
                   </Button>
                   <Button
                     type="button"
-                    variant="outline"
-                    size="lg"
+                    variant="ghost"
                     onClick={() => {
                       setAdding(null)
                       setDraft("")
@@ -195,7 +195,7 @@ export function OnboardingChecklist({ clientId, initialItems }: { clientId: stri
                     setDraft("")
                   }}
                 >
-                  <Plus /> Add Item
+                  <Plus /> Add item
                 </Button>
               )}
             </div>

@@ -89,7 +89,7 @@ export function SpeedPicker({ candidates, busy, onRun }: { candidates: SpeedCand
         {q && <span className="text-xs text-muted-foreground">Buttons apply to the {shown.length} matching pages</span>}
       </div>
 
-      <ul className="max-h-96 divide-y divide-border overflow-y-auto rounded-lg ring-1 ring-foreground/10">
+      <ul className="max-h-96 divide-y divide-border overflow-y-auto rounded-lg border border-border">
         {shown.map((c) => (
           <li key={c.url} className="flex items-center gap-3 px-3 py-2">
             <div className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ export function SpeedPicker({ candidates, busy, onRun }: { candidates: SpeedCand
         {shown.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">No pages match.</li>}
       </ul>
 
-      {!homeMobile && selection.length > 0 && <p className="text-xs text-amber-700 dark:text-amber-400">The homepage on mobile is what the main speed grade is based on. Without it, the speed figures are estimated.</p>}
+      {!homeMobile && selection.length > 0 && <p className="text-xs text-warning-text">The homepage on mobile is what the main speed grade is based on. Without it, the speed figures are estimated.</p>}
       {tooMany && (
         <p role="alert" className="text-xs text-destructive">
           Choose at most {MAX_TESTS} speed tests.

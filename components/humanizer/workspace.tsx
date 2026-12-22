@@ -4,12 +4,12 @@ import { useState } from "react"
 
 import { BatchMode } from "@/components/humanizer/batch-mode"
 import { PasteMode } from "@/components/humanizer/paste-mode"
+import { tabClass, tabListClass } from "@/components/tab-styles"
 import type { Strictness } from "@/lib/humanizer-types"
-import { cn } from "@/lib/utils"
 
 const TABS = [
-  { id: "paste", label: "Paste Mode" },
-  { id: "batch", label: "Batch Mode" },
+  { id: "paste", label: "Paste text" },
+  { id: "batch", label: "Saved content" },
 ] as const
 
 export function HumanizerWorkspace({ client }: { client: { id: string; name: string } | null }) {
@@ -17,22 +17,10 @@ export function HumanizerWorkspace({ client }: { client: { id: string; name: str
   const [strictness, setStrictness] = useState<Strictness>("medium")
 
   return (
-    <div className="space-y-6">
-      <div role="tablist" aria-label="Humanizer mode" className="flex gap-1 border-b border-border">
+    <div className="space-y-4">
+      <div role="tablist" aria-label="Humanizer mode" className={tabListClass}>
         {TABS.map((t) => (
-          <button
-            key={t.id}
-            id={`hz-tab-${t.id}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === t.id}
-            aria-controls={`hz-panel-${t.id}`}
-            onClick={() => setTab(t.id)}
-            className={cn(
-              "-mb-px border-b-2 px-4 pb-2.5 text-sm font-medium transition-colors",
-              tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
+          <button key={t.id} id={`hz-tab-${t.id}`} role="tab" type="button" aria-selected={tab === t.id} aria-controls={`hz-panel-${t.id}`} onClick={() => setTab(t.id)} className={tabClass(tab === t.id)}>
             {t.label}
           </button>
         ))}

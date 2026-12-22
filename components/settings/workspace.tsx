@@ -7,16 +7,17 @@ import { GeneralTab } from "@/components/settings/general-tab"
 import { PromptsTab } from "@/components/settings/prompts-tab"
 import { SessionLogTab } from "@/components/settings/session-log-tab"
 import { UsersTab } from "@/components/settings/users-tab"
+import { tabClass, tabListClass } from "@/components/tab-styles"
+import { Select } from "@/components/ui/input"
 import type { BusinessSettings } from "@/lib/business-types"
 import type { TemplateRecord } from "@/lib/prompts/store"
-import { cn } from "@/lib/utils"
 
 const TABS = [
   { id: "general", label: "General" },
-  { id: "prompts", label: "Prompt Templates" },
   { id: "keys", label: "API Keys" },
+  { id: "prompts", label: "Prompts" },
   { id: "users", label: "Users", superAdminOnly: true },
-  { id: "sessions", label: "Session Log" },
+  { id: "sessions", label: "Session log" },
 ] as const
 
 type Tab = (typeof TABS)[number]["id"]
@@ -41,18 +42,16 @@ export function SettingsWorkspace({
 
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Settings" className="flex gap-1 border-b border-border">
+      <Select aria-label="Settings section" value={tab} onChange={(e) => setTab(e.target.value as Tab)} className="sm:hidden">
         {tabs.map((t) => (
-          <button
-            key={t.id}
-            id={`st-tab-${t.id}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === t.id}
-            aria-controls={`st-panel-${t.id}`}
-            onClick={() => setTab(t.id)}
-            className={cn("-mb-px border-b-2 px-4 pb-2.5 text-sm font-medium transition-colors", tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
-          >
+          <option key={t.id} value={t.id}>
+            {t.label}
+          </option>
+        ))}
+      </Select>
+      <div role="tablist" aria-label="Settings" className={`${tabListClass} max-sm:hidden`}>
+        {tabs.map((t) => (
+          <button key={t.id} id={`st-tab-${t.id}`} role="tab" type="button" aria-selected={tab === t.id} aria-controls={`st-panel-${t.id}`} onClick={() => setTab(t.id)} className={tabClass(tab === t.id)}>
             {t.label}
           </button>
         ))}

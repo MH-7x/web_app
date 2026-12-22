@@ -37,7 +37,7 @@ function Group({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null
   return (
     <div className="space-y-1">
-      <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{title}</p>
+      <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">{title}</p>
       <ul className="list-disc space-y-0.5 ps-5">
         {items.map((item, i) => (
           <li key={i}>{item}</li>
@@ -59,7 +59,7 @@ export function CompetitorInsights({ analysis, stale, children }: { analysis: Co
         <h3 className="text-sm font-semibold">Competitor analysis</h3>
         <div className="flex items-center gap-2">
           {stale ? (
-            <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-300">
+            <Badge variant="outline" className="border-warning/20 text-warning-text">
               Out of date: analyze again to use it
             </Badge>
           ) : brief ? (
@@ -72,25 +72,25 @@ export function CompetitorInsights({ analysis, stale, children }: { analysis: Co
       <div className={cn("space-y-5 p-4 text-sm", stale && "opacity-70")}>
         {pages.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left">
-              <thead className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+            <table className="data-table min-w-160">
+              <thead>
                 <tr>
-                  <th className="py-1.5 pe-3 font-medium">Page</th>
-                  <th className="px-2 text-end font-medium">Words</th>
-                  <th className="px-2 text-end font-medium">H2s</th>
-                  <th className="px-2 text-end font-medium">Images</th>
-                  <th className="px-2 text-center font-medium">FAQ</th>
-                  <th className="px-2 text-center font-medium">Process</th>
-                  <th className="px-2 text-center font-medium">Call</th>
-                  <th className="px-2 text-center font-medium">WhatsApp</th>
-                  <th className="px-2 text-center font-medium">Keyword in title</th>
-                  <th className="px-2 text-center font-medium">Keyword in H1</th>
+                  <th className="pe-3">Page</th>
+                  <th className="text-end">Words</th>
+                  <th className="text-end">H2s</th>
+                  <th className="text-end">Images</th>
+                  <th className="text-center">FAQ</th>
+                  <th className="text-center">Process</th>
+                  <th className="text-center">Call</th>
+                  <th className="text-center">WhatsApp</th>
+                  <th className="text-center">Keyword in title</th>
+                  <th className="text-center">Keyword in H1</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {pages.map((p) => (
                   <tr key={p.url}>
-                    <td className="py-2 pe-3">
+                    <td className="pe-3">
                       <a href={p.finalUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
                         {host(p.finalUrl)}
                       </a>
@@ -98,29 +98,29 @@ export function CompetitorInsights({ analysis, stale, children }: { analysis: Co
                         {p.language === "ar" ? "Arabic" : "English"} · read {p.cached ? `${age(p.fetchedAt)} (cached)` : "just now"}
                       </span>
                     </td>
-                    <td className="px-2 text-end tabular-nums">{p.wordCount}</td>
-                    <td className="px-2 text-end tabular-nums">{p.outline.filter((o) => o.level === 2).length}</td>
-                    <td className="px-2 text-end tabular-nums">{p.images.count}</td>
-                    <td className="px-2"><Yes on={p.hasFaq} label="FAQ" /></td>
-                    <td className="px-2"><Yes on={p.hasProcess} label="Process" /></td>
-                    <td className="px-2"><Yes on={p.ctas.tel} label="Call button" /></td>
-                    <td className="px-2"><Yes on={p.ctas.whatsapp} label="WhatsApp button" /></td>
-                    <td className="px-2"><Yes on={p.keyword.inTitle} label="Keyword in title" /></td>
-                    <td className="px-2"><Yes on={p.keyword.inH1} label="Keyword in H1" /></td>
+                    <td className="text-end tabular-nums">{p.wordCount}</td>
+                    <td className="text-end tabular-nums">{p.outline.filter((o) => o.level === 2).length}</td>
+                    <td className="text-end tabular-nums">{p.images.count}</td>
+                    <td><Yes on={p.hasFaq} label="FAQ" /></td>
+                    <td><Yes on={p.hasProcess} label="Process" /></td>
+                    <td><Yes on={p.ctas.tel} label="Call button" /></td>
+                    <td><Yes on={p.ctas.whatsapp} label="WhatsApp button" /></td>
+                    <td><Yes on={p.keyword.inTitle} label="Keyword in title" /></td>
+                    <td><Yes on={p.keyword.inH1} label="Keyword in H1" /></td>
                   </tr>
                 ))}
                 {b && (
-                  <tr className="font-medium">
-                    <td className="py-2 pe-3">Median / share</td>
-                    <td className="px-2 text-end tabular-nums">{b.wordCountMedian}</td>
-                    <td className="px-2 text-end tabular-nums">{b.h2Median}</td>
-                    <td className="px-2 text-end tabular-nums">{b.imageMedian}</td>
-                    <td className="px-2 text-center tabular-nums">{b.faqPercent}%</td>
-                    <td className="px-2 text-center tabular-nums">{b.processPercent}%</td>
-                    <td className="px-2 text-center tabular-nums">{b.telPercent}%</td>
-                    <td className="px-2 text-center tabular-nums">{b.whatsappPercent}%</td>
-                    <td className="px-2 text-center tabular-nums">{b.keywordInTitlePercent}%</td>
-                    <td className="px-2 text-center tabular-nums">{b.keywordInH1Percent}%</td>
+                  <tr>
+                    <td className="pe-3">Median / share</td>
+                    <td className="text-end tabular-nums">{b.wordCountMedian}</td>
+                    <td className="text-end tabular-nums">{b.h2Median}</td>
+                    <td className="text-end tabular-nums">{b.imageMedian}</td>
+                    <td className="text-center tabular-nums">{b.faqPercent}%</td>
+                    <td className="text-center tabular-nums">{b.processPercent}%</td>
+                    <td className="text-center tabular-nums">{b.telPercent}%</td>
+                    <td className="text-center tabular-nums">{b.whatsappPercent}%</td>
+                    <td className="text-center tabular-nums">{b.keywordInTitlePercent}%</td>
+                    <td className="text-center tabular-nums">{b.keywordInH1Percent}%</td>
                   </tr>
                 )}
               </tbody>
@@ -144,16 +144,16 @@ export function CompetitorInsights({ analysis, stale, children }: { analysis: Co
         {brief && (
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1 md:col-span-2">
-              <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Search intent</p>
+              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Search intent</p>
               <p>{brief.intent}</p>
             </div>
             <div className="space-y-1 md:col-span-2">
-              <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">How the ranking pages are built</p>
+              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">How the ranking pages are built</p>
               <p>{brief.winningPattern}</p>
             </div>
             {brief.commonSections.length > 0 && (
               <div className="space-y-1 md:col-span-2">
-                <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Sections most of them share (the new page includes every one)</p>
+                <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Sections most of them share (the new page includes every one)</p>
                 <ul className="flex flex-wrap gap-1.5">
                   {brief.commonSections.map((s, i) => (
                     <li key={i}>
@@ -167,7 +167,7 @@ export function CompetitorInsights({ analysis, stale, children }: { analysis: Co
             <Group title="Question themes that recur" items={brief.faqThemes} />
             <Group title="Angles to stand out" items={brief.differentiation} />
             <div className="space-y-1">
-              <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Targets for the new page</p>
+              <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Targets for the new page</p>
               <p>
                 {target.max > 0 && (
                   <>

@@ -9,7 +9,7 @@ import { toast } from "sonner"
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
 
-/** View / Edit / Duplicate / Delete for one row of the projects table. */
+/** View / Edit / Duplicate / Delete for one row of the proposals table. */
 export function RowActions({ id, name }: { id: string; name: string }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
@@ -37,7 +37,7 @@ export function RowActions({ id, name }: { id: string; name: string }) {
       <Link href={`/proposals/${id}/edit`} aria-label={`Edit ${name}`} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
         <Pencil />
       </Link>
-      <Button variant="ghost" size="icon-sm" aria-label={`Duplicate ${name}`} disabled={busy} onClick={() => request({ url: "/api/proposals", method: "POST", body: JSON.stringify({ duplicateOf: id }) }, "Project duplicated")}>
+      <Button variant="ghost" size="icon-sm" aria-label={`Duplicate ${name}`} disabled={busy} onClick={() => request({ url: "/api/proposals", method: "POST", body: JSON.stringify({ duplicateOf: id }) }, "Proposal duplicated")}>
         <Copy />
       </Button>
       <AlertDialog>
@@ -46,11 +46,11 @@ export function RowActions({ id, name }: { id: string; name: string }) {
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
-          <AlertDialogDescription>This permanently removes the project and its proposal. This cannot be undone.</AlertDialogDescription>
+          <AlertDialogDescription>This permanently removes the proposal. This cannot be undone.</AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
-            <AlertDialogClose render={<Button variant="destructive" onClick={() => request({ url: `/api/proposals/${id}`, method: "DELETE" }, "Project deleted")} />}>
-              <Trash2 /> Delete project
+            <AlertDialogClose render={<Button variant="destructive" onClick={() => request({ url: `/api/proposals/${id}`, method: "DELETE" }, "Proposal deleted")} />}>
+              <Trash2 /> Delete proposal
             </AlertDialogClose>
           </AlertDialogFooter>
         </AlertDialogContent>

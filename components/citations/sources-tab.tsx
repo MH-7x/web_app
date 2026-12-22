@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card"
 import { Select } from "@/components/ui/input"
 import { PRIORITIES, SOURCE_CATEGORIES, SOURCE_TYPE_LABEL, categoryLabel, isRelevant, type SourceDTO, type SourceType } from "@/lib/citations-types"
 import { CATEGORIES, CATEGORY_INFO, type ClientCategory } from "@/lib/constants"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 /** The master list of directories. It applies to every client: adding one here makes it available to each client's tracking. */
@@ -55,7 +56,7 @@ export function SourcesTab({ sources, onChange }: { sources: SourceDTO[]; onChan
       {confirmDialog}
       <div className="flex items-start gap-2.5 rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" />
-        <p>These sources apply to all clients. Adding a source here makes it available for every client&apos;s citation tracking.</p>
+        <p>Sources are shared by all clients.</p>
       </div>
 
       <Card className="overflow-hidden">
@@ -66,7 +67,7 @@ export function SourcesTab({ sources, onChange }: { sources: SourceDTO[]; onChan
               type="button"
               aria-pressed={sourceType === t}
               onClick={() => setSourceType(t)}
-              className={cn("flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm ring-1 transition-colors", sourceType === t ? "bg-primary text-primary-foreground ring-primary" : "bg-background ring-foreground/10 hover:bg-muted")}
+              className={chipClass(sourceType === t)}
             >
               {t === "all" ? "All" : SOURCE_TYPE_LABEL[t]}
               <span className={cn("text-xs tabular-nums", sourceType === t ? "text-primary-foreground/80" : "text-muted-foreground")}>{typeCount(t)}</span>
@@ -115,51 +116,51 @@ export function SourcesTab({ sources, onChange }: { sources: SourceDTO[]; onChan
             {shown.length} of {ofType.length}
           </span>
           <Button size="lg" onClick={() => setEditing("new")}>
-            <Plus /> Add Source
+            <Plus /> Add source
           </Button>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
-              <tr className="border-b border-border">
-                <th scope="col" className="px-5 py-2.5 font-medium">Name</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">Category</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">Priority</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">Relevant for</th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium" title="Domain authority">DA</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">Cost</th>
-                <th scope="col" className="px-5 py-2.5 text-right font-medium">Actions</th>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Category</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Relevant for</th>
+                <th scope="col" className="text-right" title="Domain authority">DA</th>
+                <th scope="col">Cost</th>
+                <th scope="col" className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {shown.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">
+                  <td colSpan={7} className="py-10 text-center text-muted-foreground">
                     No directories match these filters.
                   </td>
                 </tr>
               ) : (
                 shown.map((s) => (
-                  <tr key={s.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                    <td className="px-5 py-2.5">
+                  <tr key={s.id}>
+                    <td>
                       <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-primary hover:underline">
                         {s.name} <ExternalLink className="size-3 text-muted-foreground" />
                       </a>
                       <span className="block text-xs text-muted-foreground">{s.sourceType === "backlink" ? SOURCE_TYPE_LABEL.backlink : `Tier ${s.tier}`}</span>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td>
                       <Badge variant="muted">{categoryLabel(s.category)}</Badge>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td>
                       <PriorityBadge priority={s.priority} />
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td>
                       <RelevantTags relevantFor={s.relevantFor} />
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{s.domainAuthority || <span className="text-muted-foreground">-</span>}</td>
-                    <td className="px-3 py-2.5">{s.isFree ? <Badge variant="success">Free</Badge> : <Badge variant="outline">Paid</Badge>}</td>
-                    <td className="px-5 py-2.5">
+                    <td className="text-right tabular-nums">{s.domainAuthority || <span className="text-muted-foreground">-</span>}</td>
+                    <td>{s.isFree ? <Badge variant="success">Free</Badge> : <Badge variant="outline">Paid</Badge>}</td>
+                    <td>
                       <div className="flex justify-end gap-1">
                         <Button type="button" variant="ghost" size="icon-sm" aria-label={`Edit ${s.name}`} onClick={() => setEditing(s)}>
                           <Pencil />

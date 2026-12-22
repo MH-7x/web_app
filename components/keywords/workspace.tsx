@@ -8,6 +8,7 @@ import { ErrorNote } from "@/components/content/parts"
 import { ImportDialog } from "@/components/keywords/import-dialog"
 import { KeywordTable } from "@/components/keywords/keyword-table"
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
+import { chipClass } from "@/components/tab-styles"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { Input, Label, Select } from "@/components/ui/input"
@@ -149,14 +150,14 @@ export function KeywordsWorkspace({ initialGroups, clients, activeClientId }: { 
   }, [groups, clients])
 
   return (
-    <div className="grid gap-5 md:grid-cols-[240px_1fr]">
+    <div className="grid gap-4 md:grid-cols-[240px_1fr]">
       <aside aria-label="Keyword groups" className="space-y-3">
         <Button className="w-full" onClick={() => setCreating(true)}>
-          <Plus /> New Group
+          <Plus /> New group
         </Button>
         <div className="flex flex-wrap gap-1.5">
           <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>
-            All Groups
+            All groups
           </FilterChip>
           {headings.map((h) => (
             <FilterChip key={h.id} active={filter === h.id} onClick={() => setFilter(filter === h.id ? "all" : h.id)}>
@@ -164,11 +165,11 @@ export function KeywordsWorkspace({ initialGroups, clients, activeClientId }: { 
             </FilterChip>
           ))}
         </div>
-        {groups.length === 0 && <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">Create your first keyword group, then upload a Keyword Planner export.</p>}
+        {groups.length === 0 && <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">No groups yet</p>}
         <nav className="space-y-4">
           {sections.map((s) => (
             <div key={s.id} className="space-y-1">
-              <h2 className="truncate px-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{s.title}</h2>
+              <h2 className="truncate px-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{s.title}</h2>
               <ul className="space-y-0.5">
                 {s.groups.map((g) => (
                   <li key={g.id}>
@@ -176,10 +177,10 @@ export function KeywordsWorkspace({ initialGroups, clients, activeClientId }: { 
                       type="button"
                       aria-current={g.id === selectedId ? "true" : undefined}
                       onClick={() => selectGroup(g.id)}
-                      className={cn("flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-sm transition-colors", g.id === selectedId ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+                      className={cn("flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-sm transition-colors", g.id === selectedId ? "bg-primary-light font-medium text-primary" : "hover:bg-muted")}
                     >
                       <span className="truncate">{g.name}</span>
-                      <span className={cn("text-xs tabular-nums", g.id === selectedId ? "text-primary-foreground/80" : "text-muted-foreground")}>{g.count.toLocaleString()}</span>
+                      <span className={cn("text-xs tabular-nums", g.id === selectedId ? "text-primary" : "text-muted-foreground")}>{g.count.toLocaleString()}</span>
                     </button>
                   </li>
                 ))}
@@ -191,12 +192,12 @@ export function KeywordsWorkspace({ initialGroups, clients, activeClientId }: { 
 
       <section className="min-w-0 space-y-5">
         {!selectedId ? (
-          <div className="flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-20 text-center ring-1 ring-foreground/10">
+          <div className="flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-20 text-center border border-border">
             <KeyRound className="size-8 text-muted-foreground/60" />
             <p className="font-medium">Create your first keyword group</p>
-            <p className="max-w-md text-sm text-muted-foreground">Create a group, such as &quot;Dubai Location Keywords&quot;, then upload the CSV you exported from Google Keyword Planner.</p>
+            <p className="max-w-md text-sm text-muted-foreground">Then upload a Google Keyword Planner CSV.</p>
             <Button onClick={() => setCreating(true)}>
-              <Plus /> New Group
+              <Plus /> New group
             </Button>
           </div>
         ) : loadError ? (
@@ -257,8 +258,8 @@ export function KeywordsWorkspace({ initialGroups, clients, activeClientId }: { 
 
 function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={cn("max-w-full truncate rounded-lg px-2.5 py-1 text-xs font-medium transition-colors", active ? "bg-foreground text-background" : "bg-muted/60 text-muted-foreground hover:bg-muted")}>
-      {children}
+    <button type="button" aria-pressed={active} onClick={onClick} className={cn(chipClass(active), "max-w-full")}>
+      <span className="truncate">{children}</span>
     </button>
   )
 }
@@ -295,7 +296,7 @@ function GroupHeader({
   }
 
   return (
-    <header className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+    <header className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-4 border border-border">
       <div className="min-w-56 flex-1 space-y-1">
         <Input
           aria-label="Group name"
@@ -310,7 +311,7 @@ function GroupHeader({
               e.currentTarget.blur()
             }
           }}
-          className="h-9 border-transparent bg-transparent px-1 text-lg font-semibold tracking-tight hover:border-input dark:bg-transparent"
+          className="border-transparent bg-transparent px-1 text-lg font-semibold tracking-tight hover:border-input dark:bg-transparent"
         />
         <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
           {group.keywords.length.toLocaleString()} {group.keywords.length === 1 ? "keyword" : "keywords"}
@@ -339,14 +340,14 @@ function GroupHeader({
           <Upload /> Upload CSV
         </Button>
         <Button variant="outline" onClick={onAdd}>
-          <Plus /> Add Keyword
+          <Plus /> Add keyword
         </Button>
         <Button variant="outline" onClick={onExport} disabled={group.keywords.length === 0}>
           <Download /> Export
         </Button>
         <AlertDialog>
           <AlertDialogTrigger render={<Button variant="destructive" />}>
-            <Trash2 /> Delete Group
+            <Trash2 /> Delete group
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogTitle>Delete {group.name}?</AlertDialogTitle>
@@ -400,7 +401,7 @@ function NewGroupForm({ clients, defaultClientId, onClose, onCreated }: { client
   return (
     <form onSubmit={create}>
       <DialogTitle>New keyword group</DialogTitle>
-      <DialogDescription>Name it after the topic, such as &quot;Dubai Location Keywords&quot; or &quot;Arabic Keywords&quot;.</DialogDescription>
+      <DialogDescription>For example, &quot;Dubai Location Keywords&quot;</DialogDescription>
       <div className="mt-4 space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="new-group-name">Name</Label>

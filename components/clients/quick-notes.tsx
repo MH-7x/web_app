@@ -51,7 +51,7 @@ function clientIdFromPath(pathname: string) {
 }
 
 /**
- * Sticky notes for one client, as a drawer on the right edge of every page.
+ * Sticky notes for one client: a button in the top bar that opens a drawer on the right.
  *
  * Which client: the one whose page is open (/clients/<id>), otherwise the client picked in the top bar. With "All Clients"
  * picked there is nothing to show and the drawer is hidden. The open/closed state lives here, above the per-client part,
@@ -144,35 +144,22 @@ function ClientNotes({ clientId, open, onOpenChange }: { clientId: string; open:
 
   return (
     <>
-      {/* z-30: the reviews reply drawer (z-40) slides over this tab instead of hiding behind it */}
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-label={label}
-        title={label}
-        onClick={() => onOpenChange(!open)}
-        className={cn(
-          "fixed top-1/2 right-0 z-30 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-l-xl bg-card px-2 py-3 text-xs font-medium shadow-md ring-1 ring-foreground/10 transition-colors hover:bg-muted print:hidden",
-          open && "hidden"
-        )}
-      >
-        <StickyNote className="size-4 text-muted-foreground" />
-        <span className="[writing-mode:vertical-rl]">Notes</span>
-        {count > 0 && <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground tabular-nums">{count}</span>}
-      </button>
+      <Button type="button" variant="ghost" size="icon" aria-expanded={open} aria-controls={panelId} aria-label={label} title={label} onClick={() => onOpenChange(!open)} className="relative text-muted-foreground">
+        <StickyNote className="size-5" />
+        {count > 0 && <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs leading-none text-primary-foreground tabular-nums">{count}</span>}
+      </Button>
 
       {open && (
         <aside
           id={panelId}
           aria-label={label}
           onKeyDown={(e) => e.key === "Escape" && onOpenChange(false)}
-          className="fixed top-18 right-4 bottom-4 z-40 flex w-[min(22rem,calc(100vw-2rem))] flex-col rounded-xl bg-card shadow-xl ring-1 ring-foreground/10 print:hidden"
+          className="fixed top-20 right-4 bottom-20 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col rounded-xl border border-border bg-card shadow-lg md:bottom-4 print:hidden"
         >
           <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <div className="min-w-0">
               <h2 className="flex items-center gap-2 text-sm font-semibold">
-                <StickyNote className="size-4 shrink-0 text-muted-foreground" /> Quick Notes
+                <StickyNote className="size-4 shrink-0 text-muted-foreground" /> Quick notes
                 {count > 0 && (
                   <span className="text-xs font-normal text-muted-foreground">
                     {count}
@@ -194,7 +181,7 @@ function ClientNotes({ clientId, open, onOpenChange }: { clientId: string; open:
               value={draft}
               maxLength={MAX_NOTE_LENGTH}
               rows={2}
-              placeholder="Add a note. Enter to save, Shift+Enter for a new line."
+              placeholder="Add a note"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -205,7 +192,7 @@ function ClientNotes({ clientId, open, onOpenChange }: { clientId: string; open:
               className="min-h-16 resize-none"
             />
             <Button type="button" size="sm" className="w-full" disabled={busy || notes === null || !draft.trim()} onClick={() => void add()}>
-              <Plus /> Add Note
+              <Plus /> Add note
             </Button>
           </div>
 
@@ -221,7 +208,7 @@ function ClientNotes({ clientId, open, onOpenChange }: { clientId: string; open:
               <Loader2 className="size-5 animate-spin" />
             </div>
           ) : notes.length === 0 ? (
-            <p className="p-6 text-center text-sm text-muted-foreground">No notes yet. Jot down client requests, deadlines and reminders.</p>
+            <p className="p-6 text-center text-sm text-muted-foreground">No notes yet</p>
           ) : (
             <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
               {notes.map((note) => (

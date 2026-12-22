@@ -1,6 +1,6 @@
 "use client"
 
-import { Eye, EyeOff, Loader2, LogIn } from "lucide-react"
+import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { AuthCard, FormError, PageLoading } from "@/components/auth/auth-card"
@@ -75,7 +75,7 @@ export function LoginForm() {
               type="button"
               onClick={() => setShow((v) => !v)}
               aria-label={show ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
             >
               {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -84,7 +84,7 @@ export function LoginForm() {
 
         <div className="flex items-center justify-between gap-3">
           <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="size-4 accent-primary" />
+            <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="size-4" />
             Remember me
           </label>
           <ForgotPasswordDialog />
@@ -93,8 +93,8 @@ export function LoginForm() {
         <FormError message={error} />
 
         <Button type="submit" size="lg" className="w-full" disabled={pending || lockedFor > 0 || !email || !password}>
-          {pending ? <Loader2 className="animate-spin" /> : <LogIn />}
-          {lockedFor > 0 ? `Try again in ${mmss(lockedFor)}` : pending ? "Signing in…" : "Login"}
+          {pending && <Loader2 className="animate-spin" />}
+          {lockedFor > 0 ? `Try again in ${mmss(lockedFor)}` : "Log in"}
         </Button>
       </form>
     </AuthCard>

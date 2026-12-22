@@ -17,6 +17,7 @@ import { MAX_COMPETITOR_URLS, parseCompetitorUrls, type SerpBrief } from "@/lib/
 import type { Language } from "@/lib/content-types"
 import { buildLandingHtml } from "@/lib/landing-page-html"
 import { MAX_KEYWORD_LENGTH, MAX_SECONDARY_KEYWORDS, PAGE_TYPES, countPlaceholders, landingMarkdown, type LandingOptions, type LandingPage, type LandingPageType, type LandingResult } from "@/lib/landing-page-types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 type Generated = { language: Language; options: LandingOptions; result: LandingResult; warning?: string }
@@ -201,8 +202,8 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
       <div
         role="note"
         className={cn(
-          "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-4 py-3 text-sm ring-1",
-          client.hasCompanyProfile ? "bg-card text-muted-foreground ring-foreground/10" : "bg-amber-500/10 text-amber-900 ring-amber-500/30 dark:text-amber-200"
+          "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-4 py-3 text-sm border",
+          client.hasCompanyProfile ? "bg-card text-muted-foreground border-border" : "bg-warning-light text-warning-text border-warning/20"
         )}
       >
         {!client.hasCompanyProfile && <TriangleAlert className="size-4 shrink-0" />}
@@ -212,11 +213,11 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
             : "This client has no company profile yet, so every company fact will come out as a [PLACEHOLDER] marker."}
         </span>
         <Link href={`/clients/${client.id}/edit`} className="font-medium text-primary hover:underline">
-          Edit Profile
+          Edit profile
         </Link>
       </div>
 
-      <div className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="space-y-4 rounded-xl bg-card p-4 border border-border">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="lp-primary">
@@ -258,12 +259,12 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
             aria-invalid={tooManyUrls}
             placeholder={"One address per line, up to " + MAX_COMPETITOR_URLS + "\nhttps://example.com/villa-movers-dubai"}
             dir="ltr"
-            className="font-mono text-[13px]"
+            className="font-mono text-sm"
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => void analyze(false)} disabled={analyzing || loading || competitorUrls.length === 0}>
               {analyzing ? <Loader2 className="animate-spin" /> : <Search />}
-              {analyzing ? "Reading pages…" : analysis ? "Analyze again" : "Analyze competitors"}
+              {analysis ? "Analyze again" : "Analyze competitors"}
             </Button>
             {analysis && (
               <Button type="button" variant="ghost" size="sm" onClick={() => void analyze(true)} disabled={analyzing || loading || competitorUrls.length === 0} title="Read the pages again instead of using the saved copy">
@@ -272,7 +273,7 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
             )}
             <span className="text-xs text-muted-foreground">
               {tooManyUrls ? `Only the first ${MAX_COMPETITOR_URLS} addresses are used. ` : ""}
-              Optional. Only the pages you paste are read, and saved for 30 days. The new page learns their structure and gaps; their wording is never reused.
+              Optional. Only these pages are read and kept for 30 days. Their wording is not reused.
               {competitorUrls.length > 0 && !brief && !analyzing ? " Generate will analyze these pages first." : ""}
             </span>
           </div>
@@ -296,20 +297,9 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
           </div>
           <div className="space-y-1.5">
             <p className="text-sm font-medium">Page type</p>
-            <div role="radiogroup" aria-label="Page type" className="inline-flex rounded-lg bg-muted p-1">
+            <div role="radiogroup" aria-label="Page type" className="flex flex-wrap gap-2">
               {PAGE_TYPES.map((p) => (
-                <button
-                  key={p.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={pageType === p.value}
-                  disabled={loading}
-                  onClick={() => setPageType(p.value)}
-                  className={cn(
-                    "h-7 rounded-md px-3 text-sm font-medium transition-colors disabled:opacity-50",
-                    pageType === p.value ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
+                <button key={p.value} type="button" role="radio" aria-checked={pageType === p.value} disabled={loading} onClick={() => setPageType(p.value)} className={chipClass(pageType === p.value)}>
                   {p.label}
                 </button>
               ))}
@@ -357,7 +347,7 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
       </div>
 
       {analyzing && !analysis && (
-        <div role="status" className="flex items-center gap-3 rounded-xl bg-card px-4 py-3 text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <div role="status" className="flex items-center gap-3 rounded-xl bg-card px-4 py-3 text-sm text-muted-foreground border border-border">
           <Loader2 className="size-4 animate-spin text-primary" /> Reading the competitor pages. This can take up to a minute.
         </div>
       )}
@@ -367,7 +357,7 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
 
       {generated && page && shownLang ? (
         <div className={cn("space-y-4", loading && "opacity-60")}>
-          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card p-3 ring-1 ring-foreground/10">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card p-3 border border-border">
             <Button type="button" variant={editing ? "default" : "outline"} size="sm" aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
               {editing ? <Check /> : <Pencil />}
               {editing ? "Done editing" : "Edit"}
@@ -378,11 +368,11 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={() => void save()} disabled={saving || (savedId !== null && !dirty)}>
               {saving ? <Loader2 className="animate-spin" /> : savedId && !dirty ? <Check /> : <Save />}
-              {saving ? "Saving…" : savedId ? (dirty ? "Save changes" : "Saved to history") : "Save to History"}
+              {savedId ? (dirty ? "Save changes" : "Saved to history") : "Save to history"}
             </Button>
             {dirty && <span className="text-xs text-muted-foreground">Unsaved edits</span>}
             {placeholders > 0 && (
-              <span className="ml-auto text-xs text-amber-700 dark:text-amber-300">
+              <span className="ml-auto text-xs text-warning-text">
                 {placeholders} placeholder{placeholders === 1 ? "" : "s"} to fill before publishing
               </span>
             )}
@@ -395,7 +385,7 @@ export function LandingPagePanel({ client }: { client: WorkspaceClient }) {
       ) : (
         !error && (
           <OutputPlaceholder loading={loading} onGenerate={() => void run()}>
-            Enter the keyword the ad targets and choose the service. The page is written from {client.name}&apos;s company profile, with a marker wherever a fact is missing.
+            Enter a keyword and choose a service. Missing facts are marked in the page.
           </OutputPlaceholder>
         )
       )}

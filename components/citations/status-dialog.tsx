@@ -82,7 +82,7 @@ function Body({ clientId, citation, onClose, onSaved }: { clientId: string; cita
           <legend className="text-sm font-medium">Which details on the listing are correct?</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {tracked.map((f) => (
-              <label key={f} className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-muted/60 p-3 text-sm ring-1 ring-transparent hover:bg-muted has-focus-visible:ring-ring">
+              <label key={f} className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-muted/60 p-3 text-sm border border-transparent hover:bg-muted has-focus-visible:ring-ring">
                 <input type="checkbox" checked={matches[f]} onChange={(e) => setMatches((m) => ({ ...m, [f]: e.target.checked }))} className="size-4 accent-primary" />
                 {MATCH_LABEL[f]} is correct
               </label>

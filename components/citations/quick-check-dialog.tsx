@@ -62,7 +62,7 @@ function Body({ clientId, clientName, onClose }: { clientId: string; clientName:
       )}
       {checks && checks.length === 0 && <p className="rounded-lg bg-muted/60 px-4 py-6 text-center text-sm text-muted-foreground">Every directory has been checked. Nothing left to search.</p>}
       {checks && checks.length > 0 && (
-        <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-lg ring-1 ring-foreground/10">
+        <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-lg border border-border">
           {checks.map((c) => (
             <li key={c.citationId}>
               <a href={c.searchUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted">

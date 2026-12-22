@@ -18,7 +18,7 @@ function PopoverContent({
       <PopoverPrimitive.Positioner align={align} sideOffset={sideOffset} className="z-50">
         <PopoverPrimitive.Popup
           className={cn(
-            "rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 transition-all outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+            "rounded-lg border border-border bg-popover text-popover-foreground shadow-lg transition-all outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             className
           )}
           {...props}

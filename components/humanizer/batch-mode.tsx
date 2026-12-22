@@ -132,15 +132,15 @@ export function BatchMode({ client, strictness, onStrictness }: { client: { id: 
   }
 
   if (!client) {
-    return <EmptyState icon={Users} title="Select a client" description="Select a client from the dropdown above to use this module. Batch mode humanizes a client's saved content in bulk." />
+    return <EmptyState icon={Users} title="Select a client" description="Pick a client in the header to humanize their saved content." />
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
         <div className="space-y-1.5">
           <Label className="block">Client</Label>
-          <div className="flex h-9 min-w-56 items-center rounded-lg bg-muted px-3 text-sm">{client.name}</div>
+          <div className="flex h-10 min-w-56 items-center rounded-lg bg-muted px-3 text-sm">{client.name}</div>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="batch-type" className="block">Content type</Label>
@@ -157,12 +157,12 @@ export function BatchMode({ client, strictness, onStrictness }: { client: { id: 
           <StrictnessToggle value={strictness} onChange={onStrictness} disabled={running} />
         </div>
         {running ? (
-          <Button size="lg" variant="outline" onClick={() => (stop.current = true)} className="h-10 px-4">
+          <Button variant="outline" onClick={() => (stop.current = true)}>
             <Square /> Stop after this item
           </Button>
         ) : (
-          <Button size="lg" onClick={process} disabled={loading || todoRows.length === 0} className="h-10 px-4">
-            <Wand2 /> {processed.length ? "Process Remaining" : "Process Batch"}
+          <Button onClick={process} disabled={loading || todoRows.length === 0}>
+            <Wand2 /> {processed.length ? "Process remaining" : "Process all"}
           </Button>
         )}
       </div>
@@ -180,28 +180,28 @@ export function BatchMode({ client, strictness, onStrictness }: { client: { id: 
                 : `${items.length} ${items.length === 1 ? "item" : "items"} found`}
         </p>
         <Button onClick={() => approve(pendingApproval)} disabled={running || pendingApproval.length === 0 || busy.size > 0}>
-          <Check /> Approve All{pendingApproval.length ? ` (${pendingApproval.length})` : ""}
+          <Check /> Approve all{pendingApproval.length ? ` (${pendingApproval.length})` : ""}
         </Button>
       </div>
 
       {loading ? (
         <TableSkeleton rows={5} />
       ) : items.length === 0 ? (
-        <EmptyState icon={FileText} title="Nothing to humanize yet" description={`${client.name} has no saved ${type === "all" ? "content" : TYPE_OPTIONS.find((o) => o.value === type)?.label.toLowerCase()} from the Content module yet. Generate some, then come back to polish it in bulk.`}>
+        <EmptyState icon={FileText} title="Nothing to humanize yet" description={`${client.name} has no saved ${type === "all" ? "content" : TYPE_OPTIONS.find((o) => o.value === type)?.label.toLowerCase()} yet.`}>
           <Link href="/content" className={buttonVariants()}>
             Go to Content
           </Link>
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-          <table className="w-full min-w-[40rem] text-sm">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="data-table min-w-160">
             <thead>
-              <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
-                <th className="px-4 py-3">Content</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Before</th>
-                <th className="px-4 py-3">After</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+              <tr className="text-left text-xs text-muted-foreground">
+                <th>Content</th>
+                <th>Type</th>
+                <th>Before</th>
+                <th>After</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -212,8 +212,8 @@ export function BatchMode({ client, strictness, onStrictness }: { client: { id: 
                 const expanded = open === id
                 return (
                   <Fragment key={id}>
-                    <tr className="border-b border-border last:border-0">
-                      <td className="max-w-0 px-4 py-3">
+                    <tr>
+                      <td className="max-w-0">
                         <button type="button" disabled={!out} onClick={() => setOpen(expanded ? null : id)} aria-expanded={expanded} className="flex w-full items-center gap-2 text-left disabled:cursor-default">
                           <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-90", !out && "opacity-30")} />
                           <span dir="auto" className="truncate">
@@ -221,12 +221,12 @@ export function BatchMode({ client, strictness, onStrictness }: { client: { id: 
                           </span>
                         </button>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <Badge variant="muted">{TYPE_SHORT[i.type] ?? i.type}</Badge>
                       </td>
-                      <td className="px-4 py-3">{out ? <ScoreBadge score={out.beforeScore} /> : <span className="text-muted-foreground">-</span>}</td>
-                      <td className="px-4 py-3">{out ? <ScoreBadge score={out.afterScore} /> : <span className="text-muted-foreground">-</span>}</td>
-                      <td className="px-4 py-3 text-right">
+                      <td>{out ? <ScoreBadge score={out.beforeScore} /> : <span className="text-muted-foreground">-</span>}</td>
+                      <td>{out ? <ScoreBadge score={out.afterScore} /> : <span className="text-muted-foreground">-</span>}</td>
+                      <td className="text-right">
                         {done ? (
                           <Badge variant="success">{i.approved && !approved.has(id) ? "Humanized" : "Approved"}</Badge>
                         ) : out ? (
@@ -241,10 +241,10 @@ export function BatchMode({ client, strictness, onStrictness }: { client: { id: 
                       </td>
                     </tr>
                     {expanded && out && (
-                      <tr className="border-b border-border bg-muted/30 last:border-0">
+                      <tr className="bg-muted/30">
                         <td colSpan={5} className="space-y-3 p-4">
                           <DiffPair before={out.before} after={out.after} beforeScore={out.beforeScore} afterScore={out.afterScore} />
-                          {out.warnings.length > 0 && <p className="text-sm text-amber-800 dark:text-amber-300">Check before approving: {out.warnings.join(" ")}</p>}
+                          {out.warnings.length > 0 && <p className="text-sm text-warning-text">Check before approving: {out.warnings.join(" ")}</p>}
                         </td>
                       </tr>
                     )}
@@ -255,7 +255,7 @@ export function BatchMode({ client, strictness, onStrictness }: { client: { id: 
           </table>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">Approving replaces the original in the client&apos;s Content History. Open a row to compare before approving. Only prose is rewritten: titles, FAQ questions and page names stay as they are.</p>
+      <p className="text-xs text-muted-foreground">Approving replaces the original. Titles, FAQ questions and page names are kept.</p>
     </div>
   )
 }

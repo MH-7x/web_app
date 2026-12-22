@@ -14,8 +14,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   return (
     <Button
       type="button"
-      variant="outline"
-      size="sm"
+      variant="ghost"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text)
@@ -29,7 +28,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
         }
       }}
     >
-      {copied ? <Check /> : <Copy />}
+      {copied ? <Check className="animate-in zoom-in-50 text-success" /> : <Copy />}
       {copied ? "Copied" : label}
     </Button>
   )

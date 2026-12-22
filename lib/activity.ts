@@ -3,7 +3,7 @@ import { db } from "@/lib/db"
 
 export type ActivityItem = {
   id: string
-  kind: "content" | "gbp-posts" | "audit"
+  kind: "content" | "gbp-posts" | "audit" | "calendar" | "proposal"
   clientId: string
   clientName: string
   /** badge text, e.g. "GBP Description" */
@@ -22,14 +22,16 @@ const asNumber = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? 
 
 /**
  * The latest things made across every client: generated content, GBP posts (a batch written together counts as one
- * item) and SEO audits. Newest first.
+ * item), SEO audits, social calendars and proposals. Newest first.
  */
 export async function getRecentActivity(limit = 10): Promise<ActivityItem[]> {
-  const [content, posts, audits] = await Promise.all([
+  const [content, posts, audits, calendars, projects] = await Promise.all([
     db.generatedContent.findMany({ orderBy: { createdAt: "desc" }, take: limit, include: { client: { select: { id: true, name: true } } } }),
     // a month of posts is 12 rows, so look further back and fold them into batches below
     db.gBPPost.findMany({ orderBy: { createdAt: "desc" }, take: limit * 12, include: { client: { select: { id: true, name: true } } } }),
     db.audit.findMany({ orderBy: { createdAt: "desc" }, take: limit, include: { client: { select: { id: true, name: true } } } }),
+    db.socialCalendar.findMany({ orderBy: { createdAt: "desc" }, take: limit, include: { client: { select: { id: true, name: true } } } }),
+    db.project.findMany({ orderBy: { createdAt: "desc" }, take: limit, select: { id: true, name: true, clientName: true, clientId: true, createdAt: true } }),
   ])
 
   const items: ActivityItem[] = content.map((c) => ({
@@ -74,6 +76,32 @@ export async function getRecentActivity(limit = 10): Promise<ActivityItem[]> {
       summary: `${overall !== null ? `Score ${Math.round(overall)}/100 · ` : ""}${a.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}`,
       createdAt: a.createdAt,
       href: `/clients/${a.client.id}`,
+    })
+  }
+
+  for (const c of calendars) {
+    items.push({
+      id: `calendar-${c.id}`,
+      kind: "calendar",
+      clientId: c.client.id,
+      clientName: c.client.name,
+      label: "Social Calendar",
+      summary: `${c.months} ${c.months === 1 ? "month" : "months"}, ${c.postsPerWeek} posts a week`,
+      createdAt: c.createdAt,
+      href: `/social/${c.id}`,
+    })
+  }
+
+  for (const p of projects) {
+    items.push({
+      id: `proposal-${p.id}`,
+      kind: "proposal",
+      clientId: p.clientId ?? "",
+      clientName: p.clientName,
+      label: "Proposal",
+      summary: p.name,
+      createdAt: p.createdAt,
+      href: `/proposals/${p.id}`,
     })
   }
 

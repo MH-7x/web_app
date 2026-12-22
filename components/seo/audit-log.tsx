@@ -7,7 +7,7 @@ import { CopyButton } from "@/components/copy-button"
 import type { LogEntry, LogLevel } from "@/lib/audit/types"
 import { cn } from "@/lib/utils"
 
-const DOT: Record<LogLevel, string> = { info: "bg-blue-500", warn: "bg-yellow-500", error: "bg-red-500" }
+const DOT: Record<LogLevel, string> = { info: "bg-info", warn: "bg-warning", error: "bg-error" }
 
 const time = (ts: number) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(ts)
 
@@ -26,7 +26,7 @@ export function AuditLog({ entries, className }: { entries: LogEntry[]; classNam
   if (!entries.length) return null
 
   return (
-    <div className={cn("rounded-lg ring-1 ring-foreground/10", className)}>
+    <div className={cn("rounded-lg border border-border", className)}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm font-medium">
         <ScrollText className="size-4 text-muted-foreground" />
         <span className="flex-1">
@@ -37,7 +37,7 @@ export function AuditLog({ entries, className }: { entries: LogEntry[]; classNam
       {open && (
         <div className="relative border-t border-border">
           <div className="absolute top-2 right-5 z-10">
-            <CopyButton label="Copy Log" text={entries.map((e) => `${time(e.timestamp)} [${e.level}] ${e.message}`).join("\n")} />
+            <CopyButton label="Copy log" text={entries.map((e) => `${time(e.timestamp)} [${e.level}] ${e.message}`).join("\n")} />
           </div>
           <div
             ref={panel}

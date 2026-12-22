@@ -60,8 +60,9 @@ export function ActivityTimeline({ clientId }: { clientId: string }) {
   }, [items, filter])
 
   return (
-    <div className="space-y-5 rounded-xl bg-card p-6 ring-1 ring-foreground/10">
-      <div role="group" aria-label="Filter activity" className="flex flex-wrap gap-1.5">
+    <div className="space-y-4 rounded-xl border border-border bg-card p-4 md:p-6">
+      <h2 className="text-base font-semibold">Activity</h2>
+      <div role="group" aria-label="Filter activity" className="flex flex-wrap gap-2">
         {ACTIVITY_FILTERS.map((f) => (
           <button
             key={f.value}
@@ -69,8 +70,8 @@ export function ActivityTimeline({ clientId }: { clientId: string }) {
             aria-pressed={filter === f.value}
             onClick={() => setFilter(f.value)}
             className={cn(
-              "rounded-lg px-2.5 py-1 text-sm transition-colors",
-              filter === f.value ? "bg-primary text-primary-foreground" : "bg-muted/60 text-muted-foreground hover:bg-muted"
+              "h-10 rounded-lg border px-3 text-sm transition-colors",
+              filter === f.value ? "border-primary bg-primary-light font-medium text-primary" : "border-border hover:border-border-hover"
             )}
           >
             {f.label}
@@ -98,7 +99,7 @@ export function ActivityTimeline({ clientId }: { clientId: string }) {
           title={items.length === 0 ? "No activity yet" : "Nothing matches this filter"}
           description={
             items.length === 0
-              ? "No activity recorded yet. Generated content, ads, GBP posts and SEO audits for this client will show up here."
+              ? "Content, ads, posts and audits for this client show up here."
               : "Pick another filter to see the rest of the activity."
           }
           className="border-0 bg-transparent py-12"

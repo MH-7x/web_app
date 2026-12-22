@@ -14,7 +14,7 @@ function Rating({ place }: { place: PlaceResult }) {
   if (place.rating === null) return <span>No reviews yet</span>
   return (
     <span className="inline-flex items-center gap-1">
-      <Star className="size-3 fill-amber-400 text-amber-400" />
+      <Star className="size-3 fill-warning text-warning" />
       {place.rating.toFixed(1)} · {(place.reviewCount ?? 0).toLocaleString("en-US")} reviews
     </span>
   )
@@ -108,7 +108,7 @@ export function PlaceField({
           spellCheck={false}
           className="font-mono"
         />
-        <Button type="button" variant="outline" size="lg" onClick={search} disabled={searching} className="shrink-0">
+        <Button type="button" variant="outline" onClick={search} disabled={searching} className="shrink-0">
           {searching ? <Loader2 className="animate-spin" /> : <Search />} Search Google
         </Button>
       </div>
@@ -118,7 +118,7 @@ export function PlaceField({
         </p>
       ) : (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          Links the client to its Google listing so the Reviews page can fetch its reviews. Search by company name and emirate, or paste the ID.
+          Used to fetch Google reviews. Search by name and emirate, or paste the ID.
         </p>
       )}
 
@@ -134,7 +134,7 @@ export function PlaceField({
       )}
 
       {showLinked && (
-        <div className="flex items-start gap-3 rounded-lg bg-primary/5 p-3 text-sm ring-1 ring-primary/30">
+        <div className="flex items-start gap-3 rounded-lg bg-primary/5 p-3 text-sm border border-primary/30">
           <Check className="mt-0.5 size-4 shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
             <p className="font-medium">{linked.name}</p>
@@ -143,7 +143,7 @@ export function PlaceField({
               <Rating place={linked} />
             </p>
           </div>
-          <button type="button" aria-label="Unlink this place" onClick={() => onChange("")} className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+          <button type="button" aria-label="Unlink this place" onClick={() => onChange("")} className="relative after:absolute after:-inset-2.5 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground">
             <X className="size-4" />
           </button>
         </div>
@@ -153,7 +153,7 @@ export function PlaceField({
         <div className="space-y-2 rounded-lg bg-muted/60 p-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-muted-foreground">{results.length ? "Pick the right business" : "No matching business found on Google"}</p>
-            <button type="button" aria-label="Close results" onClick={() => setResults(null)} className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+            <button type="button" aria-label="Close results" onClick={() => setResults(null)} className="relative rounded p-0.5 text-muted-foreground after:absolute after:-inset-2.5 hover:bg-muted hover:text-foreground">
               <X className="size-4" />
             </button>
           </div>
@@ -163,7 +163,7 @@ export function PlaceField({
                 <button
                   type="button"
                   onClick={() => pick(p)}
-                  className={cn("flex w-full items-start gap-3 rounded-lg bg-background p-3 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", p.placeId === value && "ring-2 ring-primary")}
+                  className={cn("flex w-full items-start gap-3 rounded-lg bg-background p-3 text-left border border-border transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", p.placeId === value && "border-primary ring-1 ring-primary")}
                 >
                   <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1">

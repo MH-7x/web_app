@@ -66,9 +66,9 @@ export function SetupProgress({ client, steps }: { client: SetupClient; steps: S
   const failed = list.filter((s) => s.status.state === "error" || s.status.state === "stopped").map((s) => s.id)
 
   return (
-    <Card className="space-y-5 p-6">
+    <Card className="space-y-5 p-4 md:p-6">
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-light text-primary">
           <UserRoundCheck className="size-5" />
         </span>
         <div className="space-y-0.5">
@@ -90,12 +90,12 @@ export function SetupProgress({ client, steps }: { client: SetupClient; steps: S
 
       <ol className="space-y-2" aria-live="polite">
         {list.map((s) => (
-          <li key={s.id} className={cn("flex items-start gap-3 rounded-lg px-4 py-3 ring-1 ring-foreground/10", s.status.state === "error" && "bg-destructive/5 ring-destructive/30")}>
+          <li key={s.id} className={cn("flex items-start gap-3 rounded-lg px-4 py-3 border border-border", s.status.state === "error" && "bg-destructive/5 border-destructive/30")}>
             <span className="mt-0.5">
               {s.status.state === "running" ? (
                 <Loader2 aria-label="Loading" className="size-4 animate-spin text-primary" />
               ) : s.status.state === "done" ? (
-                <Check className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <Check className="size-4 text-success-text" />
               ) : s.status.state === "error" ? (
                 <TriangleAlert className="size-4 text-destructive" />
               ) : (

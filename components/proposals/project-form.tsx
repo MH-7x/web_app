@@ -7,6 +7,7 @@ import { useId, useState } from "react"
 
 import { toast } from "sonner"
 import { ErrorNote } from "@/components/content/parts"
+import { Stepper } from "@/components/stepper"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input, Label, Select, Textarea } from "@/components/ui/input"
 import {
@@ -26,13 +27,7 @@ import {
 } from "@/lib/proposals-types"
 import { cn } from "@/lib/utils"
 
-const STEPS = [
-  { title: "Client Info", hint: "Company and contact" },
-  { title: "Website Structure", hint: "Pages to build" },
-  { title: "Strategy", hint: "Focus and services" },
-  { title: "Pricing", hint: "Costs and payment" },
-  { title: "Review", hint: "Check and generate" },
-] as const
+const STEPS = ["Client", "Structure", "Strategy", "Pricing", "Review"] as const
 
 type Props = { mode: "create" } | { mode: "edit"; projectId: string; initial: ProjectInput }
 
@@ -110,13 +105,13 @@ export function ProjectForm(props: Props) {
       const body = (await res.json().catch(() => null)) as { error?: string } | null
       if (!res.ok) {
         // the project is saved; the proposal can be generated again from its page
-        setError(`${body?.error ?? `Request failed (${res.status}).`} Your project is saved, so you can try again.`)
+        setError(`${body?.error ?? `Request failed (${res.status}).`} Your draft is saved.`)
         return
       }
-      toast.success("Proposal generated — review below")
+      toast.success("Proposal generated")
       router.push(`/proposals/${id}`)
     } catch {
-      setError("Could not reach the server. Your project may not be saved; try again.")
+      setError("Could not reach the server. Your draft may not be saved.")
     } finally {
       setBusy(null)
     }
@@ -134,7 +129,9 @@ export function ProjectForm(props: Props) {
       }}
       className="space-y-5"
     >
-      <Stepper step={step} />
+      <div className="rounded-xl border border-border bg-card p-4 md:p-6">
+        <Stepper steps={STEPS} current={step} onSelect={setStep} />
+      </div>
       {error && <ErrorNote message={error} />}
 
       {step === 0 && <ClientStep values={values} errors={errors} set={set} />}
@@ -143,33 +140,28 @@ export function ProjectForm(props: Props) {
       {step === 3 && <PricingStep values={values} errors={errors} set={set} />}
       {step === 4 && <ReviewStep values={values} />}
 
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-card px-5 py-4 ring-1 ring-foreground/10">
-        <p className="text-sm text-muted-foreground max-sm:hidden">
-          Step {step + 1} of {STEPS.length}
-        </p>
-        <div className="ml-auto flex flex-wrap justify-end gap-2">
-          {step > 0 ? (
-            <Button type="button" variant="outline" size="lg" onClick={() => setStep(step - 1)} disabled={working}>
-              <ArrowLeft /> Back
-            </Button>
-          ) : (
-            <Link href={savedId ? `/proposals/${savedId}` : "/proposals"} className={buttonVariants({ variant: "outline", size: "lg" })}>
-              Cancel
-            </Link>
-          )}
-          <Button type="button" variant="outline" size="lg" onClick={saveDraft} disabled={working}>
-            {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} Save draft
+      <div className="flex flex-wrap justify-end gap-2">
+        {step > 0 ? (
+          <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={working}>
+            <ArrowLeft /> Back
           </Button>
-          {last ? (
-            <Button type="button" size="lg" onClick={generate} disabled={working}>
-              {busy === "generate" ? <Loader2 className="animate-spin" /> : <Sparkles />} {busy === "generate" ? "Writing the proposal…" : "Generate Proposal"}
-            </Button>
-          ) : (
-            <Button type="submit" size="lg" disabled={working}>
-              Next: {STEPS[step + 1].title} <ArrowRight />
-            </Button>
-          )}
-        </div>
+        ) : (
+          <Link href={savedId ? `/proposals/${savedId}` : "/proposals"} className={buttonVariants({ variant: "ghost" })}>
+            Cancel
+          </Link>
+        )}
+        <Button type="button" variant="outline" onClick={saveDraft} disabled={working}>
+          {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} Save draft
+        </Button>
+        {last ? (
+          <Button type="button" onClick={generate} disabled={working}>
+            {busy === "generate" ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate proposal
+          </Button>
+        ) : (
+          <Button type="submit" disabled={working}>
+            Next <ArrowRight />
+          </Button>
+        )}
       </div>
     </form>
   )
@@ -177,37 +169,13 @@ export function ProjectForm(props: Props) {
 
 /* ---------------------------------------------------------------- pieces */
 
-function Stepper({ step }: { step: number }) {
-  return (
-    <ol className="rounded-xl bg-card p-5 ring-1 ring-foreground/10">
-      <div className="grid gap-3 sm:grid-cols-5">
-        {STEPS.map((s, i) => {
-          const state = i < step ? "done" : i === step ? "active" : "todo"
-          return (
-            <li key={s.title} aria-current={state === "active" ? "step" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5", state === "active" && "bg-muted")}>
-              <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold", state === "todo" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground")}>{state === "done" ? <Check className="size-4" /> : i + 1}</span>
-              <span className="min-w-0">
-                <span className={cn("block truncate text-sm font-medium", state === "todo" && "text-muted-foreground")}>{s.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{s.hint}</span>
-              </span>
-            </li>
-          )
-        })}
-      </div>
-      <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted" role="presentation">
-        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
-      </div>
-    </ol>
-  )
-}
-
 type StepProps = { values: ProjectInput; errors: ProjectErrors; set: <K extends keyof ProjectInput>(key: K, value: ProjectInput[K]) => void }
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-5 rounded-xl bg-card p-6 ring-1 ring-foreground/10">
+    <section className="space-y-5 rounded-xl border border-border bg-card p-4 md:p-6">
       <header>
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-base font-semibold">{title}</h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </header>
       {children}
@@ -242,12 +210,12 @@ function toggle(list: string[], value: string) {
 
 function ClientStep({ values, errors, set }: StepProps) {
   return (
-    <Section title="Client & company" description="Who the proposal is for.">
+    <Section title="Client & company">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Business category</legend>
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-4">
           {PROJECT_CATEGORIES.map((c) => (
-            <label key={c.value} className={cn("flex cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-sm ring-1 ring-transparent has-focus-visible:ring-ring", values.category === c.value && "bg-primary/5 ring-2 ring-primary")}>
+            <label key={c.value} className={cn("flex cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-sm border border-transparent has-focus-visible:ring-ring", values.category === c.value && "border-primary bg-primary-light")}>
               <input type="radio" name="category" value={c.value} checked={values.category === c.value} onChange={() => set("category", c.value)} className="accent-primary" />
               {c.label}
             </label>
@@ -259,21 +227,21 @@ function ClientStep({ values, errors, set }: StepProps) {
         <Field label="Client / company name" required error={errors.clientName}>
           {(p) => <Input {...p} value={values.clientName} onChange={(e) => set("clientName", e.target.value)} placeholder="e.g. Zain Movers and Packers" autoFocus />}
         </Field>
-        <Field label="Project name" hint="Optional. Defaults to “[client] website project”.">
+        <Field label="Project name" hint="Optional">
           {(p) => <Input {...p} value={values.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. New website and SEO" />}
         </Field>
         <Field label="Contact person">
           {(p) => <Input {...p} value={values.contactName} onChange={(e) => set("contactName", e.target.value)} placeholder="e.g. Ahmed" />}
         </Field>
-        <Field label="Contact WhatsApp" error={errors.contactWhatsapp} hint="Include the country code, e.g. +971 50 123 4567.">
+        <Field label="Contact WhatsApp" error={errors.contactWhatsapp} hint="With country code">
           {(p) => <Input {...p} type="tel" inputMode="tel" value={values.contactWhatsapp} onChange={(e) => set("contactWhatsapp", e.target.value)} placeholder="+971 50 123 4567" />}
         </Field>
-        <Field label="Existing website (optional)" hint="Leave empty if they do not have one. It is then left out of the proposal.">
+        <Field label="Existing website" hint="Optional">
           {(p) => <Input {...p} type="url" inputMode="url" value={values.websiteUrl} onChange={(e) => set("websiteUrl", e.target.value)} placeholder="https://example.ae" />}
         </Field>
       </div>
 
-      <Field label="What the company does" hint="Their services and who they serve. This is all the proposal will say about the business.">
+      <Field label="What the company does" hint="Services and who they serve">
         {(p) => <Textarea {...p} value={values.companyDescription} onChange={(e) => set("companyDescription", e.target.value)} rows={4} placeholder="e.g. Family-run movers in Sharjah doing villa and apartment moves, packing and storage across the northern emirates." />}
       </Field>
     </Section>
@@ -287,14 +255,14 @@ function StructureStep({ values, errors, set }: StepProps) {
   const update = (i: number, patch: Partial<ProjectInput["pages"][number]>) => set("pages", values.pages.map((p, j) => (j === i ? { ...p, ...patch } : p)))
 
   return (
-    <Section title="Website structure" description="The pages the new site will have.">
+    <Section title="Website structure">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Core pages</legend>
         <div className="flex flex-wrap gap-2">
           {CORE_PAGES.map((c) => {
             const on = values.corePages.includes(c.value)
             return (
-              <label key={c.value} className={cn("flex cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm ring-1 ring-transparent has-focus-visible:ring-ring", on && "ring-primary/40")}>
+              <label key={c.value} className={cn("flex cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm border border-transparent has-focus-visible:ring-ring", on && "border-primary/40")}>
                 <input type="checkbox" checked={on} onChange={() => set("corePages", toggle(values.corePages, c.value))} className="size-4 accent-primary" />
                 {c.label}
               </label>
@@ -346,14 +314,14 @@ function StructureStep({ values, errors, set }: StepProps) {
 function StrategyStep({ values, set }: StepProps) {
   const adsOn = values.adsIncluded
   return (
-    <Section title="Strategy & services" description="What the project focuses on and what comes with it.">
+    <Section title="Strategy & services">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Primary focus</legend>
         <div role="radiogroup" className="grid gap-3 sm:grid-cols-3">
           {FOCUSES.map((f) => {
             const on = values.projectFocus === f.value
             return (
-              <label key={f.value} className={cn("flex cursor-pointer flex-col gap-1 rounded-xl bg-muted/60 p-4 ring-1 ring-transparent transition-colors hover:bg-muted has-focus-visible:ring-ring", on && "bg-primary/5 ring-2 ring-primary")}>
+              <label key={f.value} className={cn("flex cursor-pointer flex-col gap-1 rounded-xl bg-muted/60 p-4 border border-transparent transition-colors hover:bg-muted has-focus-visible:ring-ring", on && "border-primary bg-primary-light")}>
                 <input type="radio" name="focus" value={f.value} checked={on} onChange={() => set("projectFocus", f.value)} className="sr-only" />
                 <span className="flex items-center justify-between text-sm font-semibold">
                   {f.label}
@@ -372,7 +340,7 @@ function StrategyStep({ values, set }: StepProps) {
           {SECONDARY_SERVICES.map((s) => {
             const on = values.secondaryServices.includes(s.value)
             return (
-              <label key={s.value} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg bg-muted/60 p-3 text-sm ring-1 ring-transparent has-focus-visible:ring-ring", on && "ring-primary/40")}>
+              <label key={s.value} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg bg-muted/60 p-3 text-sm border border-transparent has-focus-visible:ring-ring", on && "border-primary/40")}>
                 <input type="checkbox" checked={on} onChange={() => set("secondaryServices", toggle(values.secondaryServices, s.value))} className="size-4 accent-primary" />
                 {s.label}
               </label>
@@ -390,11 +358,11 @@ function StrategyStep({ values, set }: StepProps) {
           <p id="ads-label" className="text-sm font-medium">
             Google Ads management included
           </p>
-          <button type="button" role="switch" aria-checked={adsOn} aria-labelledby="ads-label" onClick={() => set("adsIncluded", !adsOn)} className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none", adsOn ? "bg-primary" : "bg-muted-foreground/30")}>
-            <span className={cn("absolute top-0.5 left-0.5 size-5 rounded-full bg-background shadow transition-transform", adsOn && "translate-x-5")} />
+          <button type="button" role="switch" aria-checked={adsOn} aria-labelledby="ads-label" onClick={() => set("adsIncluded", !adsOn)} className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none", adsOn ? "bg-primary" : "bg-muted-foreground/30")}>
+            <span className={cn("absolute top-0.5 left-0.5 size-5 rounded-full bg-background transition-transform", adsOn && "translate-x-5")} />
           </button>
         </div>
-        <p className="text-xs text-muted-foreground">Listed in the proposal as included in the website development price, with no separate cost.</p>
+        <p className="text-xs text-muted-foreground">Included in the website price</p>
       </div>
     </Section>
   )
@@ -407,7 +375,7 @@ function PricingStep({ values, errors, set }: StepProps) {
   const updateCost = (i: number, patch: Partial<ProjectInput["otherCosts"][number]>) => set("otherCosts", values.otherCosts.map((c, j) => (j === i ? { ...c, ...patch } : c)))
 
   return (
-    <Section title="Pricing" description="All amounts are in AED.">
+    <Section title="Pricing" description="Amounts in AED">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Website development" error={errors.websiteCost}>
           {(p) => <NumberInput {...p} value={values.websiteCost} onChange={(n) => set("websiteCost", n)} placeholder="0" />}
@@ -443,7 +411,7 @@ function PricingStep({ values, errors, set }: StepProps) {
         </Button>
       </fieldset>
 
-      <div className="flex items-center justify-between rounded-xl bg-primary/5 px-5 py-4 ring-1 ring-primary/20" aria-live="polite">
+      <div className="flex items-center justify-between rounded-xl bg-primary/5 px-5 py-4 border border-primary/20" aria-live="polite">
         <span className="font-medium">Total project cost</span>
         <span className="text-2xl font-semibold tabular-nums">{formatAed(total)}</span>
       </div>
@@ -482,7 +450,7 @@ function ReviewStep({ values }: { values: ProjectInput }) {
   ].filter(([, n]) => (n as number) > 0) as [string, number][]
 
   return (
-    <Section title="Review" description="Check everything, then generate the proposal. You can edit the text afterwards.">
+    <Section title="Review">
       <dl className="space-y-3">
         <Row label="Client">{values.clientName}</Row>
         <Row label="Contact">{[values.contactName, values.contactWhatsapp].filter(Boolean).join(" · ")}</Row>

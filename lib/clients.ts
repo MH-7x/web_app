@@ -21,6 +21,14 @@ export type ClientListItem = {
 
 export type ClientFilters = { q?: string; emirate?: string; category?: string }
 
+export type ClientSort = "recent" | "name" | "category"
+
+const SORT_ORDER: Record<ClientSort, Prisma.ClientOrderByWithRelationInput[]> = {
+  recent: [{ updatedAt: "desc" }],
+  name: [{ name: "asc" }],
+  category: [{ category: "asc" }, { name: "asc" }],
+}
+
 function whereFor({ q, emirate, category }: ClientFilters): Prisma.ClientWhereInput {
   const term = q?.trim()
   return {
@@ -39,13 +47,13 @@ function whereFor({ q, emirate, category }: ClientFilters): Prisma.ClientWhereIn
   }
 }
 
-export async function listClients(filters: ClientFilters, page: number) {
+export async function listClients(filters: ClientFilters, page: number, sort: ClientSort = "recent") {
   const where = whereFor(filters)
   const [total, rows] = await Promise.all([
     db.client.count({ where }),
     db.client.findMany({
       where,
-      orderBy: { updatedAt: "desc" },
+      orderBy: SORT_ORDER[sort],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: {

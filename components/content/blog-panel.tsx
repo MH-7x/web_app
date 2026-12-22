@@ -19,6 +19,7 @@ import { useGenerator } from "@/components/content/use-generator"
 import type { WorkspaceClient } from "@/components/content/workspace"
 import { Input, Label, Select, Textarea } from "@/components/ui/input"
 import { BLOG_WORD_COUNTS, type BlogPost, type Language } from "@/lib/content-types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 const wordsIn = (text: string) => text.trim().split(/\s+/).filter(Boolean).length
@@ -49,7 +50,7 @@ export function BlogPanel({ client }: { client: WorkspaceClient }) {
   return (
     <div className="space-y-5">
       {confirmDialog}
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-4 rounded-xl bg-card p-4 border border-border">
         <div className="min-w-60 flex-1 space-y-1.5">
           <Label htmlFor="blog-topic">
             Topic <span className="text-destructive">*</span>
@@ -104,18 +105,18 @@ export function BlogPanel({ client }: { client: WorkspaceClient }) {
                   lang={lang}
                   title={`${wordsIn(post.body)} words`}
                   footer={
-                    <div className="flex items-center justify-between gap-3">
-                      <div role="tablist" aria-label="View mode" className="flex gap-1 text-xs">
-                        {(["Preview", "Edit Markdown"] as const).map((label) => {
-                          const on = (label === "Edit Markdown") === isEditing
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div role="tablist" aria-label="View mode" className="flex gap-2">
+                        {(["Preview", "Edit markdown"] as const).map((label) => {
+                          const on = (label === "Edit markdown") === isEditing
                           return (
                             <button
                               key={label}
                               role="tab"
                               aria-selected={on}
                               type="button"
-                              onClick={() => setEditing((cur) => ({ ...cur, [lang]: label === "Edit Markdown" }))}
-                              className={cn("rounded px-2 py-1 font-medium", on ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                              onClick={() => setEditing((cur) => ({ ...cur, [lang]: label === "Edit markdown" }))}
+                              className={chipClass(on)}
                             >
                               {label}
                             </button>
@@ -146,7 +147,7 @@ export function BlogPanel({ client }: { client: WorkspaceClient }) {
                         aria-label="Post body (markdown)"
                         value={post.body}
                         onChange={(e) => update(lang, { body: e.target.value })}
-                        className="field-sizing-content min-h-96 font-mono text-[13px] leading-relaxed"
+                        className="field-sizing-content min-h-96 font-mono text-sm leading-relaxed"
                       />
                     ) : (
                       <div className="rounded-lg bg-muted/40 p-4">

@@ -169,7 +169,7 @@ function Chip({ tone, children }: { tone: "good" | "muted" | "bad"; children: Re
   return (
     <span
       className={cn(
-        "rounded-md px-2 py-1 text-xs font-medium tabular-nums",
+        "rounded-lg px-2 py-1 text-xs font-medium tabular-nums",
         tone === "good" && "bg-primary/10 text-primary",
         tone === "muted" && "bg-muted text-muted-foreground",
         tone === "bad" && "bg-destructive/10 text-destructive"
@@ -191,7 +191,7 @@ function PreviewPanel({ preview }: { preview: ImportPreview }) {
       </div>
 
       {preview.sample.length > 0 && (
-        <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10">
+        <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-left text-xs">
             <thead className="bg-muted/60 text-muted-foreground">
               <tr>
@@ -209,7 +209,7 @@ function PreviewPanel({ preview }: { preview: ImportPreview }) {
                   <td dir="auto" className="px-3 py-2 font-medium">
                     {r.authorName}
                   </td>
-                  <td className="px-3 py-2 tabular-nums">{r.rating}★</td>
+                  <td className="px-3 py-2 tabular-nums">{r.rating}/5</td>
                   <td className="px-3 py-2 whitespace-nowrap tabular-nums">{dmy(r.date)}</td>
                   <td dir="auto" className="max-w-56 truncate px-3 py-2 text-muted-foreground" title={r.text}>
                     {r.text || "No text"}

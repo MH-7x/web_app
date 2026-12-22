@@ -22,35 +22,35 @@ export function CitationsOverview({ rows }: { rows: ClientNapSummary[] }) {
   return (
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">
-        <table className={cn("w-full text-sm transition-opacity", pending && "opacity-60")}>
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr className="border-b border-border">
-              <th scope="col" className="px-5 py-2.5 font-medium">Client</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">NAP score</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">Tracked</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">Listed</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">Issues</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">Not listed</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium">Unchecked</th>
-              <th scope="col" className="px-5 py-2.5 text-right font-medium">
+        <table className={cn("data-table transition-opacity", pending && "opacity-60")}>
+          <thead>
+            <tr>
+              <th scope="col">Client</th>
+              <th scope="col" className="text-right">NAP score</th>
+              <th scope="col" className="text-right">Tracked</th>
+              <th scope="col" className="text-right">Listed</th>
+              <th scope="col" className="text-right">Issues</th>
+              <th scope="col" className="text-right">Not listed</th>
+              <th scope="col" className="text-right">Unchecked</th>
+              <th scope="col" className="text-right">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.client.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                <td className="px-5 py-2.5">
+              <tr key={r.client.id}>
+                <td>
                   <span className="block font-medium">{r.client.name}</span>
                   <span className="block text-xs text-muted-foreground">{r.client.emirate}</span>
                 </td>
-                <td className={cn("px-3 py-2.5 text-right font-semibold tabular-nums", TONE_CLASS[scoreTone(r.score)])}>{r.score === null ? "-" : `${r.score}%`}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{r.trackedCount === 0 ? <span className="text-muted-foreground">Not started</span> : r.trackedCount}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{r.listedCount}</td>
-                <td className={cn("px-3 py-2.5 text-right tabular-nums", r.issueCount > 0 && "font-medium text-destructive")}>{r.issueCount}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{r.notListedCount}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{r.uncheckedCount}</td>
-                <td className="px-5 py-2.5 text-right">
+                <td className={cn("text-right font-semibold tabular-nums", TONE_CLASS[scoreTone(r.score)])}>{r.score === null ? "-" : `${r.score}%`}</td>
+                <td className="text-right tabular-nums">{r.trackedCount === 0 ? <span className="text-muted-foreground">Not started</span> : r.trackedCount}</td>
+                <td className="text-right tabular-nums">{r.listedCount}</td>
+                <td className={cn("text-right tabular-nums", r.issueCount > 0 && "font-medium text-destructive")}>{r.issueCount}</td>
+                <td className="text-right tabular-nums">{r.notListedCount}</td>
+                <td className="text-right tabular-nums">{r.uncheckedCount}</td>
+                <td className="text-right">
                   <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => startTransition(() => setActiveClientAction(r.client.id))}>
                     Open <ArrowRight />
                   </Button>

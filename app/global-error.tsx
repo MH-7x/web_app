@@ -13,17 +13,17 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
   }, [error])
 
   return (
-    <html lang="en">
+    <html lang="en" style={{ colorScheme: "light dark" }}>
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", display: "grid", minHeight: "100vh", placeItems: "center", padding: "1.5rem" }}>
         <main style={{ maxWidth: "28rem", textAlign: "center" }}>
           <h1 style={{ fontSize: "1.25rem", fontWeight: 600, margin: "0 0 0.5rem" }}>The dashboard could not load</h1>
-          <p style={{ margin: "0 0 1.25rem", color: "#57534e", lineHeight: 1.5 }}>
-            Something failed while starting the page. Your data is safe. Try again, and if it keeps happening, check the server log.
+          <p style={{ margin: "0 0 1.25rem", opacity: 0.7, lineHeight: 1.5 }}>
+            Try again. If it keeps happening, check the server log.
           </p>
           <button
             type="button"
             onClick={() => retry()}
-            style={{ padding: "0.5rem 1rem", borderRadius: "0.5rem", border: "1px solid #a8a29e", background: "transparent", font: "inherit", cursor: "pointer" }}
+            style={{ minHeight: "40px", padding: "0 1rem", borderRadius: "0.5rem", border: "none", background: "#ff6b35", color: "#fff", font: "inherit", cursor: "pointer" }}
           >
             Try again
           </button>

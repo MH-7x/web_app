@@ -30,7 +30,7 @@ function Marked({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <mark key={i} className="rounded bg-amber-200 px-1 text-amber-950 dark:bg-amber-400/30 dark:text-amber-100">
+          <mark key={i} className="rounded bg-warning/25 px-1 text-warning-text">
             {part}
           </mark>
         ) : (
@@ -60,7 +60,7 @@ function Block({ section, page, children, hint }: { section: LandingSection; pag
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
     <div className="space-y-0.5">
-      <p className="flex items-center justify-between gap-2 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+      <p className="flex items-center justify-between gap-2 text-xs font-medium tracking-wider text-muted-foreground uppercase">
         {label}
         {hint}
       </p>
@@ -111,7 +111,7 @@ export function SeoChecklist({ page, options, lang }: { page: LandingPage; optio
                 "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full",
                 c.ok === true && "bg-primary/15 text-primary",
                 c.ok === false && "bg-destructive/15 text-destructive",
-                c.ok === null && "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                c.ok === null && "bg-warning-light text-warning-text"
               )}
             >
               {c.ok === true ? <Check className="size-3" /> : c.ok === false ? <X className="size-3" /> : <Info className="size-3" />}
@@ -139,20 +139,20 @@ export function ComparisonCard({ page, options, lang }: { page: LandingPage; opt
         <Badge variant={short ? "outline" : "success"}>{short ? `${short} below them` : "Matches or beats them"}</Badge>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-start text-xs text-muted-foreground">
-            <tr className="border-b border-border">
-              <th scope="col" className="px-4 py-2 text-start font-medium">What</th>
-              <th scope="col" className="px-3 py-2 text-start font-medium">This page</th>
-              <th scope="col" className="px-3 py-2 text-start font-medium">Ranking pages</th>
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col" className="text-start">What</th>
+              <th scope="col" className="text-start">This page</th>
+              <th scope="col" className="text-start">Ranking pages</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.label} className="border-b border-border last:border-0">
-                <td className="px-4 py-2">{r.label}</td>
-                <td className={cn("px-3 py-2 font-medium tabular-nums", r.status === "short" && "text-destructive")}>{r.ours}</td>
-                <td className="px-3 py-2 text-muted-foreground">{r.theirs}</td>
+              <tr key={r.label}>
+                <td>{r.label}</td>
+                <td className={cn("font-medium tabular-nums", r.status === "short" && "text-destructive")}>{r.ours}</td>
+                <td className="text-muted-foreground">{r.theirs}</td>
               </tr>
             ))}
           </tbody>
@@ -172,8 +172,8 @@ function Inline({ text }: { text: string }) {
         if (t.kind === "bold") return <strong key={i}><Marked text={t.text} /></strong>
         if (t.kind === "italic") return <em key={i}><Marked text={t.text} /></em>
         if (t.kind === "link") {
-          if (t.href === CALL_LINK) return <span key={i} className="mx-0.5 inline-block rounded-md bg-primary px-2.5 py-0.5 text-[13px] font-semibold text-primary-foreground">{t.text}</span>
-          if (t.href === WHATSAPP_LINK) return <span key={i} className="mx-0.5 inline-block rounded-md px-2.5 py-0.5 text-[13px] font-semibold text-primary ring-1 ring-primary">{t.text}</span>
+          if (t.href === CALL_LINK) return <span key={i} className="mx-0.5 inline-block rounded-lg bg-primary px-2.5 py-0.5 text-sm font-semibold text-primary-foreground">{t.text}</span>
+          if (t.href === WHATSAPP_LINK) return <span key={i} className="mx-0.5 inline-block rounded-lg px-2.5 py-0.5 text-sm font-semibold text-primary border border-primary">{t.text}</span>
           return /^https?:\/\//i.test(t.href ?? "") ? (
             <a key={i} href={t.href} target="_blank" rel="noopener noreferrer" className="text-primary underline">
               {t.text}
@@ -249,7 +249,7 @@ export function LandingPreview({ page, lang, editing = false, onChange }: { page
     !editing ? (
       <Marked text={value} />
     ) : multiline ? (
-      <Textarea aria-label={label} value={value} onChange={(e) => set(e.target.value)} className="field-sizing-content min-h-9 resize-none py-1.5" />
+      <Textarea aria-label={label} value={value} onChange={(e) => set(e.target.value)} className="field-sizing-content min-h-10 resize-none py-2" />
     ) : (
       <Input aria-label={label} value={value} onChange={(e) => set(e.target.value)} />
     )
@@ -258,7 +258,7 @@ export function LandingPreview({ page, lang, editing = false, onChange }: { page
     <div className="space-y-4" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
       <Block section="meta" page={page}>
         <Field label="Title tag" hint={<Limit value={page.meta.title.length} max={60} />}>
-          <span className="font-medium text-blue-700 dark:text-blue-300">{T(page.meta.title, (v) => update({ meta: { ...page.meta, title: v } }), "Title tag")}</span>
+          <span className="font-medium text-info-text">{T(page.meta.title, (v) => update({ meta: { ...page.meta, title: v } }), "Title tag")}</span>
         </Field>
         <Field label="Meta description" hint={<Limit value={page.meta.description.length} max={160} />}>
           {T(page.meta.description, (v) => update({ meta: { ...page.meta, description: v } }), "Meta description", true)}
@@ -268,7 +268,7 @@ export function LandingPreview({ page, lang, editing = false, onChange }: { page
             {editing ? (
               <Input aria-label="URL slug" dir="ltr" value={page.meta.slug} onChange={(e) => update({ meta: { ...page.meta, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-") } })} className="font-mono" />
             ) : (
-              <code dir="ltr" className="font-mono text-[13px]">/{page.meta.slug}</code>
+              <code dir="ltr" className="font-mono text-sm">/{page.meta.slug}</code>
             )}
           </Field>
           <Field label="H1">{T(page.meta.h1, (v) => update({ meta: { ...page.meta, h1: v } }), "H1")}</Field>
@@ -286,7 +286,7 @@ export function LandingPreview({ page, lang, editing = false, onChange }: { page
               value={page.content}
               onChange={(e) => update({ content: e.target.value })}
               dir={lang === "ar" ? "rtl" : "ltr"}
-              className="field-sizing-content min-h-96 font-mono text-[13px] leading-relaxed"
+              className="field-sizing-content min-h-96 font-mono text-sm leading-relaxed"
             />
             <p className="mt-1 text-xs text-muted-foreground tabular-nums">{contentWords(page.content)} words in the body</p>
           </Field>
@@ -357,7 +357,7 @@ export function LandingPreview({ page, lang, editing = false, onChange }: { page
               aria-label="Image plan rationale"
               value={page.imagePlan.rationale}
               onChange={(e) => update({ imagePlan: { ...page.imagePlan, rationale: e.target.value } })}
-              className="field-sizing-content min-h-9 resize-none py-1.5"
+              className="field-sizing-content min-h-10 resize-none py-2"
             />
           </Field>
         ) : (
@@ -394,16 +394,16 @@ export function LandingPreview({ page, lang, editing = false, onChange }: { page
                 <p className="flex flex-wrap items-center gap-2">
                   <Badge variant="muted">{i + 1}</Badge>
                   <Badge variant="outline">{img.placement || "image"}</Badge>
-                  <code dir="ltr" className="font-mono text-[13px] font-medium">{img.filename}</code>
+                  <code dir="ltr" className="font-mono text-sm font-medium">{img.filename}</code>
                   <CopyButton text={img.filename} label="Copy name" />
                 </p>
                 <p>
-                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Alt </span>
+                  <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Alt </span>
                   <Marked text={img.alt} />
                   <span className={cn("ms-2 font-mono text-xs", tooLong ? "font-semibold text-destructive" : "text-muted-foreground")}>{img.alt.length}/{MAX_ALT_LENGTH}</span>
                 </p>
                 <p className="text-muted-foreground">
-                  <span className="text-[11px] font-medium tracking-wider uppercase">Photograph </span>
+                  <span className="text-xs font-medium tracking-wider uppercase">Photograph </span>
                   <Marked text={img.subject} />
                 </p>
                 <p dir="ltr" className="font-mono text-xs text-muted-foreground">

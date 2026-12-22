@@ -1,24 +1,24 @@
-import { Box, TriangleAlert } from "lucide-react"
+import { TriangleAlert, Truck } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { Card } from "@/components/ui/card"
 
-/** The branded frame for the login and setup pages: no sidebar, just the card on a soft teal wash. */
+/** The branded frame for the login and setup pages: no sidebar, just a centred card. */
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--primary)_14%,transparent),transparent_60%)] px-4 py-10">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <Box className="size-6" />
+          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Truck aria-hidden className="size-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">UAE Marketing Hub</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Movers Marketing Hub</h1>
             <p className="mt-1 text-sm text-muted-foreground">{subtitle ?? title}</p>
           </div>
         </div>
-        <Card className="p-6 shadow-sm">
+        <Card className="p-4 md:p-6">
           <h2 className="mb-5 text-base font-semibold">{title}</h2>
           {children}
         </Card>
@@ -47,8 +47,13 @@ export function FormError({ message }: { message: string | null }) {
 
 export function PageLoading() {
   return (
-    <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading">
-      <div className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+    <div className="flex min-h-dvh items-center justify-center px-4" role="status" aria-label="Loading">
+      <div aria-hidden className="w-full max-w-md animate-pulse space-y-4 rounded-xl border border-border bg-card p-6">
+        <div className="h-4 w-1/3 rounded-lg bg-muted" />
+        <div className="h-10 rounded-lg bg-muted" />
+        <div className="h-10 rounded-lg bg-muted" />
+        <div className="h-10 rounded-lg bg-muted" />
+      </div>
     </div>
   )
 }

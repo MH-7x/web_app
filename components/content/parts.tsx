@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import type { HumanizeInfo, SaveState } from "@/components/content/use-generator"
 import { Select } from "@/components/ui/input"
+import { chipClass } from "@/components/tab-styles"
 import { STRICTNESS, type Strictness } from "@/lib/humanizer-types"
 import { renderText, type ContentType, type Language, type ResultMap } from "@/lib/content-types"
 import { cn } from "@/lib/utils"
@@ -23,28 +24,16 @@ export const TYPE_TITLES: Record<ContentType, string> = {
 const LANGUAGE_OPTIONS: { value: Language; label: string; lang?: string }[] = [
   { value: "en", label: "English" },
   { value: "ar", label: "العربية", lang: "ar" },
-  { value: "both", label: "Both (Dual)" },
+  { value: "both", label: "Both" },
 ]
 
 /** `options` limits the choices (a page written in one language offers only English and Arabic); all three show when left out. */
 export function LanguageToggle<T extends Language = Language>({ value, onChange, disabled, options }: { value: T; onChange: (v: T) => void; disabled?: boolean; options?: readonly T[] }) {
   const shown = options ? LANGUAGE_OPTIONS.filter((o) => (options as readonly Language[]).includes(o.value)) : LANGUAGE_OPTIONS
   return (
-    <div role="radiogroup" aria-label="Output language" className="inline-flex rounded-lg bg-muted p-1">
+    <div role="radiogroup" aria-label="Output language" className="flex flex-wrap gap-2">
       {shown.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          lang={o.lang}
-          disabled={disabled}
-          onClick={() => onChange(o.value as T)}
-          className={cn(
-            "h-7 rounded-md px-3 text-sm font-medium transition-colors disabled:opacity-50",
-            value === o.value ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-          )}
-        >
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} lang={o.lang} disabled={disabled} onClick={() => onChange(o.value as T)} className={chipClass(value === o.value)}>
           {o.label}
         </button>
       ))}
@@ -54,9 +43,9 @@ export function LanguageToggle<T extends Language = Language>({ value, onChange,
 
 export function GenerateButton({ loading, onClick, children, disabled }: { loading: boolean; onClick: () => void; children: ReactNode; disabled?: boolean }) {
   return (
-    <Button type="button" size="lg" onClick={onClick} disabled={loading || disabled} className="h-10 px-4">
+    <Button type="button" onClick={onClick} disabled={loading || disabled}>
       {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-      {loading ? "Generating…" : children}
+      {children}
     </Button>
   )
 }
@@ -102,8 +91,9 @@ export function LangCard({
     <Card className="flex min-w-0 flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <Badge variant={lang === "ar" ? "default" : "muted"} lang={lang === "ar" ? "ar" : undefined}>
-            {lang === "ar" ? "العربية" : "English"}
+          <Badge variant={lang === "ar" ? "default" : "muted"}>
+            {lang === "ar" ? "AR" : "EN"}
+            <span className="sr-only">{lang === "ar" ? " Arabic" : " English"}</span>
           </Badge>
           <span className="text-sm font-medium">{title}</span>
         </div>
@@ -115,15 +105,23 @@ export function LangCard({
   )
 }
 
-export function OutputPlaceholder({ loading, children, onGenerate, actionLabel = "Generate now" }: { loading: boolean; children: ReactNode; onGenerate?: () => void; actionLabel?: string }) {
+export function OutputPlaceholder({ loading, children, onGenerate, actionLabel = "Generate" }: { loading: boolean; children: ReactNode; onGenerate?: () => void; actionLabel?: string }) {
+  if (loading) {
+    return (
+      <div role="status" aria-label="Generating" className="space-y-3 rounded-xl border border-border bg-card p-4 md:p-6">
+        {["w-1/3", "w-full", "w-11/12", "w-full", "w-4/5", "w-2/3"].map((width, i) => (
+          <div key={i} aria-hidden className={cn("h-4 animate-pulse rounded bg-muted", width)} />
+        ))}
+      </div>
+    )
+  }
+
   return (
-    <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/50 px-6 py-12 text-center">
-      <span className="flex size-11 items-center justify-center rounded-full bg-muted">
-        {loading ? <Loader2 className="size-5 animate-spin text-primary" /> : <Sparkles className="size-5 text-muted-foreground" />}
-      </span>
-      <p className="mt-1 font-medium">{loading ? "Writing…" : "Nothing generated yet"}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{loading ? "Gemini is writing. This can take up to a minute for longer pieces." : children}</p>
-      {!loading && onGenerate && (
+    <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-12 text-center">
+      <Sparkles aria-hidden className="size-12 text-subtle" />
+      <p className="mt-2 text-lg font-semibold">Nothing generated yet</p>
+      <p className="max-w-sm text-sm text-muted-foreground">{children}</p>
+      {onGenerate && (
         <Button type="button" onClick={onGenerate} className="mt-3">
           <Sparkles /> {actionLabel}
         </Button>
@@ -132,7 +130,7 @@ export function OutputPlaceholder({ loading, children, onGenerate, actionLabel =
   )
 }
 
-/** Shows `ar` before `en`, like the design. */
+/** Arabic first, then English. */
 export function langsIn(result: { en?: unknown; ar?: unknown }): ("ar" | "en")[] {
   return (["ar", "en"] as const).filter((l) => result[l] !== undefined)
 }
@@ -196,28 +194,28 @@ export function ActionBar<T extends ContentType>({
 
   return (
     <div className="space-y-2">
-    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card p-3 ring-1 ring-foreground/10">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card p-3 border border-border">
       {en !== undefined && <CopyButton text={en} label="Copy English" />}
       {ar !== undefined && <CopyButton text={ar} label="Copy Arabic" />}
-      <Button type="button" variant="outline" size="sm" onClick={onSave} disabled={!dirty || saveState === "saving"}>
+      <Button type="button" variant="outline" onClick={onSave} disabled={!dirty || saveState === "saving"}>
         {saveState === "saving" ? <Loader2 className="animate-spin" /> : saved ? <Check /> : <Save />}
-        {saveState === "saving" ? "Saving…" : saved ? "Saved to history" : "Save changes"}
+        {saved ? "Saved to history" : "Save changes"}
       </Button>
       <Button type="button" variant="outline" size="sm" onClick={exportMarkdown}>
-        <Download /> Export Markdown
+        <Download /> Export markdown
       </Button>
       {humanize && (
         <div className="flex items-center gap-1">
-          <Select aria-label="Humanizer strictness" value={strictness} onChange={(e) => setStrictness(e.target.value as Strictness)} disabled={humanize.busy || loading} className="h-8 w-auto py-0 text-sm">
+          <Select aria-label="Humanizer strictness" value={strictness} onChange={(e) => setStrictness(e.target.value as Strictness)} disabled={humanize.busy || loading} className="w-auto">
             {STRICTNESS.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.label}
               </option>
             ))}
           </Select>
-          <Button type="button" size="sm" onClick={() => void humanize.run(strictness)} disabled={humanize.busy || loading} title="Rewrite this output so it reads as human-written">
+          <Button type="button" size="sm" onClick={() => void humanize.run(strictness)} disabled={humanize.busy || loading} title="Rewrite to sound natural">
             {humanize.busy ? <Loader2 className="animate-spin" /> : <Wand2 />}
-            {humanize.busy ? "Humanizing…" : "Humanize"}
+            Humanize
           </Button>
         </div>
       )}
@@ -239,7 +237,7 @@ export function ActionBar<T extends ContentType>({
           <span className="font-semibold tabular-nums">{humanize.info.before}</span> → <span className="font-semibold tabular-nums">{humanize.info.after}</span>.
           {dirty && " Save changes to keep it."}
         </span>
-        {humanize.info.warnings.length > 0 && <span className="text-xs text-amber-700 dark:text-amber-400">Check: {humanize.info.warnings.join(" ")}</span>}
+        {humanize.info.warnings.length > 0 && <span className="text-xs text-warning-text">Check: {humanize.info.warnings.join(" ")}</span>}
         <button type="button" onClick={humanize.undo} className="ml-auto inline-flex items-center gap-1 font-medium text-primary underline-offset-2 hover:underline">
           <Undo2 className="size-3.5" /> Undo
         </button>

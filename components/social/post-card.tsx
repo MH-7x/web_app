@@ -131,11 +131,11 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
   }
 
   return (
-    <Card className="overflow-hidden border border-border ring-0">
+    <Card className="overflow-hidden">
       {/* Top Meta Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/35 px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-foreground/8 px-1.5 font-mono text-xs font-semibold tabular-nums">
+          <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-lg bg-foreground/8 px-1.5 font-mono text-xs font-semibold tabular-nums">
             #{post.postNumber}
           </span>
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -146,7 +146,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
           </Badge>
           <PostStatusBadge status={post.status} />
           {post.isEdited && (
-            <Badge variant="outline" className="text-[11px] text-amber-700 dark:text-amber-300">
+            <Badge variant="outline" className="text-xs text-warning-text">
               Edited
             </Badge>
           )}
@@ -156,8 +156,8 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
           {!editing ? (
             <>
               <Button variant="ghost" size="xs" onClick={() => void copyText(post.fullCaption, "caption")}>
-                {copiedField === "caption" ? <Check className="text-emerald-600" /> : <Copy />}
-                Copy Post
+                {copiedField === "caption" ? <Check className="text-success-text" /> : <Copy />}
+                Copy post
               </Button>
               <Button variant="outline" size="xs" onClick={openEdit}>
                 <Pencil />
@@ -184,7 +184,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
           <div className="space-y-4">
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor={`headline-${post.id}`}>Headline (60–70 chars SEO title)</Label>
+                <Label htmlFor={`headline-${post.id}`}>Headline</Label>
                 <Input
                   id={`headline-${post.id}`}
                   dir={isAr ? "rtl" : undefined}
@@ -194,10 +194,10 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
                     rebuildCaption({ headline: e.target.value })
                   }}
                 />
-                <p className="text-[11px] text-muted-foreground tabular-nums">{headline.length} characters</p>
+                <p className="text-xs text-muted-foreground tabular-nums">{headline.length} characters</p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor={`img-${post.id}`}>Image Name</Label>
+                <Label htmlFor={`img-${post.id}`}>Image name</Label>
                 <Input id={`img-${post.id}`} className="font-mono text-xs" value={imageName} onChange={(e) => setImageName(e.target.value)} />
               </div>
             </div>
@@ -218,7 +218,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
 
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor={`why-${post.id}`}>Why Choose Us (one bullet per line)</Label>
+                <Label htmlFor={`why-${post.id}`}>Why choose us (one per line)</Label>
                 <Textarea
                   id={`why-${post.id}`}
                   dir={isAr ? "rtl" : undefined}
@@ -232,7 +232,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
               </div>
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor={`contact-${post.id}`}>Contact Info</Label>
+                  <Label htmlFor={`contact-${post.id}`}>Contact info</Label>
                   <Textarea
                     id={`contact-${post.id}`}
                     dir={isAr ? "rtl" : undefined}
@@ -262,7 +262,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor={`full-${post.id}`}>Full Caption (exported to CSV)</Label>
+                <Label htmlFor={`full-${post.id}`}>Full caption (exported)</Label>
                 {manualCaptionOverride && (
                   <button
                     type="button"
@@ -300,7 +300,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor={`banner-${post.id}`}>Banner Design Prompt (1080×1080)</Label>
+              <Label htmlFor={`banner-${post.id}`}>Banner prompt (1080×1080)</Label>
               <Textarea id={`banner-${post.id}`} rows={5} value={bannerPrompt} onChange={(e) => setBannerPrompt(e.target.value)} />
             </div>
           </div>
@@ -313,7 +313,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
               {/* Expandable Full Caption */}
               <div
                 className={cn(
-                  "rounded-md border border-border bg-muted/20 px-3.5 py-3 text-sm leading-relaxed whitespace-pre-wrap text-foreground/90",
+                  "rounded-lg border border-border bg-muted/20 px-3.5 py-3 text-sm leading-relaxed whitespace-pre-wrap text-foreground/90",
                   !captionExpanded && "line-clamp-4"
                 )}
               >
@@ -323,7 +323,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
               <button
                 type="button"
                 onClick={() => setCaptionExpanded((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-primary hover:underline"
               >
                 {captionExpanded ? (
                   <>
@@ -340,7 +340,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
             {/* Image Name + Matched URL + Expandable Banner Prompt */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2 py-0.5 font-mono text-xs text-muted-foreground">
                   <ImageIcon className="size-3 text-foreground/60" />
                   {post.imageName}
                 </span>
@@ -360,7 +360,7 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
               <button
                 type="button"
                 onClick={() => setBannerExpanded((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
               >
                 {bannerExpanded ? (
                   <>
@@ -375,14 +375,14 @@ export function PostCard({ post, onUpdated, defaultExpanded = false }: PostCardP
             </div>
 
             {bannerExpanded && (
-              <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+              <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                    AI Banner Prompt · 1080×1080 (1:1)
+                  <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                    Banner prompt · 1080×1080
                   </span>
                   <Button variant="ghost" size="xs" onClick={() => void copyText(post.bannerPrompt, "banner")}>
-                    {copiedField === "banner" ? <Check className="text-emerald-600" /> : <Copy />}
-                    Copy Prompt
+                    {copiedField === "banner" ? <Check className="text-success-text" /> : <Copy />}
+                    Copy prompt
                   </Button>
                 </div>
                 <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">{post.bannerPrompt}</p>

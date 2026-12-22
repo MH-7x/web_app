@@ -1,6 +1,6 @@
 "use client"
 
-import { ExternalLink, Globe, Megaphone, Truck } from "lucide-react"
+import { ExternalLink, Globe, Truck } from "lucide-react"
 import { useId, useState } from "react"
 
 import { AdsActionBar, BatchToggle, LimitCounter, langName } from "@/components/ads/parts"
@@ -16,6 +16,7 @@ import { Input, Label, Select, Textarea } from "@/components/ui/input"
 import { AD_LIMITS, FB_COUNT, FB_CTAS, FB_CTA_LABELS, FB_OBJECTIVES, metaCsv, type FacebookResult, type FbAd, type FbObjective } from "@/lib/ads-types"
 import type { Language } from "@/lib/content-types"
 import { downloadFile } from "@/lib/download"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 export function FacebookPanel({ client }: { client: AdsClient }) {
@@ -48,27 +49,14 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[22rem_1fr]">
       {confirmDialog}
-      <Card className="h-fit space-y-5 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Megaphone className="size-4 text-muted-foreground" /> Ad Setup
-        </h2>
+      <Card className="h-fit space-y-5 p-4 md:p-6">
+        <h2 className="text-base font-semibold">Ad setup</h2>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Campaign objective</legend>
-          <div role="radiogroup" aria-label="Campaign objective" className="flex flex-wrap gap-2">
+          <legend className="text-sm font-medium">Objective</legend>
+          <div role="radiogroup" aria-label="Objective" className="flex flex-wrap gap-2">
             {FB_OBJECTIVES.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                role="radio"
-                aria-checked={objective === o.id}
-                disabled={g.loading}
-                onClick={() => setObjective(o.id)}
-                className={cn(
-                  "h-8 rounded-full px-4 text-sm font-medium ring-1 transition-colors disabled:opacity-50",
-                  objective === o.id ? "bg-primary text-primary-foreground ring-primary" : "bg-muted/60 text-muted-foreground ring-transparent hover:bg-muted"
-                )}
-              >
+              <button key={o.id} type="button" role="radio" aria-checked={objective === o.id} disabled={g.loading} onClick={() => setObjective(o.id)} className={chipClass(objective === o.id)}>
                 {o.label}
               </button>
             ))}
@@ -90,7 +78,7 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
         <div className="space-y-1.5">
           <Label htmlFor="fb-offer">Offer (optional)</Label>
           <Input id="fb-offer" value={offer} onChange={(e) => setOffer(e.target.value)} placeholder="e.g. Free packing boxes on villa moves" maxLength={300} />
-          <p className="text-xs text-muted-foreground">Only an offer you enter here is ever mentioned.</p>
+          <p className="text-xs text-muted-foreground">Only offers entered here are mentioned.</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="fb-audience">Target audience</Label>
@@ -100,7 +88,7 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
           <Label htmlFor="fb-count">
             Variations{batch ? " per emirate" : ""}: <span className="font-semibold tabular-nums">{count}</span>
           </Label>
-          <input id="fb-count" type="range" min={FB_COUNT.min} max={FB_COUNT.max} value={count} onChange={(e) => setCount(Number(e.target.value))} className="block h-6 w-full accent-primary" />
+          <input id="fb-count" type="range" min={FB_COUNT.min} max={FB_COUNT.max} value={count} onChange={(e) => setCount(Number(e.target.value))} className="block h-10 w-full accent-primary" />
         </div>
         <div className="space-y-2">
           <p className="text-sm font-medium">Language</p>
@@ -108,9 +96,9 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
         </div>
 
         <GenerateButton loading={g.loading} onClick={run}>
-          Generate Ads
+          Generate ads
         </GenerateButton>
-        {total > 10 && <p className="-mt-2 text-xs text-muted-foreground">{total} ads in total: this can take a few minutes.</p>}
+        {total > 10 && <p className="-mt-2 text-xs text-muted-foreground">{total} ads. This can take a few minutes.</p>}
       </Card>
 
       <div className="min-w-0 space-y-6">
@@ -148,11 +136,13 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
               dirty={g.dirty}
               saveState={g.saveState}
               loading={g.loading}
-              exportLabel="Export Meta CSV"
+              exportLabel="Export CSV"
               onExport={() => downloadFile(`${client.slug}-meta-ads.csv`, metaCsv(client.name, client.website, usedObjective, g.result!), "text/csv")}
               onSave={g.save}
               onRegenerate={run}
-            />
+            >
+              <CopyButton text={allAdsText(g.result, langs)} label="Copy all" />
+            </AdsActionBar>
           </>
         ) : (
           !g.error && <OutputPlaceholder loading={g.loading} onGenerate={run}>Pick an objective and generate Facebook and Instagram ad variations for {client.name}.</OutputPlaceholder>
@@ -160,6 +150,15 @@ export function FacebookPanel({ client }: { client: AdsClient }) {
       </div>
     </div>
   )
+}
+
+const adText = (ad: FbAd) => `${ad.primaryText}\n\n${ad.headline}\n${ad.description}`
+
+/** Every variation on screen as one block of text, headed by emirate and language. */
+function allAdsText(result: Partial<Record<"en" | "ar", FacebookResult>>, langs: readonly ("en" | "ar")[]) {
+  return langs
+    .flatMap((lang) => result[lang]!.groups.map((group) => [`${group.emirate} (${langName(lang)})`, ...group.ads.map(adText)].join("\n\n")))
+    .join("\n\n\n")
 }
 
 /** Feed mockup of one ad, with every text field editable in place. */
@@ -187,7 +186,7 @@ function AdCard({
     <Card className="flex flex-col overflow-hidden">
       <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2">
         <span className="text-xs font-medium text-muted-foreground">Variation {index}</span>
-        <CopyButton text={`${ad.primaryText}\n\n${ad.headline}\n${ad.description}`} label="Copy" />
+        <CopyButton text={adText(ad)} label="Copy" />
       </div>
 
       <div className="bg-background">
@@ -210,7 +209,7 @@ function AdCard({
           className="field-sizing-content min-h-32 resize-none rounded-none border-0 bg-transparent px-4 py-3 text-sm leading-relaxed shadow-none focus-visible:ring-0 dark:bg-transparent"
         />
 
-        <div aria-hidden className="flex aspect-[1.91/1] items-center justify-center bg-gradient-to-br from-primary/25 via-chart-2/20 to-chart-1/30 text-primary/50">
+        <div aria-hidden className="flex aspect-[1.91/1] items-center justify-center bg-muted text-subtle">
           <div className="flex flex-col items-center gap-1.5">
             <Truck className="size-10" />
             <span className="text-xs font-medium">Image or video goes here</span>
@@ -219,7 +218,7 @@ function AdCard({
 
         <div className="flex items-center gap-3 bg-muted/60 px-4 py-3">
           <div className="min-w-0 flex-1 space-y-1">
-            {domain && <p className="truncate text-[11px] tracking-wide text-muted-foreground" dir="ltr">{domain}</p>}
+            {domain && <p className="truncate text-xs tracking-wide text-muted-foreground" dir="ltr">{domain}</p>}
             <div className="relative">
               <Input
                 aria-label={`Variation ${index} headline`}
@@ -228,7 +227,7 @@ function AdCard({
                 lang={lang}
                 value={ad.headline}
                 onChange={(e) => update({ headline: e.target.value })}
-                className="h-8 pe-14 font-semibold"
+                className="pe-14 font-semibold"
               />
               <LimitCounter value={ad.headline.length} max={AD_LIMITS.fbHeadline} className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2" />
             </div>
@@ -240,12 +239,12 @@ function AdCard({
                 lang={lang}
                 value={ad.description}
                 onChange={(e) => update({ description: e.target.value })}
-                className="h-8 pe-14 text-xs text-muted-foreground"
+                className="pe-14 text-xs text-muted-foreground"
               />
               <LimitCounter value={ad.description.length} max={AD_LIMITS.fbDescription} className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2" />
             </div>
           </div>
-          <span className="shrink-0 rounded-md bg-muted px-3 py-2 text-xs font-semibold ring-1 ring-foreground/10">{FB_CTA_LABELS[ad.ctaType] ?? ad.ctaType}</span>
+          <span className="shrink-0 rounded-lg bg-muted px-3 py-2 text-xs font-semibold border border-border">{FB_CTA_LABELS[ad.ctaType] ?? ad.ctaType}</span>
         </div>
       </div>
 
@@ -258,7 +257,7 @@ function AdCard({
             id={ctaId}
             value={ad.ctaType}
             onChange={(e) => update({ ctaType: e.target.value })}
-            className="h-8 w-auto flex-1 text-xs"
+            className="w-auto flex-1"
           >
             {ctas.map((c) => (
               <option key={c} value={c}>
@@ -268,8 +267,8 @@ function AdCard({
           </Select>
         </div>
         <div className="flex items-center gap-2">
-          <Input aria-label={`Variation ${index} WhatsApp link`} dir="ltr" readOnly value={ad.whatsappLink} className="h-8 flex-1 font-mono text-xs text-muted-foreground" />
-          <a href={ad.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="Open WhatsApp link" className="flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-foreground/10 hover:bg-muted">
+          <Input aria-label={`Variation ${index} WhatsApp link`} dir="ltr" readOnly value={ad.whatsappLink} className="min-w-0 flex-1 font-mono text-xs text-muted-foreground" />
+          <a href={ad.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="Open WhatsApp link" className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border hover:bg-muted">
             <ExternalLink className="size-4" />
           </a>
           <CopyButton text={ad.whatsappLink} label="Link" />

@@ -9,8 +9,8 @@ export async function GeminiKeyBanner() {
   await connection()
   if (await getGeminiApiKey()) return null
   return (
-    <div role="alert" className="mb-4 flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-      <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+    <div role="alert" className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary-light px-4 py-3 text-sm">
+      <TriangleAlert className="size-4 shrink-0 text-primary" aria-hidden="true" />
       <span>
         Set your Gemini API key in{" "}
         <Link href="/settings" className="font-medium underline underline-offset-2">

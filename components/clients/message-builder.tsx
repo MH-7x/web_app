@@ -4,8 +4,9 @@ import { MessageCircle, RotateCcw } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import { CopyButton } from "@/components/copy-button"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 
 export const DEFAULT_TEMPLATE = `Here are the digital assets for {{clientName}}:
 
@@ -105,18 +106,18 @@ export function MessageBuilder({ clientName, whatsapp, website, facebookUrl, ins
       <div className="space-y-1.5">
         <p className="text-xs font-medium text-muted-foreground">Preview</p>
         <pre dir="auto" className="rounded-lg bg-muted/60 p-4 font-sans text-sm break-words whitespace-pre-wrap">
-          {message || "Nothing to show yet. Add links on the Edit Client page."}
+          {message || "Add links on the edit page to fill this in."}
         </pre>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <CopyButton text={message} label="Copy Message" />
+        <CopyButton text={message} label="Copy message" />
         <a
           href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-disabled={!message}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4"
+          className={cn(buttonVariants(), "aria-disabled:pointer-events-none aria-disabled:opacity-50")}
         >
           <MessageCircle /> Open in WhatsApp
         </a>

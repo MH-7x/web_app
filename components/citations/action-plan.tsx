@@ -77,7 +77,7 @@ export function ActionPlan({ clientId, citations, scope, onToggle }: { clientId:
                     </h3>
                     <p className="text-xs text-muted-foreground">{step.description}</p>
                   </div>
-                  <ul className="divide-y divide-border rounded-lg ring-1 ring-foreground/10">
+                  <ul className="divide-y divide-border rounded-lg border border-border">
                     {step.items.map((item) => (
                       <li key={item.citationId} className="flex items-center gap-3 px-3 py-2">
                         {item.action === "build" ? (

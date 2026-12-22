@@ -1,65 +1,48 @@
 "use client"
 
-import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 const LABELS: Record<string, string> = {
   clients: "Clients",
-  new: "New",
-  edit: "Edit",
-  content: "Content",
-  ads: "Facebook Ads",
-  "gbp-posts": "GBP Posts",
   social: "Social Calendar",
-  reviews: "Reviews",
-  seo: "SEO Audit",
-  citations: "Citations",
-  keywords: "Keywords",
-  humanizer: "Humanizer",
   proposals: "Proposals",
-  settings: "Settings",
+  ads: "Facebook Ads",
+  edit: "Edit",
 }
+const NEW: Record<string, string> = { clients: "New client", proposals: "New proposal", social: "New calendar" }
+const ITEM: Record<string, string> = { clients: "Client", proposals: "Proposal", social: "Calendar" }
 
+/** Shown above pages that sit inside a module (a client, a proposal, a calendar), not on the module pages themselves. */
 export function Breadcrumb() {
   const segments = usePathname().split("/").filter(Boolean)
+  if (segments.length < 2) return null
 
-  const crumbs: { label: string; href: string }[] = []
-  segments.forEach((segment, i) => {
-    const href = `/${segments.slice(0, i + 1).join("/")}`
-    // /clients/<id>, /proposals/<id>, /social/<id> are opaque ids
-    if (segments[0] === "clients" && i === 1 && segment !== "new") crumbs.push({ label: "Client Details", href })
-    else if (segments[0] === "proposals" && i === 1 && segment !== "new") crumbs.push({ label: "Project", href })
-    else if (segments[0] === "social" && i === 1 && segment !== "new") crumbs.push({ label: "Calendar Details", href })
-    else if (segment === "new")
-      crumbs.push({
-        label: segments[0] === "proposals" ? "New Project" : segments[0] === "social" ? "New Calendar" : "Add Client",
-        href,
-      })
-    else crumbs.push({ label: LABELS[segment] ?? segment, href })
-  })
-
-  const trail = [{ label: "UAE Marketing Hub", href: "/" }, ...(crumbs.length ? crumbs : [{ label: "Dashboard", href: "/" }])]
+  const [root] = segments
+  const crumbs = segments.map((segment, i) => ({
+    href: `/${segments.slice(0, i + 1).join("/")}`,
+    // the second part of /clients/<id> and friends is an opaque id
+    label: i === 1 ? (segment === "new" ? (NEW[root] ?? "New") : (ITEM[root] ?? "Details")) : (LABELS[segment] ?? segment),
+  }))
 
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
-      {trail.map((crumb, i) => {
-        const last = i === trail.length - 1
-        return (
-          <span key={crumb.href + crumb.label} className="flex min-w-0 items-center gap-1">
-            {i > 0 && <ChevronRight className="size-3.5 shrink-0" />}
-            {last ? (
-              <span aria-current="page" className="truncate font-medium text-foreground">
+    <nav aria-label="Breadcrumb" className="mb-4 print:hidden">
+      <ol className="flex flex-wrap items-center gap-2 text-sm text-subtle">
+        {crumbs.map((crumb, i) => (
+          <li key={crumb.href} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden>/</span>}
+            {i === crumbs.length - 1 ? (
+              <span aria-current="page" className="text-foreground">
                 {crumb.label}
               </span>
             ) : (
-              <Link href={crumb.href} className="truncate hover:text-foreground max-sm:hidden">
+              <Link href={crumb.href} className="hover:text-foreground">
                 {crumb.label}
               </Link>
             )}
-          </span>
-        )
-      })}
+          </li>
+        ))}
+      </ol>
     </nav>
   )
 }

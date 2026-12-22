@@ -4,6 +4,7 @@ import { connection } from "next/server"
 import { Suspense } from "react"
 
 import { KeywordsWorkspace } from "@/components/keywords/workspace"
+import { PageHeader } from "@/components/page-header"
 import { KeywordsSkeleton } from "@/components/skeletons"
 import { getClientOptions } from "@/lib/clients"
 import { ACTIVE_CLIENT_COOKIE } from "@/lib/constants"
@@ -13,11 +14,8 @@ export const metadata: Metadata = { title: "Keywords" }
 
 export default function KeywordsPage() {
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Keyword Research</h1>
-        <p className="text-sm text-muted-foreground">Google Keyword Planner data, organised in groups for every client.</p>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+      <PageHeader title="Keywords" description="Keyword Planner data in groups for each client" />
       <Suspense fallback={<KeywordsSkeleton />}>
         <Content />
       </Suspense>

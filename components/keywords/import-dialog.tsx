@@ -82,9 +82,9 @@ function ImportBody({ groupId, file, onClose, onImported }: { groupId: string; f
                 <strong>{preview.total.toLocaleString()}</strong> keywords found: <strong>{preview.newCount.toLocaleString()}</strong> new, <strong>{preview.duplicateCount.toLocaleString()}</strong> already in this group.
                 {preview.unreadable > 0 && <span className="text-muted-foreground"> {preview.unreadable} blank or repeated rows in the file were ignored.</span>}
               </p>
-              <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10">
+              <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/60 text-left text-[11px] tracking-wider text-muted-foreground uppercase">
+                  <thead className="bg-muted/60 text-left text-xs tracking-wider text-muted-foreground uppercase">
                     <tr>
                       <th className="px-3 py-2 font-medium">Keyword</th>
                       <th className="px-3 py-2 text-right font-medium">Searches</th>

@@ -16,10 +16,10 @@ export function Toaster(props: ToasterProps) {
   return (
     <Sonner
       theme={theme}
-      position="bottom-right"
+      position="top-right"
       closeButton
       duration={4000}
-      toastOptions={{ classNames: { toast: "font-sans" } }}
+      toastOptions={{ classNames: { toast: "font-sans", success: "border-l-4! border-l-success!", error: "border-l-4! border-l-error!" } }}
       style={
         {
           "--normal-bg": "var(--card)",
@@ -29,9 +29,9 @@ export function Toaster(props: ToasterProps) {
           "--success-text": "var(--card-foreground)",
           "--success-border": "var(--border)",
           "--error-bg": "var(--card)",
-          "--error-text": "var(--destructive)",
-          "--error-border": "var(--destructive)",
-          "--border-radius": "var(--radius-lg, 0.75rem)",
+          "--error-text": "var(--card-foreground)",
+          "--error-border": "var(--border)",
+          "--border-radius": "0.75rem",
         } as React.CSSProperties
       }
       {...props}

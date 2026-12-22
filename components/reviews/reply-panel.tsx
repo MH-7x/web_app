@@ -110,10 +110,10 @@ export function ReplyPanel({
           </div>
         </div>
         <div className="flex items-center gap-0.5">
-          <button type="button" onClick={remove} disabled={busy !== null} aria-label="Delete review" title="Delete review" className="rounded-md p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50">
+          <button type="button" onClick={remove} disabled={busy !== null} aria-label="Delete review" title="Delete review" className="rounded-lg p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50">
             {busy === "delete" ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
           </button>
-          <button type="button" onClick={onClose} aria-label="Close panel" className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label="Close panel" className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
             <X className="size-4" />
           </button>
         </div>
@@ -136,7 +136,7 @@ export function ReplyPanel({
           <h3 className="text-sm font-semibold">Your reply</h3>
           <Button type="button" size="sm" onClick={draft} disabled={busy !== null}>
             {busy === "draft" ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            {busy === "draft" ? "Drafting…" : trimmed ? "Redraft" : "Draft Reply"}
+            {trimmed ? "Redraft" : "Draft reply"}
           </Button>
         </div>
 
@@ -147,21 +147,21 @@ export function ReplyPanel({
           onChange={(e) => setText(e.target.value)}
           maxLength={MAX_REPLY_LENGTH}
           rows={10}
-          placeholder="Click Draft Reply to have Gemini write one, or type your own."
+          placeholder="Click Draft reply to have Gemini write one, or type your own."
           className="min-h-48 flex-1 leading-relaxed"
         />
-        <p className="-mt-1 text-xs text-muted-foreground">Google has no reply API without OAuth, so copy the reply and paste it into the review in your Business Profile.</p>
+        <p className="-mt-1 text-xs text-muted-foreground">Copy the reply and paste it into your Business Profile.</p>
 
         {error && <ErrorNote message={error} />}
 
         <div className="flex flex-wrap items-center gap-2">
-          <CopyButton text={trimmed} label="Copy Reply" />
+          <CopyButton text={trimmed} label="Copy reply" />
           <Button type="button" variant="outline" size="sm" onClick={save} disabled={busy !== null || !trimmed || !dirty}>
-            {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} Save Draft
+            {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} Save draft
           </Button>
           <Button type="button" size="sm" className="ml-auto" onClick={markReplied} disabled={busy !== null || review.replyStatus === "replied"}>
             {busy === "replied" ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}
-            {review.replyStatus === "replied" ? "Replied" : "Mark as Replied"}
+            {review.replyStatus === "replied" ? "Replied" : "Mark as replied"}
           </Button>
         </div>
       </section>

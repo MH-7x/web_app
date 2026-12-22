@@ -11,12 +11,12 @@ export function SetupIndicator({ clientId, progress }: { clientId: string; progr
   if (progress.percent >= 100) {
     return (
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-        <Check className="size-3.5 text-primary" /> Complete
+        <Check className="size-4 text-success-text" /> Complete
       </span>
     )
   }
 
-  const dot = progress.percent < 34 ? "bg-destructive" : progress.percent < 67 ? "bg-amber-500" : "bg-primary"
+  const dot = progress.percent < 34 ? "bg-destructive" : progress.percent < 67 ? "bg-warning" : "bg-primary"
   return (
     <Link
       href={`/clients/${clientId}?tab=onboarding`}

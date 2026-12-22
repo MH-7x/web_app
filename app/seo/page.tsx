@@ -1,4 +1,4 @@
-import { Search, Users } from "lucide-react"
+import { Search } from "lucide-react"
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import Link from "next/link"
@@ -7,6 +7,8 @@ import { Suspense } from "react"
 
 import { EmptyState } from "@/components/empty-state"
 import { LocalOnlyNotice } from "@/components/local-only-notice"
+import { PageHeader } from "@/components/page-header"
+import { SelectClient } from "@/components/select-client"
 import { DeleteAudit } from "@/components/seo/delete-audit"
 import { StartAuditButton } from "@/components/seo/start-audit-button"
 import { AuditSkeleton } from "@/components/skeletons"
@@ -34,8 +36,8 @@ const stampLong = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric"
 
 export default function SeoPage(props: PageProps<"/seo">) {
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">SEO Audit</h1>
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+      <PageHeader title="SEO Audit" description="Technical and on-page health of a client's website" />
       <Suspense fallback={<AuditSkeleton />}>
         <ActiveClientAudit searchParams={props.searchParams} />
       </Suspense>
@@ -104,18 +106,7 @@ async function ActiveClientAudit({ searchParams }: { searchParams: PageProps<"/s
   const id = jar.get(ACTIVE_CLIENT_COOKIE)?.value
   const client = id ? await getClient(id) : null
 
-  if (!client) {
-    return (
-      <div className="flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-20 text-center ring-1 ring-foreground/10">
-        <Users className="size-8 text-muted-foreground/60" />
-        <p className="font-medium">Select a client to audit their website</p>
-        <p className="max-w-md text-sm text-muted-foreground">Select a client from the dropdown above to use this module. The audit crawls the website saved on their profile.</p>
-        <Link href="/clients/new" className={buttonVariants({ variant: "outline", size: "lg" })}>
-          Add a client
-        </Link>
-      </div>
-    )
-  }
+  if (!client) return <SelectClient description="The audit crawls the website saved on the client's profile." />
 
   const rows = (await db.audit.findMany({ where: { clientId: client.id }, orderBy: { createdAt: "desc" }, take: 10 })).map(hydrate).filter((r): r is AuditRow => r !== null)
   const asked = Array.isArray(sp.audit) ? sp.audit[0] : sp.audit
@@ -126,8 +117,10 @@ async function ActiveClientAudit({ searchParams }: { searchParams: PageProps<"/s
   const activeJob = live ? null : (await import("@/lib/audit/jobs")).getActiveJob(client.id)
 
   return (
-    <div className="space-y-6">
-      <p className="-mt-3 text-sm text-muted-foreground">{client.name}</p>
+    <div className="space-y-4 md:space-y-6">
+      <p className="text-sm text-muted-foreground">
+        Auditing <span className="font-semibold text-foreground">{client.name}</span>
+      </p>
 
       {live ? (
         <LocalOnlyNotice title="Running an SEO audit">
@@ -163,7 +156,7 @@ async function ActiveClientAudit({ searchParams }: { searchParams: PageProps<"/s
             <>
               <LegacyScoreCards audit={selected} />
               <FindingsList findings={selected.findings} recommendations={selected.recommendations} />
-              <p className="rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">This audit was run with the earlier, shorter audit. Start a new one for the full report with grades, per-page results and exports.</p>
+              <p className="rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">This is an older, shorter audit. Run a new one for grades, per-page results and exports.</p>
             </>
           )}
         </>
@@ -171,7 +164,7 @@ async function ActiveClientAudit({ searchParams }: { searchParams: PageProps<"/s
         <EmptyState
           icon={Search}
           title={client.website ? "No audits yet" : "No website to audit"}
-          description={client.website ? "An audit crawls the site, runs Lighthouse and checks on-page SEO, schema, speed and indexing, then grades each area and lists what to fix first." : "Add the client's website to their profile, then come back to run an audit."}
+          description={client.website ? "Checks on-page SEO, schema, speed and indexing, then lists what to fix first." : "Add the website to the client's profile first."}
         >
           {client.website ? (
             live ? null : <StartAuditButton />
@@ -222,13 +215,13 @@ function LegacyScoreCards({ audit }: { audit: Extract<AuditRow, { kind: "v1" }> 
           const tone = scoreTone(cat.score)
           const [line1, line2] = legacySummary(c.id, scores, findings)
           return (
-            <Card key={c.id} className="flex flex-col gap-4 p-5">
+            <Card key={c.id} className="flex flex-col gap-4 p-4 md:p-6">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <Eyebrow>{c.eyebrow}</Eyebrow>
                   <h3 className="mt-0.5 font-semibold">{c.label}</h3>
                 </div>
-                <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold", tone.text, "bg-muted")}>{tone.label}</span>
+                <span className={cn("rounded px-1.5 py-0.5 text-xs font-semibold", tone.text, "bg-muted")}>{tone.label}</span>
               </div>
               <div className="flex items-center gap-4">
                 <ScoreRing score={cat.score} label={c.label} />
@@ -260,42 +253,42 @@ function History({ rows, selectedId, website, clientId }: { rows: AuditRow[]; se
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">Audit history</h2>
-          <p className="text-sm text-muted-foreground">Crawl log{website ? ` for ${website.replace(/^https?:\/\//, "")}` : ""}, latest {rows.length} {rows.length === 1 ? "run" : "runs"}.</p>
+          <p className="text-sm text-muted-foreground">{website ? website.replace(/^https?:\/\//, "") : `Latest ${rows.length}`}</p>
         </div>
         <DeleteAudit clientId={clientId} count={rows.length} label="this client" />
       </div>
-      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-        <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-muted/60 text-left text-[11px] tracking-wider text-muted-foreground uppercase">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <table className="data-table min-w-160">
+          <thead>
             <tr>
-              <th className="px-4 py-3 font-medium">Crawl date</th>
-              <th className="px-4 py-3 font-medium">Overall</th>
-              <th className="px-4 py-3 font-medium">Change</th>
-              <th className="px-4 py-3 font-medium">High priority</th>
-              <th className="px-4 py-3 font-medium">Other issues</th>
-              <th className="px-4 py-3 text-right font-medium">Report</th>
+              <th>Date</th>
+              <th>Overall</th>
+              <th>Change</th>
+              <th>High priority</th>
+              <th>Other issues</th>
+              <th className="text-right">Report</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody>
             {rows.map((r, i) => {
               const prev = rows[i + 1]
               const delta = prev ? r.overall - prev.overall : null
               return (
                 <tr key={r.id} className={cn(r.id === selectedId && "bg-primary/5")}>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td className="whitespace-nowrap">
                     {stamp(r.createdAt)} {i === 0 && <Badge variant="muted" className="ml-1">Latest</Badge>} {r.kind === "v1" && <Badge variant="outline" className="ml-1">Earlier audit</Badge>}
                   </td>
-                  <td className="px-4 py-3 font-medium tabular-nums">
+                  <td className="font-medium tabular-nums">
                     {r.overall} / 100{r.kind === "v2" && ` · ${r.scores.grade}`}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">
-                    {delta === null ? <span className="text-muted-foreground">Base crawl</span> : <span className={delta > 0 ? "text-emerald-600 dark:text-emerald-400" : delta < 0 ? "text-destructive" : "text-muted-foreground"}>{delta > 0 ? `+${delta}` : delta} pts</span>}
+                  <td className="tabular-nums">
+                    {delta === null ? <span className="text-muted-foreground">First audit</span> : <span className={delta > 0 ? "text-success-text" : delta < 0 ? "text-destructive" : "text-muted-foreground"}>{delta > 0 ? `+${delta}` : delta} pts</span>}
                   </td>
-                  <td className="px-4 py-3 text-destructive tabular-nums">{r.high}</td>
-                  <td className="px-4 py-3 text-amber-600 tabular-nums dark:text-amber-400">{r.other}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-destructive tabular-nums">{r.high}</td>
+                  <td className="text-warning-text tabular-nums">{r.other}</td>
+                  <td className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Link href={`/seo?audit=${r.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      <Link href={`/seo?audit=${r.id}`} className={buttonVariants({ variant: "outline" })}>
                         {r.id === selectedId ? "Viewing" : "View"}
                       </Link>
                       <DeleteAudit auditId={r.id} label={stamp(r.createdAt)} viewing={r.id === selectedId} />

@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils"
 
 export const scoreTone = (score: number) =>
   score >= 75
-    ? { stroke: "stroke-emerald-500", text: "text-emerald-600 dark:text-emerald-400", label: score >= 85 ? "Healthy" : "Good" }
+    ? { stroke: "stroke-success", text: "text-success-text", label: score >= 85 ? "Healthy" : "Good" }
     : score >= 50
-      ? { stroke: "stroke-amber-500", text: "text-amber-600 dark:text-amber-400", label: "Needs work" }
+      ? { stroke: "stroke-primary", text: "text-warning-text", label: "Needs work" }
       : { stroke: "stroke-destructive", text: "text-destructive", label: "At risk" }
 
 /** Circular 0-100 score indicator. A null score means "not graded" and shows a dash. */
@@ -34,7 +34,7 @@ export function ScoreRing({ score, size = 96, label, grade }: { score: number | 
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
         <span className={cn("font-semibold tabular-nums", size >= 100 ? "text-3xl" : size >= 80 ? "text-2xl" : "text-xl")}>{score === null ? "–" : score}</span>
-        {score !== null && grade ? <span className={cn("mt-0.5 text-xs font-semibold", tone!.text)}>{grade}</span> : <span className="mt-0.5 text-[10px] text-muted-foreground">{score === null ? "n/a" : "/100"}</span>}
+        {score !== null && grade ? <span className={cn("mt-0.5 text-xs font-semibold", tone!.text)}>{grade}</span> : <span className="mt-0.5 text-xs text-muted-foreground">{score === null ? "n/a" : "/100"}</span>}
       </div>
     </div>
   )

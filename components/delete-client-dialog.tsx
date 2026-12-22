@@ -1,6 +1,6 @@
 "use client"
 
-import { Trash2 } from "lucide-react"
+import { Loader2, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition, type ReactElement } from "react"
 
@@ -23,20 +23,27 @@ export function DeleteClientDialog({
   contentCount,
   redirectTo,
   trigger,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   clientId: string
   clientName: string
   contentCount: number
   redirectTo?: "/clients"
-  trigger: ReactElement
+  /** The button that opens the dialog. Leave it out to control the dialog with `open`. */
+  trigger?: ReactElement
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [ownOpen, setOwnOpen] = useState(false)
+  const open = controlledOpen ?? ownOpen
+  const setOpen = onOpenChange ?? setOwnOpen
   const [pending, startTransition] = useTransition()
   const router = useRouter()
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={trigger} />
+      {trigger && <AlertDialogTrigger render={trigger} />}
       <AlertDialogContent>
         <AlertDialogTitle>Delete {clientName}?</AlertDialogTitle>
         <AlertDialogDescription>
@@ -66,7 +73,7 @@ export function DeleteClientDialog({
               })
             }
           >
-            <Trash2 /> {pending ? "Deleting…" : "Delete client"}
+            {pending ? <Loader2 className="animate-spin" /> : <Trash2 />} Delete client
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

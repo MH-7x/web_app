@@ -3,19 +3,19 @@ import { cn } from "@/lib/utils"
 /** Placeholder shapes shown while a page's data loads. Server-safe, no client JS. */
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-md bg-muted", className)} />
+  return <div aria-hidden className={cn("animate-pulse rounded-lg bg-muted", className)} />
 }
 
 function Panel({ className, children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <div aria-hidden className={cn("animate-pulse rounded-xl bg-card ring-1 ring-foreground/10", className)}>
+    <div aria-hidden className={cn("rounded-xl border border-border bg-card", !children && "animate-pulse", className)}>
       {children}
     </div>
   )
 }
 
 const Wrap = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <div role="status" aria-label="Loading" className={cn("mx-auto space-y-5", className)}>
+  <div role="status" aria-label="Loading" className={cn("mx-auto space-y-4 md:space-y-6", className)}>
     {children}
   </div>
 )
@@ -23,31 +23,81 @@ const Wrap = ({ children, className }: { children: React.ReactNode; className?: 
 /** A card holding a heading line and a few text lines. */
 function TextPanel({ lines = 3, className }: { lines?: number; className?: string }) {
   return (
-    <Panel className={cn("space-y-3 p-5", className)}>
-      <Skeleton className="h-4 w-1/3 bg-muted" />
+    <Panel className={cn("space-y-3 p-4 md:p-6", className)}>
+      <Skeleton className="h-4 w-1/3" />
       {Array.from({ length: lines }, (_, i) => (
-        <Skeleton key={i} className={cn("h-3 bg-muted", i === lines - 1 ? "w-2/3" : "w-full")} />
+        <Skeleton key={i} className={cn("h-3", i === lines - 1 ? "w-2/3" : "w-full")} />
       ))}
     </Panel>
   )
 }
 
-/** Content, Ads: client banner, tabs, then a setup card beside the output area. */
+/** Title, one line of description and, on most pages, the primary button. */
+function HeaderSkeleton({ action }: { action?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-4 w-56" />
+      </div>
+      {action && <Skeleton className="h-10 w-36" />}
+    </div>
+  )
+}
+
+/** A whole page while its route loads: header plus the shape of its body. */
+export function PageSkeleton({ action, className = "max-w-6xl", children }: { action?: boolean; className?: string; children: React.ReactNode }) {
+  return (
+    <div aria-busy="true" className={cn("mx-auto space-y-4 md:space-y-6", className)}>
+      <HeaderSkeleton action={action} />
+      {children}
+    </div>
+  )
+}
+
+function TabsSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="flex gap-4 overflow-hidden border-b border-border pb-3">
+      {Array.from({ length: count }, (_, i) => (
+        <Skeleton key={i} className="h-5 w-24 shrink-0" />
+      ))}
+    </div>
+  )
+}
+
+function ChipsSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {Array.from({ length: count }, (_, i) => (
+        <Skeleton key={i} className="h-10 w-20" />
+      ))}
+    </div>
+  )
+}
+
+/** Search box beside its filters, as above a list. */
+export function FiltersSkeleton() {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <Skeleton className="h-10 w-full sm:max-w-sm" />
+      <Skeleton className="h-10 w-full sm:w-40" />
+      <Skeleton className="h-10 w-full sm:w-40" />
+    </div>
+  )
+}
+
+/** Content, Ads: client selector, tabs, then a form card beside the output area. */
 export function WorkspaceSkeleton() {
   return (
     <Wrap>
-      <Panel className="h-14" />
-      <Panel className="h-12" />
-      <div className="grid gap-5 lg:grid-cols-[22rem_1fr]">
-        <Panel className="space-y-4 p-5">
+      <Panel className="h-16" />
+      <TabsSkeleton count={5} />
+      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
+        <Panel className="space-y-4 p-4 md:p-6">
           <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-10 w-full" />
           <Skeleton className="h-4 w-1/3" />
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="h-6 w-24" />
-            ))}
-          </div>
+          <ChipsSkeleton count={4} />
           <Skeleton className="h-10 w-full" />
         </Panel>
         <Panel className="min-h-80" />
@@ -58,45 +108,37 @@ export function WorkspaceSkeleton() {
 
 export function DashboardSkeleton() {
   return (
-    <Wrap className="max-w-6xl space-y-6">
-      <div className="flex items-end justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-56" />
-          <Skeleton className="h-9 w-80" />
+    <PageSkeleton>
+      <div role="status" aria-label="Loading" className="space-y-4 md:space-y-6">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Panel key={i} className="h-32" />
+          ))}
         </div>
-        <Skeleton className="h-8 w-52" />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Panel className="h-64 md:h-80 lg:col-span-2" />
+          <TextPanel lines={5} />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <TextPanel lines={6} className="lg:col-span-2" />
+          <TextPanel lines={3} />
+        </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Panel key={i} className="h-28" />
-        ))}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Panel key={i} className="h-16" />
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <TextPanel key={i} lines={4} className="h-56" />
-        ))}
-      </div>
-      <TableSkeleton rows={6} />
-    </Wrap>
+    </PageSkeleton>
   )
 }
 
 export function TableSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <Panel className="overflow-hidden">
-      <div className="h-11 bg-muted/60" />
-      <div className="divide-y divide-border">
+      <div className="h-11 animate-pulse bg-surface-raised" />
+      <div className="animate-pulse divide-y divide-border">
         {Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="flex items-center gap-4 px-4 py-3.5">
-            <Skeleton className="size-8 shrink-0 rounded-lg" />
+          <div key={i} className="flex items-center gap-4 p-4">
+            <Skeleton className="size-8 shrink-0" />
             <Skeleton className="h-3.5 w-1/4" />
             <Skeleton className="h-3.5 flex-1" />
-            <Skeleton className="h-5 w-16" />
+            <Skeleton className="h-6 w-16 rounded-full" />
           </div>
         ))}
       </div>
@@ -107,7 +149,7 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
 export function ClientsSkeleton() {
   return (
     <Wrap className="max-w-6xl">
-      <Panel className="h-[62px]" />
+      <FiltersSkeleton />
       <TableSkeleton rows={8} />
     </Wrap>
   )
@@ -116,14 +158,20 @@ export function ClientsSkeleton() {
 export function ClientDetailSkeleton() {
   return (
     <Wrap className="max-w-6xl">
-      <Panel className="flex items-center gap-5 p-6">
-        <Skeleton className="size-16 shrink-0 rounded-xl" />
+      <div className="flex items-center gap-4">
+        <Skeleton className="size-14 shrink-0 rounded-xl" />
         <div className="flex-1 space-y-2">
-          <Skeleton className="h-6 w-64" />
-          <Skeleton className="h-3.5 w-80" />
+          <Skeleton className="h-6 w-56 max-w-full" />
+          <Skeleton className="h-4 w-40" />
         </div>
-      </Panel>
-      <div className="grid gap-5 lg:grid-cols-3">
+      </div>
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Panel key={i} className="h-24" />
+        ))}
+      </div>
+      <TabsSkeleton count={5} />
+      <div className="grid gap-4 lg:grid-cols-3">
         <TextPanel lines={6} className="lg:col-span-2" />
         <TextPanel lines={5} />
       </div>
@@ -131,39 +179,47 @@ export function ClientDetailSkeleton() {
   )
 }
 
+/** A stepper card above the fields. */
 export function FormSkeleton() {
   return (
     <Wrap className="max-w-4xl">
-      <Panel className="h-14" />
-      <Panel className="space-y-5 p-6">
+      <Panel className="h-24" />
+      <Panel className="space-y-5 p-4 md:p-6">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="space-y-2">
             <Skeleton className="h-3.5 w-40" />
-            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-10 w-full" />
           </div>
         ))}
       </Panel>
+      <div className="flex justify-end gap-2">
+        <Skeleton className="h-10 w-24" />
+        <Skeleton className="h-10 w-24" />
+      </div>
     </Wrap>
   )
 }
 
+/** GBP posts: toolbar, the posts table and the two cards under it. */
 export function CalendarSkeleton() {
   return (
-    <Wrap className="max-w-7xl">
-      <Panel className="h-24" />
-      <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
-        <Panel className="p-5">
-          <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: 35 }, (_, i) => (
-              <Skeleton key={i} className="h-20" />
-            ))}
-          </div>
-        </Panel>
-        <div className="space-y-4">
-          <TextPanel lines={4} />
-          <TextPanel lines={3} />
-        </div>
+    <Wrap className="max-w-6xl">
+      <Panel className="h-20" />
+      <TableSkeleton rows={6} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <TextPanel lines={3} />
+        <TextPanel lines={3} />
       </div>
+    </Wrap>
+  )
+}
+
+export function CardListSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <Wrap className="max-w-6xl">
+      {Array.from({ length: rows }, (_, i) => (
+        <TextPanel key={i} lines={2} />
+      ))}
     </Wrap>
   )
 }
@@ -177,7 +233,22 @@ export function AuditSkeleton() {
           <Panel key={i} className="h-36" />
         ))}
       </div>
-      <TextPanel lines={6} className="h-64" />
+      <TableSkeleton rows={4} />
+    </Wrap>
+  )
+}
+
+export function ReviewsSkeleton() {
+  return (
+    <Wrap className="max-w-6xl">
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Panel key={i} className="h-24" />
+        ))}
+      </div>
+      <FiltersSkeleton />
+      <TextPanel lines={3} />
+      <TextPanel lines={3} />
     </Wrap>
   )
 }
@@ -185,12 +256,9 @@ export function AuditSkeleton() {
 export function SettingsSkeleton() {
   return (
     <Wrap className="max-w-6xl">
-      <div className="flex gap-3 border-b border-border pb-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-5 w-28" />
-        ))}
-      </div>
-      <TextPanel lines={4} className="max-w-xl" />
+      <TabsSkeleton count={5} />
+      <TextPanel lines={2} className="max-w-2xl" />
+      <TextPanel lines={6} className="max-w-2xl" />
     </Wrap>
   )
 }
@@ -198,36 +266,26 @@ export function SettingsSkeleton() {
 export function HumanizerSkeleton() {
   return (
     <Wrap className="max-w-6xl">
-      <div className="flex gap-3 border-b border-border pb-3">
-        <Skeleton className="h-5 w-24" />
-        <Skeleton className="h-5 w-24" />
+      <TabsSkeleton count={2} />
+      <ChipsSkeleton count={4} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel className="h-64" />
+        <Panel className="h-64" />
       </div>
-      <div className="flex gap-2">
-        <Skeleton className="h-8 w-16" />
-        <Skeleton className="h-8 w-20" />
-        <Skeleton className="h-8 w-16" />
-        <Skeleton className="h-10 w-32" />
-      </div>
-      <Panel className="h-40" />
     </Wrap>
   )
 }
 
 export function KeywordsSkeleton() {
   return (
-    <div className="grid gap-5 md:grid-cols-[240px_1fr]">
+    <div role="status" aria-label="Loading" className="grid gap-4 md:grid-cols-[240px_1fr]">
       <div className="space-y-3">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-6 w-32" />
+        <Skeleton className="h-10 w-full" />
         <TextPanel lines={5} />
       </div>
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-4">
         <Panel className="h-20" />
-        <div className="grid gap-4 md:grid-cols-2">
-          <Panel className="h-40" />
-          <Panel className="h-40" />
-        </div>
-        <Panel className="h-64" />
+        <TableSkeleton rows={6} />
       </div>
     </div>
   )
@@ -236,12 +294,41 @@ export function KeywordsSkeleton() {
 export function ProposalsSkeleton() {
   return (
     <Wrap className="max-w-6xl">
-      <div className="flex gap-2">
-        <Skeleton className="h-8 w-16" />
-        <Skeleton className="h-8 w-16" />
-        <Skeleton className="h-8 w-20" />
-      </div>
-      <Panel className="h-72" />
+      <ChipsSkeleton count={5} />
+      <TableSkeleton rows={5} />
     </Wrap>
+  )
+}
+
+export function ProposalSkeleton() {
+  return (
+    <PageSkeleton action>
+      <div role="status" aria-label="Loading" className="space-y-4">
+        <Panel className="h-20" />
+        <Panel className="h-96" />
+      </div>
+    </PageSkeleton>
+  )
+}
+
+export function AuthSkeleton() {
+  return (
+    <div role="status" aria-label="Loading" className="flex min-h-screen items-center justify-center p-4">
+      <Panel className="w-full max-w-sm space-y-4 p-6">
+        <Skeleton className="mx-auto size-12" />
+        <Skeleton className="mx-auto h-6 w-48" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+      </Panel>
+    </div>
+  )
+}
+
+export function DocumentSkeleton() {
+  return (
+    <div role="status" aria-label="Loading" className="mx-auto w-full max-w-3xl px-4 py-10">
+      <TextPanel lines={8} />
+    </div>
   )
 }

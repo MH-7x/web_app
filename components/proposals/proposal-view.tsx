@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Copy, FileDown, Loader2, Pencil, RefreshCw, Save, Send, Sparkles, UserPlus, X } from "lucide-react"
+import { Check, ClipboardCopy, Copy, FileDown, FileText, Loader2, Pencil, RefreshCw, Save, Send, Sparkles, UserPlus, X } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -8,6 +8,8 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { useConfirm } from "@/components/confirm-dialog"
 import { ErrorNote } from "@/components/content/parts"
+import { EmptyState } from "@/components/empty-state"
+import { PageHeader } from "@/components/page-header"
 import { ProposalDocument } from "@/components/proposals/proposal-document"
 import { StatusBadge } from "@/components/proposals/status-badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -56,7 +58,7 @@ export function ProposalView({ project: initial, business, dateLabel }: { projec
       setProject((p) => ({ ...p, proposal: b.proposal }))
       setDraft(b.proposal)
       setEditing(false)
-      toast.success("Proposal generated — review below")
+      toast.success("Proposal generated")
     })
 
   const changeStatus = (status: ProjectStatus) => run("status", () => save({ status }).then(() => void toast.success(`Marked as ${status}`)))
@@ -75,10 +77,17 @@ export function ProposalView({ project: initial, business, dateLabel }: { projec
       router.push(b.created ? `/clients/${b.clientId}/edit` : `/clients/${b.clientId}`)
     })
 
+  const duplicate = () =>
+    run("duplicate", async () => {
+      const b = await call<{ id: string }>("/api/proposals", { method: "POST", body: JSON.stringify({ duplicateOf: project.id }) })
+      toast.success("Proposal duplicated")
+      router.push(`/proposals/${b.id}`)
+    })
+
   async function copyText() {
     try {
       await navigator.clipboard.writeText(proposalText({ clientName: project.clientName, markdown: project.proposal, business, dateLabel }))
-      toast.success("Copied. Paste it into WhatsApp.")
+      toast.success("Copied for WhatsApp")
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
@@ -87,20 +96,34 @@ export function ProposalView({ project: initial, business, dateLabel }: { projec
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 md:space-y-6">
       {confirmDialog}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 print:hidden">
-        <div className="min-w-56 flex-1 space-y-1">
-          <h1 className="text-xl font-semibold tracking-tight">{project.name}</h1>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+      <PageHeader
+        className="print:hidden"
+        title={project.name}
+        description={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StatusBadge status={project.status} />
             <span>{project.clientName}</span>
             <span className="tabular-nums">{formatAed(project.totalCost)}</span>
-          </p>
-        </div>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          </span>
+        }
+      >
+        <Link href={`/proposals/${project.id}/edit`} className={buttonVariants({ variant: "outline" })}>
+          <Pencil /> Edit
+        </Link>
+        <Button variant="outline" onClick={duplicate} disabled={busy !== null}>
+          {busy === "duplicate" ? <Loader2 className="animate-spin" /> : <Copy />} Duplicate
+        </Button>
+        <Button onClick={() => window.print()} disabled={!hasProposal || editing}>
+          <FileDown /> Export PDF
+        </Button>
+      </PageHeader>
+
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-4 print:hidden">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground sm:mr-auto">
           Status
-          <Select aria-label="Project status" value={project.status} onChange={(e) => changeStatus(e.target.value as ProjectStatus)} disabled={busy !== null} className="w-32">
+          <Select aria-label="Proposal status" value={project.status} onChange={(e) => changeStatus(e.target.value as ProjectStatus)} disabled={busy !== null} className="w-36">
             {STATUSES.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
@@ -108,85 +131,76 @@ export function ProposalView({ project: initial, business, dateLabel }: { projec
             ))}
           </Select>
         </label>
-        <Link href={`/proposals/${project.id}/edit`} className={buttonVariants({ variant: "outline" })}>
-          <Pencil /> Edit project
-        </Link>
         {project.clientId ? (
           <Link href={`/clients/${project.clientId}`} className={buttonVariants({ variant: "outline" })}>
             <UserPlus /> Open client
           </Link>
         ) : (
           <Button variant="outline" onClick={convert} disabled={busy !== null}>
-            {busy === "convert" ? <Loader2 className="animate-spin" /> : <UserPlus />} Convert to Client
+            {busy === "convert" ? <Loader2 className="animate-spin" /> : <UserPlus />} Convert to client
           </Button>
+        )}
+        {hasProposal && !editing && (
+          <>
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              <FileText /> Edit text
+            </Button>
+            <Button variant="outline" onClick={copyText}>
+              {copied ? <Check /> : <ClipboardCopy />} Copy text
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={async () => {
+                const confirmed = await confirm({
+                  title: "Write a new proposal?",
+                  description: "This replaces the current text, including any edits you made.",
+                  confirmLabel: "Write new proposal",
+                  destructive: true,
+                })
+                if (confirmed) void generate()
+              }}
+              disabled={busy !== null}
+            >
+              {busy === "generate" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Regenerate
+            </Button>
+            {project.status === "draft" && (
+              <Button onClick={() => changeStatus("sent")} disabled={busy !== null}>
+                {busy === "status" ? <Loader2 className="animate-spin" /> : <Send />} Mark as sent
+              </Button>
+            )}
+          </>
+        )}
+        {editing && (
+          <>
+            <Button onClick={saveEdit} disabled={busy !== null || !draft.trim()}>
+              {busy === "edit" ? <Loader2 className="animate-spin" /> : <Save />} Save changes
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setDraft(project.proposal)
+                setEditing(false)
+              }}
+              disabled={busy !== null}
+            >
+              <X /> Cancel
+            </Button>
+          </>
         )}
       </div>
 
       {error && <ErrorNote message={error} />}
 
       {!hasProposal ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-16 text-center ring-1 ring-foreground/10 print:hidden">
-          <Sparkles className="size-8 text-muted-foreground/60" />
-          <p className="font-medium">No proposal yet</p>
-          <p className="max-w-md text-sm text-muted-foreground">Gemini writes it from this project&apos;s pages, services and prices. It takes about half a minute.</p>
-          <Button onClick={generate} disabled={busy !== null}>
-            {busy === "generate" ? <Loader2 className="animate-spin" /> : <Sparkles />} {busy === "generate" ? "Writing the proposal…" : "Generate Proposal"}
-          </Button>
+        <div className="print:hidden">
+          <EmptyState icon={Sparkles} title="Not generated yet" description="Gemini writes it from the pages, services and prices in this proposal.">
+            <Button onClick={generate} disabled={busy !== null}>
+              {busy === "generate" ? <Loader2 className="animate-spin" /> : <Sparkles />} Generate proposal
+            </Button>
+          </EmptyState>
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2 print:hidden">
-            {editing ? (
-              <>
-                <Button onClick={saveEdit} disabled={busy !== null || !draft.trim()}>
-                  {busy === "edit" ? <Loader2 className="animate-spin" /> : <Save />} Save changes
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setDraft(project.proposal)
-                    setEditing(false)
-                  }}
-                  disabled={busy !== null}
-                >
-                  <X /> Cancel
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="outline" onClick={() => setEditing(true)}>
-                  <Pencil /> Edit Proposal
-                </Button>
-                <Button variant="outline" onClick={() => window.print()}>
-                  <FileDown /> Export PDF
-                </Button>
-                <Button variant="outline" onClick={copyText}>
-                  {copied ? <Check /> : <Copy />} Copy Text
-                </Button>
-                {project.status === "draft" && (
-                  <Button onClick={() => changeStatus("sent")} disabled={busy !== null}>
-                    {busy === "status" ? <Loader2 className="animate-spin" /> : <Send />} Mark as Sent
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  onClick={async () => {
-                    const confirmed = await confirm({
-                      title: "Write a new proposal?",
-                      description: "This replaces the current text, including any edits you made.",
-                      confirmLabel: "Write new proposal",
-                      destructive: true,
-                    })
-                    if (confirmed) void generate()
-                  }}
-                  disabled={busy !== null}
-                >
-                  {busy === "generate" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Regenerate
-                </Button>
-              </>
-            )}
-          </div>
-
           {editing ? (
             <div className="grid gap-4 lg:grid-cols-2 print:hidden">
               <div className="space-y-1.5">
@@ -194,7 +208,7 @@ export function ProposalView({ project: initial, business, dateLabel }: { projec
                   Proposal text (markdown)
                 </label>
                 <Textarea id="proposal-editor" value={draft} onChange={(e) => setDraft(e.target.value)} spellCheck className="min-h-[32rem] font-mono text-xs" />
-                <p className="text-xs text-muted-foreground">Use ## for headings, - for bullets and | for tables. The preview updates as you type.</p>
+                <p className="text-xs text-muted-foreground">## heading, - bullet, | table</p>
               </div>
               <div className="space-y-1.5">
                 <p className="text-sm font-medium">Preview</p>

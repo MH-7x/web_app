@@ -3,8 +3,8 @@ import { COMPETITIONS, type KeywordRow } from "@/lib/keywords-types"
 import { cn } from "@/lib/utils"
 
 export const COMPETITION_STYLE: Record<string, string> = {
-  Low: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  Medium: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  Low: "bg-success-light text-success-text",
+  Medium: "bg-warning-light text-warning-text",
   High: "bg-destructive/15 text-destructive",
 }
 
@@ -24,7 +24,7 @@ export function SummaryCards({ rows }: { rows: KeywordRow[] }) {
     <div className="grid gap-4 md:grid-cols-2">
       <Card>
         <CardHeader className="border-b border-border pb-3">
-          <CardTitle>Search Volume Distribution</CardTitle>
+          <CardTitle>Search volume</CardTitle>
           <Eyebrow>Monthly searches</Eyebrow>
         </CardHeader>
         <CardContent className="pt-4">
@@ -33,7 +33,7 @@ export function SummaryCards({ rows }: { rows: KeywordRow[] }) {
               <li key={v.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                 <span className="text-xs font-medium tabular-nums">{v.count}</span>
                 <span className="w-full rounded-t-md bg-primary" style={{ height: `${Math.max(v.count ? 4 : 1, (v.count / peak) * 100)}%`, opacity: v.count ? 1 : 0.25 }} />
-                <span className="text-[11px] text-muted-foreground">{v.label}</span>
+                <span className="text-xs text-muted-foreground">{v.label}</span>
               </li>
             ))}
           </ul>
@@ -42,7 +42,7 @@ export function SummaryCards({ rows }: { rows: KeywordRow[] }) {
 
       <Card>
         <CardHeader className="border-b border-border pb-3">
-          <CardTitle>Competition Breakdown</CardTitle>
+          <CardTitle>Competition</CardTitle>
           <Eyebrow>{rows.length.toLocaleString()} keywords</Eyebrow>
         </CardHeader>
         <CardContent className="grid grid-cols-3 gap-3 pt-4">

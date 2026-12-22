@@ -153,21 +153,21 @@ export function AuditRunner({ clientId, website, lastCrawled, activeJob }: { cli
             )}
           </div>
           <span className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-            <span className={lastCrawled ? "size-1.5 rounded-full bg-emerald-500" : "size-1.5 rounded-full bg-muted-foreground/50"} />
+            <span className={lastCrawled ? "size-1.5 rounded-full bg-success" : "size-1.5 rounded-full bg-muted-foreground/50"} />
             {lastCrawled ? `Crawled: ${lastCrawled}` : "Never audited"}
           </span>
           <Button size="lg" id="seo-start-audit" onClick={start} disabled={!website || running || starting}>
             {running || starting ? <Loader2 className="animate-spin" /> : <Play />}
-            {running ? "Audit running…" : "Start New Audit"}
+            Start new audit
           </Button>
         </div>
 
         <section aria-label="Pages and keywords to check" className="space-y-3 border-t border-border pt-4">
           <div>
             <h3 className="flex items-center gap-1.5 text-sm font-medium">
-              <Target className="size-3.5 text-muted-foreground" /> Pages &amp; Keywords to Check <span className="font-normal text-muted-foreground">(optional)</span>
+              <Target className="size-3.5 text-muted-foreground" /> Pages &amp; keywords to check <span className="font-normal text-muted-foreground">(optional)</span>
             </h3>
-            <p className="text-xs text-muted-foreground">For each page, checks that its keyword appears in the title, H1, first 100 words, URL and meta description. Leave empty to skip keyword checks.</p>
+            <p className="text-xs text-muted-foreground">Checks each keyword in the title, H1, first 100 words, URL and meta description</p>
           </div>
           {rows.length > 0 && (
             <div className="space-y-2">
@@ -188,10 +188,10 @@ export function AuditRunner({ clientId, website, lastCrawled, activeJob }: { cli
             </div>
           )}
           <Button type="button" variant="outline" size="sm" onClick={() => setRows((all) => [...all, newRow()])} disabled={running || rows.length >= MAX_ROWS}>
-            <Plus /> Add Page
+            <Plus /> Add page
           </Button>
         </section>
-        <p className="text-xs text-muted-foreground">An audit crawls up to 150 pages and runs speed tests, so it takes about 8 to 15 minutes. You can leave this page and come back.</p>
+        <p className="text-xs text-muted-foreground">Up to 150 pages · 8–15 minutes · runs in the background</p>
       </Card>
 
       {error && <ErrorNote message={error} />}
@@ -204,7 +204,7 @@ export function AuditRunner({ clientId, website, lastCrawled, activeJob }: { cli
         <Card className="space-y-4 p-5" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
             <h3 className="flex items-center gap-2 font-semibold">
-              {job.status === "completed" ? <CheckCircle2 className="size-4 text-emerald-500" /> : <Loader2 className="size-4 animate-spin text-primary" />}
+              {job.status === "completed" ? <CheckCircle2 className="size-4 text-success" /> : <Loader2 className="size-4 animate-spin text-primary" />}
               {job.status === "queued" ? "Waiting in line" : job.status === "completed" ? "Audit complete" : job.status === "waiting" ? "Waiting for your choice" : "Auditing your website"}
             </h3>
             <span className="text-sm text-muted-foreground tabular-nums">

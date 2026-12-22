@@ -10,6 +10,7 @@ import { TONE_CLASS } from "@/components/citations/parts"
 import { QuickCheckDialog } from "@/components/citations/quick-check-dialog"
 import { ReportDialog } from "@/components/citations/report-dialog"
 import { SourcesTab } from "@/components/citations/sources-tab"
+import { tabClass, tabListClass } from "@/components/tab-styles"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { aggregateSummaries, computeBacklinks, computeScore, scoreTone, type CitationClient, type CitationDTO, type ClientNapSummary, type CompetitorDTO, type SourceDTO } from "@/lib/citations-types"
@@ -62,7 +63,7 @@ export function CitationsWorkspace({
 
   const tabs: { id: Tab; label: string; count: number }[] = [
     { id: "mine", label: client ? "My Citations" : "All Clients", count: client ? citations.length : all.clientCount },
-    { id: "sources", label: "Citation Sources", count: sources.length },
+    { id: "sources", label: "Citation sources", count: sources.length },
   ]
 
   return (
@@ -71,7 +72,7 @@ export function CitationsWorkspace({
         <div className="flex items-center gap-5">
           <div className="text-center" role="status" aria-label={score === null ? "No NAP score yet" : `NAP score ${score} percent`}>
             <p className={cn("text-5xl leading-none font-semibold tabular-nums", TONE_CLASS[tone])}>{score === null ? "-" : `${score}%`}</p>
-            <p className="mt-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{client ? "NAP score" : "Average NAP"}</p>
+            <p className="mt-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">{client ? "NAP score" : "Average NAP"}</p>
           </div>
           {client && backlinks.total > 0 && (
             <div className="text-center" role="status" aria-label={`${backlinks.live} of ${backlinks.total} backlinks live`} title="Backlink sources with a link confirmed live">
@@ -79,38 +80,37 @@ export function CitationsWorkspace({
                 {backlinks.live}
                 <span className="text-2xl text-muted-foreground">/{backlinks.total}</span>
               </p>
-              <p className="mt-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Backlinks created</p>
+              <p className="mt-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">Backlinks created</p>
             </div>
           )}
           <div className="space-y-1">
-            <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Local citations · {client ? <span className="text-primary">{client.name}</span> : "all clients"}</p>
-            <h2 className="text-xl font-semibold tracking-tight">Citation Management</h2>
+            <h2 className="text-base font-semibold">{client ? client.name : "All clients"}</h2>
             <p className="max-w-lg text-sm text-muted-foreground">
               {!client
                 ? all.trackedCount === 0
-                  ? "No client is tracking citations yet. Open a client to start."
+                  ? "No client is tracking citations yet."
                   : all.score === null
-                    ? `${plural(all.uncheckedCount, "directory", "directories")} to check across ${plural(all.trackingCount, "client", "clients")}. The score appears once a listing is recorded.`
-                    : `${plural(all.issueCount, "listing has", "listings have")} wrong details across ${plural(all.trackingCount, "client", "clients")}. ${all.correctFields} of ${all.totalFields} details are correct. Pick a client in the top bar to work on one.`
+                    ? `${plural(all.uncheckedCount, "directory", "directories")} to check across ${plural(all.trackingCount, "client", "clients")}.`
+                    : `${plural(all.issueCount, "listing has", "listings have")} wrong details. ${all.correctFields} of ${all.totalFields} details are correct.`
                 : !tracking
-                  ? "Start tracking to see where this business is listed and whether its details are consistent."
+                  ? "Start tracking to check where this business is listed."
                   : nap.score === null
-                    ? `${nap.uncheckedCount} directories to check. The score appears once you record a listing.`
-                    : `${nap.issues.length} ${nap.issues.length === 1 ? "issue" : "issues"} found across ${nap.listedCount} ${nap.listedCount === 1 ? "listing" : "listings"}. ${nap.correctFields} of ${nap.totalFields} details are correct.`}
+                    ? `${nap.uncheckedCount} directories to check.`
+                    : `${nap.issues.length} ${nap.issues.length === 1 ? "issue" : "issues"} across ${nap.listedCount} ${nap.listedCount === 1 ? "listing" : "listings"}. ${nap.correctFields} of ${nap.totalFields} details are correct.`}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="lg" onClick={() => setQuickCheck(true)} disabled={!client || !tracking}>
-            <Search /> Quick Check
+          <Button variant="outline" onClick={() => setQuickCheck(true)} disabled={!client || !tracking}>
+            <Search /> Quick check
           </Button>
-          <Button size="lg" onClick={() => setReport(true)} disabled={!client || !tracking}>
-            <FileText /> Export Report
+          <Button onClick={() => setReport(true)} disabled={!client || !tracking}>
+            <FileText /> Export report
           </Button>
         </div>
       </Card>
 
-      <div role="tablist" aria-label="Citations" className="flex w-fit gap-1 rounded-lg bg-muted p-1">
+      <div role="tablist" aria-label="Citations" className={tabListClass}>
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -120,10 +120,7 @@ export function CitationsWorkspace({
             aria-selected={tab === t.id}
             aria-controls={`${id}-panel-${t.id}`}
             onClick={() => setTab(t.id)}
-            className={cn(
-              "flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-              tab === t.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
+            className={tabClass(tab === t.id)}
           >
             {t.label}
             <span className="text-xs text-muted-foreground tabular-nums">{t.count}</span>

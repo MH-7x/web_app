@@ -25,6 +25,7 @@ import {
   type Language,
   type MetaEntry,
 } from "@/lib/content-types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 export function MetaPanel({ client }: { client: WorkspaceClient }) {
@@ -46,23 +47,14 @@ export function MetaPanel({ client }: { client: WorkspaceClient }) {
   return (
     <div className="space-y-5">
       {confirmDialog}
-      <div className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="space-y-4 rounded-xl bg-card p-4 border border-border">
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Pages</legend>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {choices.map((c) => {
               const on = pages.includes(c.id)
               return (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setPages((cur) => (on ? cur.filter((p) => p !== c.id) : [...cur, c.id]))}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 text-sm ring-1 transition-colors",
-                    on ? "bg-primary/10 font-medium text-primary ring-primary/40" : "bg-muted/60 text-muted-foreground ring-transparent hover:bg-muted"
-                  )}
-                >
+                <button key={c.id} type="button" aria-pressed={on} onClick={() => setPages((cur) => (on ? cur.filter((p) => p !== c.id) : [...cur, c.id]))} className={chipClass(on)}>
                   {c.label}
                 </button>
               )
@@ -95,7 +87,7 @@ export function MetaPanel({ client }: { client: WorkspaceClient }) {
                   <ul className="space-y-5" dir={textDir(lang)} lang={lang}>
                     {entries.map((entry, i) => (
                       <li key={entry.page} className="space-y-2">
-                        <p dir="ltr" className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                        <p dir="ltr" className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           {pageLabel(entry.page)}
                         </p>
                         <div className="space-y-1">

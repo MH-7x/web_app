@@ -5,11 +5,12 @@ import { useState } from "react"
 
 import { CATEGORIES } from "@/lib/audit/groups"
 import type { Finding, Recommendation, Severity } from "@/lib/audit/types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 const SEVERITY: Record<Severity, { label: string; chip: string; icon: typeof Info; box: string }> = {
   critical: { label: "Critical", chip: "bg-destructive text-white", icon: AlertCircle, box: "bg-destructive/10 text-destructive" },
-  warning: { label: "Warning", chip: "bg-amber-500/15 text-amber-700 dark:text-amber-300", icon: AlertTriangle, box: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  warning: { label: "Warning", chip: "bg-warning-light text-warning-text", icon: AlertTriangle, box: "bg-warning-light text-warning-text" },
   info: { label: "Info", chip: "bg-primary/10 text-primary", icon: Info, box: "bg-primary/10 text-primary" },
 }
 
@@ -32,7 +33,7 @@ export function FindingsList({ findings, recommendations }: { findings: Finding[
               type="button"
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
-              className={cn("h-8 rounded-lg px-3 text-sm font-medium transition-colors", filter === f ? "bg-foreground text-background" : "bg-muted/60 text-muted-foreground hover:bg-muted")}
+              className={chipClass(filter === f)}
             >
               {f === "all" ? "All issues" : SEVERITY[f].label} ({n})
             </button>
@@ -42,7 +43,7 @@ export function FindingsList({ findings, recommendations }: { findings: Finding[
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-xl bg-card px-6 py-12 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <div className="rounded-xl bg-card px-6 py-12 text-center text-sm text-muted-foreground border border-border">
           {findings.length === 0 ? "No issues found. Nice work." : "No issues at this severity."}
         </div>
       ) : (
@@ -52,7 +53,7 @@ export function FindingsList({ findings, recommendations }: { findings: Finding[
             const Icon = s.icon
             return (
               <li key={f.id}>
-                <details className="group rounded-xl bg-card ring-1 ring-foreground/10 open:ring-foreground/20">
+                <details className="group rounded-xl bg-card border border-border open:border-border-hover">
                   <summary className="flex cursor-pointer list-none items-start gap-4 p-4 marker:hidden [&::-webkit-details-marker]:hidden">
                     <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", s.box)}>
                       <Icon className="size-5" />

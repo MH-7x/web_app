@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import { Suspense } from "react"
 
+import { PageHeader } from "@/components/page-header"
 import { HumanizerSkeleton } from "@/components/skeletons"
 import { HumanizerWorkspace } from "@/components/humanizer/workspace"
 import { getClientOptions } from "@/lib/clients"
@@ -12,8 +13,8 @@ export const metadata: Metadata = { title: "Humanizer" }
 
 export default function HumanizerPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Humanizer</h1>
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+      <PageHeader title="Content Humanizer" description="Remove AI patterns from your content" />
       <Suspense fallback={null}>
         <GeminiKeyBanner />
       </Suspense>

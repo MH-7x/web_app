@@ -159,7 +159,7 @@ function SourceForm({ editing, onClose, onSaved }: { editing: SourceDTO | "new";
           {RELEVANT_FOR.map((r) => {
             const on = relevantFor.includes(r)
             return (
-              <label key={r} className="flex h-8 cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 text-sm ring-1 ring-transparent hover:bg-muted has-checked:bg-primary/10 has-checked:ring-primary/40 has-focus-visible:ring-ring">
+              <label key={r} className="flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 text-sm border border-transparent hover:bg-muted has-checked:bg-primary/10 has-checked:border-primary/40 has-focus-visible:ring-ring">
                 <input type="checkbox" checked={on} onChange={() => toggleRelevant(r)} className="size-3.5 accent-primary" />
                 {relevantLabel(r)}
               </label>
@@ -171,10 +171,10 @@ function SourceForm({ editing, onClose, onSaved }: { editing: SourceDTO | "new";
       {!isBacklink && (
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">What the directory lets you fill in</legend>
-          <p className="text-xs text-muted-foreground">Name, address, phone and website are the details checked for the NAP score. Untick one the directory doesn&apos;t take, so it isn&apos;t counted against the client.</p>
+          <p className="text-xs text-muted-foreground">Used for the NAP score. Untick fields the directory doesn&apos;t accept.</p>
           <div className="flex flex-wrap gap-2">
             {SOURCE_FIELDS.map((f) => (
-              <label key={f} className="flex h-8 cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 text-sm ring-1 ring-transparent hover:bg-muted has-checked:bg-primary/10 has-checked:ring-primary/40 has-focus-visible:ring-ring">
+              <label key={f} className="flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 text-sm border border-transparent hover:bg-muted has-checked:bg-primary/10 has-checked:border-primary/40 has-focus-visible:ring-ring">
                 <input type="checkbox" checked={napFields.includes(f)} onChange={() => toggle(napFields, setNapFields, f)} className="size-3.5 accent-primary" />
                 {FIELD_LABEL[f]}
               </label>

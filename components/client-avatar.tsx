@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils"
 
-// Tints come from the chart tokens so they follow the theme in light and dark.
+// Tints come from the theme tokens so they follow light and dark.
 const TINTS = [
-  "bg-chart-1/30 text-chart-5 dark:text-chart-1",
-  "bg-chart-2/30 text-chart-5 dark:text-chart-1",
-  "bg-chart-3/25 text-chart-5 dark:text-chart-1",
+  "bg-primary-light text-primary",
+  "bg-info-light text-info-text",
+  "bg-success-light text-success-text",
+  "bg-warning-light text-warning-text",
   "bg-muted text-muted-foreground",
-  "bg-primary/15 text-primary dark:text-primary-foreground",
 ]
 
 function hash(value: string) {
@@ -36,7 +36,7 @@ export function ClientAvatar({
       aria-hidden
       style={color ? { backgroundColor: color, color: "white" } : undefined}
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold",
+        "flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-semibold",
         !color && TINTS[hash(id) % TINTS.length],
         className
       )}

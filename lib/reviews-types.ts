@@ -46,6 +46,9 @@ export type ReviewSummary = {
   /** negative reviews nobody has replied to or drafted a reply for */
   needsAttention: number
   totalClients: number
+  /** mean star rating, or null with no reviews */
+  average: number | null
+  replied: number
 }
 
 /** A place found by the text search in the client form. */

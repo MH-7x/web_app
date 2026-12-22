@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 
 type Option = { id: string; name: string; nameAr: string; emirate: string }
 
-export function ClientSelector({ clients, activeId }: { clients: Option[]; activeId: string | null }) {
+export function ClientSelector({ clients, activeId, className }: { clients: Option[]; activeId: string | null; className?: string }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [optimisticId, setOptimisticId] = useOptimistic(activeId)
@@ -40,9 +40,9 @@ export function ClientSelector({ clients, activeId }: { clients: Option[]; activ
     >
       <PopoverTrigger
         aria-label="Select active client"
-        className="flex h-8 w-64 max-w-full items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+        className={cn("flex h-10 w-64 max-w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm outline-none transition-colors hover:border-border-hover focus-visible:ring-2 focus-visible:ring-ring", className)}
       >
-        <span className={cn("size-1.5 shrink-0 rounded-full", active ? "bg-chart-3" : "bg-muted-foreground/40")} />
+        <span className={cn("size-2 shrink-0 rounded-full", active ? "bg-primary" : "bg-border-hover")} />
         <span className={cn("flex-1 truncate text-left", !active && "text-muted-foreground")}>
           {active ? active.name : "All Clients"}
         </span>
@@ -51,14 +51,14 @@ export function ClientSelector({ clients, activeId }: { clients: Option[]; activ
 
       <PopoverContent className="w-72 p-1.5">
         <div className="relative mb-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search clients…"
             aria-label="Search clients"
-            className="h-8 w-full rounded-md bg-muted pr-2 pl-8 text-sm outline-none placeholder:text-muted-foreground"
+            className="h-10 w-full rounded-lg bg-muted pr-3 pl-9 text-sm outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
 
@@ -68,10 +68,10 @@ export function ClientSelector({ clients, activeId }: { clients: Option[]; activ
               <button
                 type="button"
                 onClick={() => select(null)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                className="flex w-full items-center gap-2 min-h-10 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate">All Clients</span>
+                  <span className="block truncate">All clients</span>
                   <span className="block text-xs text-muted-foreground">Combined view where a page supports it</span>
                 </span>
                 {optimisticId === null && <Check className="size-4 text-primary" />}
@@ -83,7 +83,7 @@ export function ClientSelector({ clients, activeId }: { clients: Option[]; activ
               <button
                 type="button"
                 onClick={() => select(c.id)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                className="flex w-full items-center gap-2 min-h-10 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{c.name}</span>
@@ -104,7 +104,7 @@ export function ClientSelector({ clients, activeId }: { clients: Option[]; activ
           <Link
             href="/clients/new"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-primary hover:bg-muted"
+            className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-primary hover:bg-muted"
           >
             <Plus className="size-3.5" /> Add client
           </Link>

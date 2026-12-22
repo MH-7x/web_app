@@ -54,7 +54,7 @@ export function PublishNowButton({ post, locationName, disabled }: { post: PostD
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
       <DialogTrigger render={<Button disabled={disabled} />}>
-        <Send /> Publish Now
+        <Send /> Publish now
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>Publish to Google Business Profile?</DialogTitle>
@@ -82,7 +82,7 @@ export function PublishNowButton({ post, locationName, disabled }: { post: PostD
             // eslint-disable-next-line @next/next/no-img-element -- an arbitrary user-supplied URL, shown only as a preview
             <img src={post.imageUrl} alt="" loading="lazy" className="max-h-40 w-full rounded-lg object-cover" />
           )}
-          <p dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} className="max-h-60 overflow-y-auto text-[15px] leading-relaxed whitespace-pre-wrap">
+          <p dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} className="max-h-60 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap">
             {text}
           </p>
         </div>
@@ -95,7 +95,7 @@ export function PublishNowButton({ post, locationName, disabled }: { post: PostD
         <DialogFooter>
           <DialogClose render={<Button variant="outline" size="lg" disabled={busy} />}>Cancel</DialogClose>
           <Button size="lg" onClick={publish} disabled={busy || !text.trim()}>
-            {busy ? <Loader2 className="animate-spin" /> : <Send />} {busy ? "Publishing…" : "Publish now"}
+            {busy ? <Loader2 className="animate-spin" /> : <Send />} Publish now
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -140,7 +140,7 @@ export function ScheduleButton({ post, disabled }: { post: PostDTO; disabled?: b
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>Schedule this post</DialogTitle>
-        <DialogDescription>Pick when it should go out (Dubai time). Posts are not sent automatically yet: the calendar shows the time and you press Publish Now when it arrives.</DialogDescription>
+        <DialogDescription>Dubai time. Posts are not sent automatically: press Publish Now when it&apos;s due.</DialogDescription>
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="schedule-at">Date and time</Label>
           <Input id="schedule-at" type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} />

@@ -6,6 +6,7 @@ import { LegalShell, Section } from "@/components/legal/legal-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { LEGAL_APP_NAME } from "@/lib/legal"
+import pkg from "@/package.json"
 
 export const metadata: Metadata = {
   title: { absolute: `About ${LEGAL_APP_NAME}` },
@@ -24,17 +25,17 @@ export default function AboutPage() {
     <LegalShell>
       <div className="space-y-10">
         <div className="space-y-4">
-          <h1 className="text-3xl font-semibold tracking-tight">{LEGAL_APP_NAME}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{LEGAL_APP_NAME}</h1>
           <p className="text-base leading-relaxed text-muted-foreground">
             {LEGAL_APP_NAME} is a private workspace used by a marketing team in the United Arab Emirates. The team looks after the online presence of
             moving, used-furniture and pickup-rental companies, and this is the one place where it keeps each client&apos;s listing, reviews, content and
             reports.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/login" className={buttonVariants({ size: "lg" })}>
+            <Link href="/login" className={buttonVariants()}>
               Team sign in <ArrowRight />
             </Link>
-            <Link href="/privacy" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Link href="/privacy" className={buttonVariants({ variant: "outline" })}>
               Privacy Policy
             </Link>
           </div>
@@ -71,6 +72,13 @@ export default function AboutPage() {
             The <Link href="/privacy">Privacy Policy</Link> explains exactly what is stored, why, and how to have it deleted.
           </p>
         </Section>
+
+        <dl className="grid gap-4 border-t border-border pt-6 text-sm sm:grid-cols-[8rem_1fr]">
+          <dt className="text-muted-foreground">Version</dt>
+          <dd className="tabular-nums">{pkg.version}</dd>
+          <dt className="text-muted-foreground">Built with</dt>
+          <dd>Next.js, TypeScript, Tailwind CSS, shadcn/ui, Prisma, PostgreSQL</dd>
+        </dl>
       </div>
     </LegalShell>
   )

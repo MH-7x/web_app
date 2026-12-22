@@ -8,12 +8,12 @@ import { useState, useTransition } from "react"
 import { AddReviewDialog } from "@/components/reviews/add-review-dialog"
 import { CategoryBadge } from "@/components/category-badge"
 import { EmptyState } from "@/components/empty-state"
+import { PageHeader } from "@/components/page-header"
 import { Avatar, LanguageTag, ReplyStatusBadge, Stars } from "@/components/reviews/parts"
 import { ReplyPanel } from "@/components/reviews/reply-panel"
-import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Select } from "@/components/ui/input"
+import { setActiveClientAction } from "@/lib/actions"
 import type { RatingFilter, ReplyStatus, ReviewDTO, ReviewSummary } from "@/lib/reviews-types"
 import { cn } from "@/lib/utils"
 
@@ -35,13 +35,11 @@ export function ReviewsWorkspace({
   reviews: initial,
   summary,
   clients,
-  activeClient,
   filters,
 }: {
   reviews: ReviewDTO[]
   summary: ReviewSummary
   clients: ClientOption[]
-  activeClient: ClientOption | null
   filters: ReviewFilterState
 }) {
   const router = useRouter()
@@ -64,6 +62,13 @@ export function ReviewsWorkspace({
     startNavigation(() => router.push(filterHref({ ...filters, ...patch })))
   }
 
+  function setClient(id: string) {
+    setSelectedId(null)
+    startNavigation(async () => {
+      await setActiveClientAction(id || null)
+    })
+  }
+
   function patchReview(id: string, patch: Partial<ReviewDTO>) {
     setReviews((list) => list.map((r) => (r.id === id ? { ...r, ...patch } : r)))
     // the banner count comes from the server
@@ -77,60 +82,56 @@ export function ReviewsWorkspace({
   }
 
   return (
-    <div className="space-y-5">
-      <Card className="flex flex-wrap items-end justify-between gap-4 p-6">
-        <div className="space-y-1">
-          <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-            Reputation · {activeClient ? <span className="text-primary">{activeClient.name}</span> : "all clients"}
-          </p>
-          <h2 className="text-xl font-semibold tracking-tight">Google Reviews</h2>
-          <p className="max-w-md text-sm text-muted-foreground">
-            {activeClient
-              ? "This client's reviews, with a drafted reply ready to paste into Google."
-              : "Every review in one inbox, with a drafted reply ready to paste into Google. Pick a client in the top bar to focus on one."}
-          </p>
-        </div>
+    <div className="space-y-4 md:space-y-6">
+      <PageHeader title="Reviews" description="Monitor and manage client reviews">
         <AddReviewDialog clients={clients} defaultClientId={filters.clientId} onAdded={(id) => { setSelectedId(id); router.refresh() }} onImported={() => router.refresh()} />
-      </Card>
+      </PageHeader>
+
+      <dl className="grid grid-cols-3 gap-2 md:gap-4">
+        <Stat label="Total reviews" value={summary.total.toLocaleString()} />
+        <Stat label="Average rating" value={summary.average === null ? "–" : summary.average.toFixed(1)} />
+        <Stat label="Response rate" value={summary.total === 0 ? "–" : `${Math.round((summary.replied / summary.total) * 100)}%`} />
+      </dl>
 
       {summary.needsAttention > 0 && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-destructive/10 px-4 py-2 text-sm text-destructive">
           <TriangleAlert className="size-4 shrink-0" />
           <p className="flex-1 font-medium">
-            <Badge variant="destructive" className="mr-2 bg-destructive text-white tabular-nums">
-              {summary.needsAttention}
-            </Badge>
-            negative {summary.needsAttention === 1 ? "review needs" : "reviews need"} attention
+            {summary.needsAttention} negative {summary.needsAttention === 1 ? "review needs" : "reviews need"} a reply
           </p>
-          <button
-            type="button"
-            onClick={() => setFilter({ rating: "negative", status: "none" })}
-            className="font-medium underline underline-offset-2"
-          >
-            Show them
-          </button>
+          <Button variant="ghost" onClick={() => setFilter({ rating: "negative", status: "none" })}>
+            Show
+          </Button>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter reviews">
-        <Select aria-label="Rating" value={filters.rating} onChange={(e) => setFilter({ rating: e.target.value as RatingFilter })} className="w-44">
-          <option value="all">All ratings</option>
-          <option value="positive">Positive (4–5★)</option>
-          <option value="negative">Negative (1–3★)</option>
+      <div className="grid grid-cols-2 items-center gap-2 md:flex" role="group" aria-label="Filter reviews">
+        <Select aria-label="Client" value={filters.clientId} onChange={(e) => setClient(e.target.value)} className="col-span-2 md:w-56">
+          <option value="">All clients</option>
+          {clients.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </Select>
-        <Select aria-label="Reply status" value={filters.status} onChange={(e) => setFilter({ status: e.target.value as ReviewFilterState["status"] })} className="w-44">
+        <Select aria-label="Reply status" value={filters.status} onChange={(e) => setFilter({ status: e.target.value as ReviewFilterState["status"] })} className="md:w-44">
           <option value="all">All statuses</option>
           <option value="none">Needs reply</option>
           <option value="drafted">Draft ready</option>
           <option value="replied">Replied</option>
         </Select>
+        <Select aria-label="Rating" value={filters.rating} onChange={(e) => setFilter({ rating: e.target.value as RatingFilter })} className="md:w-44">
+          <option value="all">All ratings</option>
+          <option value="positive">4 to 5 stars</option>
+          <option value="negative">1 to 3 stars</option>
+        </Select>
         {filtered && (
-          <button type="button" onClick={() => setFilter({ rating: "all", status: "all" })} className="text-sm text-primary hover:underline">
+          <Button variant="ghost" onClick={() => setFilter({ rating: "all", status: "all" })}>
             Clear filters
-          </button>
+          </Button>
         )}
-        <p className="ml-auto text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {navigating ? "Loading…" : `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`}
+        <p className="col-span-2 ms-auto text-sm text-muted-foreground tabular-nums" aria-live="polite">
+          {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
         </p>
       </div>
 
@@ -149,9 +150,9 @@ export function ReviewsWorkspace({
           <aside
             aria-label="Reply"
             className={cn(
-              "z-40 overflow-y-auto bg-card p-5 shadow-xl ring-1 ring-foreground/10",
+              "z-50 overflow-y-auto border border-border bg-card p-4 shadow-lg md:p-5",
               // below xl the panel slides over the list; at xl it sits beside it
-              "fixed inset-y-0 right-0 w-full max-w-md xl:sticky xl:top-18 xl:z-auto xl:block xl:h-[calc(100vh-6rem)] xl:max-w-none xl:rounded-xl xl:shadow-none",
+              "fixed inset-y-0 right-0 w-full max-w-md xl:sticky xl:top-20 xl:z-auto xl:block xl:h-[calc(100dvh-6rem)] xl:max-w-none xl:rounded-xl xl:shadow-none",
               !selected && "hidden"
             )}
           >
@@ -159,7 +160,7 @@ export function ReviewsWorkspace({
               <ReplyPanel key={selected.id} review={selected} onChange={patchReview} onDelete={removeReview} onClose={() => setSelectedId(null)} />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                <MessageCircle className="size-6 text-muted-foreground/60" />
+                <MessageCircle className="size-6 text-subtle" />
                 <p>Select a review to read it and draft a reply.</p>
               </div>
             )}
@@ -170,13 +171,22 @@ export function ReviewsWorkspace({
   )
 }
 
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col-reverse justify-end rounded-xl border border-border bg-card p-3 md:p-4">
+      <dt className="text-xs text-muted-foreground md:text-sm">{label}</dt>
+      <dd className="text-xl font-bold tabular-nums md:text-2xl">{value}</dd>
+    </div>
+  )
+}
+
 function ReviewCard({ review, active, onSelect }: { review: ReviewDTO; active: boolean; onSelect: () => void }) {
   const [expanded, setExpanded] = useState(false)
   const long = review.text.length > COLLAPSED_LENGTH
   const shown = long && !expanded ? `${review.text.slice(0, COLLAPSED_LENGTH).trimEnd()}…` : review.text
 
   return (
-    <article className={cn("rounded-xl bg-card ring-1 transition-colors", active ? "ring-2 ring-primary" : "ring-foreground/10 hover:ring-foreground/25")}>
+    <article className={cn("rounded-xl border bg-card transition-colors", active ? "border-primary ring-1 ring-primary" : "border-border hover:border-border-hover")}>
       <button type="button" onClick={onSelect} aria-pressed={active} className="flex w-full items-start gap-3 rounded-t-xl p-4 pb-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Avatar name={review.authorName} />
         <span className="min-w-0 flex-1 space-y-1">
@@ -184,7 +194,7 @@ function ReviewCard({ review, active, onSelect }: { review: ReviewDTO; active: b
             <span className="font-medium">{review.authorName}</span>
             <Stars rating={review.rating} />
             <span className="text-xs text-muted-foreground" title={new Date(review.publishedAt).toUTCString()}>
-              {review.dateLabel}
+              Google · {review.dateLabel}
             </span>
           </span>
           <span className="flex flex-wrap items-center gap-1.5">
@@ -195,15 +205,20 @@ function ReviewCard({ review, active, onSelect }: { review: ReviewDTO; active: b
         </span>
       </button>
 
-      <div className="px-4 pb-4 pl-16">
+      <div className="px-4 pb-4 md:ps-16">
         <p dir="auto" onClick={onSelect} className="cursor-pointer text-sm leading-relaxed whitespace-pre-line">
-          {shown || <span className="text-muted-foreground italic">No text, star rating only.</span>}
+          {shown || <span className="text-muted-foreground">Rating only, no text</span>}
         </p>
-        {long && (
-          <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-1 text-xs font-medium text-primary hover:underline">
-            {expanded ? "Show less" : "Read more"}
-          </button>
-        )}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {long && (
+            <Button variant="ghost" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
+              {expanded ? "Show less" : "Read more"}
+            </Button>
+          )}
+          <Button variant="outline" onClick={onSelect}>
+            {review.replyStatus === "replied" ? "View reply" : "Reply"}
+          </Button>
+        </div>
       </div>
     </article>
   )
@@ -212,9 +227,9 @@ function ReviewCard({ review, active, onSelect }: { review: ReviewDTO; active: b
 function Empty({ summary, filtered, clients, defaultClientId, onAdded, onImported }: { summary: ReviewSummary; filtered: boolean; clients: ClientOption[]; defaultClientId: string; onAdded: (id: string) => void; onImported: () => void }) {
   if (summary.totalClients === 0) {
     return (
-      <EmptyState icon={Users} title="No clients yet" description="Add a client first, then paste in their Google reviews to draft replies.">
-        <Link href="/clients/new" className={buttonVariants({ variant: "outline", size: "lg" })}>
-          Add a client
+      <EmptyState icon={Users} title="No clients yet" description="Add a client, then import their Google reviews.">
+        <Link href="/clients/new" className={buttonVariants()}>
+          Add client
         </Link>
       </EmptyState>
     )
@@ -223,7 +238,7 @@ function Empty({ summary, filtered, clients, defaultClientId, onAdded, onImporte
     return <EmptyState icon={MessageCircle} title="No reviews match these filters" description="Try a different rating or status." />
   }
   return (
-    <EmptyState icon={MessageCircle} title="No reviews yet" description="Import reviews or connect a client's place ID to fetch them. You can also copy one from Google Maps and add it here, then draft a reply, copy it back into Google and track what is answered.">
+    <EmptyState icon={MessageCircle} title="No reviews yet" description="Import reviews or paste one from Google Maps.">
       <AddReviewDialog clients={clients} defaultClientId={defaultClientId} onAdded={onAdded} onImported={onImported} />
     </EmptyState>
   )

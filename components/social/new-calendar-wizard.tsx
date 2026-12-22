@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  Check,
   CheckSquare,
   Globe,
   Loader2,
@@ -20,10 +19,13 @@ import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
+import { PageHeader } from "@/components/page-header"
 import { PostCard } from "@/components/social/post-card"
+import { Stepper } from "@/components/stepper"
+import { chipClass } from "@/components/tab-styles"
 import { Skeleton } from "@/components/skeletons"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input, Label, Select } from "@/components/ui/input"
 import { CATEGORY_INFO, type ClientCategory } from "@/lib/constants"
@@ -66,16 +68,11 @@ interface NewCalendarWizardProps {
   today: string
 }
 
-const STEPS = [
-  { id: 1, title: "Select Client" },
-  { id: 2, title: "Website & Keywords" },
-  { id: 3, title: "Schedule" },
-  { id: 4, title: "Generate & Review" },
-] as const
+const STEPS = ["Client & settings", "Keywords & schedule", "Review", "Results"] as const
 
 export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalendarWizardProps) {
   const router = useRouter()
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
 
   // Step 1: Client
   const initialClientId = clients.some((c) => c.id === defaultClientId) ? defaultClientId! : (clients[0]?.id ?? "")
@@ -399,77 +396,23 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
     return 95
   }, [progress])
 
+  // results replace the review step as soon as there are posts to look at
+  const shownStep = generatedPosts.length ? 4 : step
   const canProceedStep1 = !!selectedClient
   const canProceedStep2 = activeKeywords.length > 0
   const canProceedStep3 = !!startDate && postingDays.length > 0 && plannedCount > 0 && plannedCount <= MAX_POSTS
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <Link href="/social" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-3.5" /> Back to Social Calendars
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">New Social Calendar</h1>
-          <p className="text-sm text-muted-foreground">
-            Scrape website keywords, set your schedule, and generate Google-indexable posts with 1:1 banner prompts.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-4 md:space-y-6">
+      <PageHeader title="New social calendar" description="Set up, generate and review a month or more of posts" />
 
-      {/* Stepper */}
-      <nav aria-label="Wizard steps" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {STEPS.map((s) => {
-          const isCurrent = step === s.id
-          const isCompleted = step > s.id
-          const clickable = !generating && s.id < step
-          return (
-            <button
-              key={s.id}
-              type="button"
-              disabled={!clickable}
-              onClick={() => clickable && setStep(s.id)}
-              className={cn(
-                "flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                isCurrent
-                  ? "border-primary bg-primary/8 text-foreground"
-                  : isCompleted
-                    ? "border-border bg-card text-foreground hover:bg-muted/40"
-                    : "border-border bg-muted/20 text-muted-foreground"
-              )}
-            >
-              <span
-                className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold",
-                  isCurrent
-                    ? "bg-primary text-primary-foreground"
-                    : isCompleted
-                      ? "bg-primary/15 text-primary"
-                      : "bg-muted text-muted-foreground"
-                )}
-              >
-                {isCompleted ? <Check className="size-3.5" /> : s.id}
-              </span>
-              <span className="truncate text-xs font-medium">{s.title}</span>
-            </button>
-          )
-        })}
-      </nav>
+      <Stepper steps={STEPS} current={shownStep - 1} onSelect={generating || generatedPosts.length ? undefined : (i) => setStep((i + 1) as 1 | 2 | 3)} />
 
-      {/* STEP 1: SELECT CLIENT */}
-      {step === 1 && (
-        <Card className="space-y-5 border border-border p-6 ring-0">
-          <div className="space-y-1">
-            <h2 className="text-base font-semibold">Step 1: Select Client</h2>
-            <p className="text-sm text-muted-foreground">
-              The generator reads the client&apos;s services, UAE areas, phone number, website, and brand colors automatically.
-            </p>
-          </div>
-
+      {shownStep === 1 && (
+        <Card className="space-y-5 p-4 md:p-6">
           {clients.length === 0 ? (
             <div className="rounded-lg border border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-              No clients found.{" "}
+              No clients yet.{" "}
               <Link href="/clients/new" className="font-medium text-primary hover:underline">
                 Add a client first
               </Link>{" "}
@@ -491,7 +434,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
               {selectedClient && (
                 <div className="grid gap-4 rounded-lg border border-border bg-muted/25 p-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="space-y-0.5">
-                    <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Company</p>
+                    <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Company</p>
                     <p className="text-sm font-semibold">{selectedClient.name}</p>
                     {selectedClient.nameAr && (
                       <p dir="rtl" className="text-xs text-muted-foreground">
@@ -500,12 +443,12 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                     )}
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Category &amp; Emirate</p>
+                    <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Category &amp; Emirate</p>
                     <p className="text-sm font-medium">{CATEGORY_INFO[selectedClient.category]?.label ?? selectedClient.category}</p>
                     <p className="text-xs text-muted-foreground">{selectedClient.emirate}</p>
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Phone / WhatsApp</p>
+                    <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Phone / WhatsApp</p>
                     <p className="font-mono text-xs">{selectedClient.whatsapp || selectedClient.phone || "Not set"}</p>
                     {selectedClient.primaryColor && (
                       <div className="mt-1 flex items-center gap-1.5">
@@ -521,12 +464,12 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                             title={`Secondary: ${selectedClient.secondaryColor}`}
                           />
                         )}
-                        <span className="text-[11px] text-muted-foreground">Brand colors</span>
+                        <span className="text-xs text-muted-foreground">Brand colors</span>
                       </div>
                     )}
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Website</p>
+                    <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Website</p>
                     {selectedClient.website ? (
                       <a
                         href={selectedClient.website}
@@ -545,33 +488,112 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
             </>
           )}
 
-          <div className="flex justify-end border-t border-border pt-4">
+          <div className="grid gap-5 md:grid-cols-2">
+            {/* Language Toggle */}
+            <div className="space-y-2">
+              <Label>Language</Label>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { value: "en", label: "English" },
+                    { value: "ar", label: "العربية" },
+                  ] as const
+                ).map((opt) => (
+                  <button key={opt.value} type="button" lang={opt.value} aria-pressed={language === opt.value} onClick={() => setLanguage(opt.value)} className={chipClass(language === opt.value)}>
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Duration */}
+            <div className="space-y-2">
+              <Label>Duration</Label>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { value: "1", label: "1 month" },
+                    { value: "2", label: "2 months" },
+                    { value: "3", label: "3 months" },
+                    { value: "custom", label: "Custom" },
+                  ] as const
+                ).map((opt) => (
+                  <button key={opt.value} type="button" aria-pressed={durationMode === opt.value} onClick={() => setDurationMode(opt.value)} className={chipClass(durationMode === opt.value)}>
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {durationMode === "custom" && (
+                <div className="flex items-center gap-2 pt-1">
+                  <Input
+                    type="number"
+                    min={MIN_MONTHS}
+                    max={MAX_MONTHS}
+                    value={customMonths}
+                    onChange={(e) => setCustomMonths(Number(e.target.value))}
+                    className="w-24"
+                  />
+                  <span className="text-xs text-muted-foreground">months ({MIN_MONTHS}–{MAX_MONTHS})</span>
+                </div>
+              )}
+            </div>
+
+            {/* Posts Per Week */}
+            <div className="space-y-2">
+              <Label>Posts per week</Label>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { value: "3", label: "3 / week" },
+                    { value: "5", label: "5 / week" },
+                    { value: "7", label: "Daily (7)" },
+                    { value: "custom", label: "Custom" },
+                  ] as const
+                ).map((opt) => (
+                  <button key={opt.value} type="button" aria-pressed={freqMode === opt.value} onClick={() => selectFreqPreset(opt.value)} className={chipClass(freqMode === opt.value)}>
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {freqMode === "custom" && (
+                <div className="flex items-center gap-2 pt-1">
+                  <Input
+                    type="number"
+                    min={MIN_POSTS_PER_WEEK}
+                    max={MAX_POSTS_PER_WEEK}
+                    value={customPostsPerWeek}
+                    onChange={(e) => handleCustomFreqChange(Number(e.target.value))}
+                    className="w-24"
+                  />
+                  <span className="text-xs text-muted-foreground">posts / week ({MIN_POSTS_PER_WEEK}–{MAX_POSTS_PER_WEEK})</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-border pt-4">
+            <Link href="/social" className={buttonVariants({ variant: "ghost" })}>
+              Cancel
+            </Link>
             <Button disabled={!canProceedStep1} onClick={() => setStep(2)}>
-              Continue to Website &amp; Keywords <ArrowRight />
+              Next <ArrowRight className="rtl:rotate-180" />
             </Button>
           </div>
         </Card>
       )}
 
-      {/* STEP 2: WEBSITE SCRAPER & KEYWORDS */}
-      {step === 2 && (
-        <Card className="space-y-5 border border-border p-6 ring-0">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold">Step 2: Website Scraper &amp; Keywords</h2>
-              <p className="text-sm text-muted-foreground">
-                Fetch sitemap.xml to extract service keywords and match posts to real website pages, or enter keywords manually.
-              </p>
-            </div>
+      {shownStep === 2 && (
+        <Card className="space-y-5 p-4 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold">Keywords</h2>
             <Button
               variant="ghost"
-              size="sm"
               onClick={() => {
                 setManualMode((v) => !v)
                 setScrapeError(null)
               }}
             >
-              {manualMode ? "Use Website Scraper" : "Enter keywords manually"}
+              {manualMode ? "Read from website" : "Enter manually"}
             </Button>
           </div>
 
@@ -591,7 +613,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                 </div>
                 <Button onClick={() => void handleScrape()} disabled={scraping} className="sm:w-auto">
                   {scraping ? <Loader2 className="animate-spin" /> : <Globe />}
-                  {scraping ? "Scanning..." : "Scrape Keywords"}
+                  Read keywords
                 </Button>
               </div>
 
@@ -599,7 +621,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                 <div className="space-y-3 rounded-lg border border-border bg-muted/25 p-4">
                   <div className="flex items-center gap-2 text-xs font-medium text-primary">
                     <Loader2 className="size-3.5 animate-spin" />
-                    {scrapePhase || "Scanning sitemap..."}
+                    {scrapePhase || "Reading sitemap"}
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {Array.from({ length: 6 }, (_, i) => (
@@ -610,7 +632,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
               )}
 
               {scrapeError && (
-                <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+                <div className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning-light p-3 text-xs text-warning-text">
                   <AlertCircle className="mt-0.5 size-4 shrink-0" />
                   <span>{scrapeError}</span>
                 </div>
@@ -618,7 +640,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
 
               {scrapedPages.length > 0 && !scraping && (
                 <p className="text-xs text-muted-foreground">
-                  Scanned <span className="font-medium text-foreground">{scrapedPages.length}</span> website pages from sitemap.xml.
+                  <span className="font-medium text-foreground">{scrapedPages.length}</span> pages found in sitemap.xml
                 </p>
               )}
             </div>
@@ -628,15 +650,15 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Label>Target Keywords</Label>
+                <Label>Target keywords</Label>
                 <Badge variant="default" className="tabular-nums">
-                  {activeKeywords.length} keywords selected
+                  {activeKeywords.length} selected
                 </Badge>
               </div>
               {keywords.length > 0 && (
                 <Button variant="ghost" size="xs" onClick={toggleAllKeywords}>
                   {activeKeywords.length === keywords.length ? <Square /> : <CheckSquare />}
-                  {activeKeywords.length === keywords.length ? "Deselect All" : "Select All"}
+                  {activeKeywords.length === keywords.length ? "Deselect all" : "Select all"}
                 </Button>
               )}
             </div>
@@ -650,7 +672,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                       <div
                         key={kw}
                         className={cn(
-                          "flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs transition-colors",
+                          "flex min-h-10 items-center justify-between gap-2 rounded-lg border px-3 text-sm transition-colors",
                           checked ? "border-primary/40 bg-primary/5 text-foreground" : "border-border bg-background text-muted-foreground"
                         )}
                       >
@@ -659,7 +681,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleKeyword(kw)}
-                            className="size-3.5 shrink-0 accent-[var(--primary)]"
+                            className="size-4 shrink-0"
                           />
                           <span className="truncate" title={kw}>
                             {kw}
@@ -669,7 +691,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                           type="button"
                           aria-label={`Remove ${kw}`}
                           onClick={() => removeKeyword(kw)}
-                          className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                         >
                           <X className="size-3.5" />
                         </button>
@@ -680,14 +702,15 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
               </div>
             ) : (
               <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                No keywords yet. Scrape the client&apos;s website above or add keywords manually below.
+                No keywords yet. Read them from the website or add them below.
               </div>
             )}
 
             {/* Add Keyword Manually */}
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
-                placeholder="Add keyword (e.g., Villa Movers in Dubai — press Enter or separate with commas)"
+                placeholder="Add keywords, separated by commas"
+                aria-label="Add keywords"
                 value={newKeyword}
                 onChange={(e) => setNewKeyword(e.target.value)}
                 onKeyDown={(e) => {
@@ -698,183 +721,22 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                 }}
               />
               <Button variant="outline" type="button" onClick={addManualKeywords}>
-                <Plus /> Add Keyword
+                <Plus /> Add
               </Button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-border pt-4">
-            <Button variant="outline" onClick={() => setStep(1)}>
-              <ArrowLeft /> Back
-            </Button>
-            <Button disabled={!canProceedStep2} onClick={() => setStep(3)}>
-              Continue to Schedule <ArrowRight />
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      {/* STEP 3: SCHEDULE SETTINGS */}
-      {step === 3 && (
-        <Card className="space-y-6 border border-border p-6 ring-0">
-          <div className="space-y-1">
-            <h2 className="text-base font-semibold">Step 3: Schedule Settings</h2>
-            <p className="text-sm text-muted-foreground">
-              Choose the post language, calendar duration, weekly cadence, start date, and posting days.
-            </p>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* Language Toggle */}
-            <div className="space-y-2">
-              <Label>Language</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { value: "en", label: "English", sub: "LTR · English copy & tags" },
-                    { value: "ar", label: "العربية (Arabic)", sub: "RTL · Gulf-natural Arabic" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={language === opt.value}
-                    onClick={() => setLanguage(opt.value)}
-                    className={cn(
-                      "rounded-lg border px-3 py-2.5 text-left transition-colors",
-                      language === opt.value
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-muted/40"
-                    )}
-                  >
-                    <span className="block text-sm font-semibold">{opt.label}</span>
-                    <span className="block text-[11px] opacity-80">{opt.sub}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Start Date */}
-            <div className="space-y-2">
-              <Label htmlFor="wizard-start-date">Start Date (defaults to next Sunday)</Label>
-              <Input
-                id="wizard-start-date"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">Posting times rotate automatically across 10:00, 13:00, and 18:00 GST.</p>
-            </div>
-
-            {/* Duration */}
-            <div className="space-y-2">
-              <Label>Duration</Label>
-              <div className="flex flex-wrap gap-2">
-                {(
-                  [
-                    { value: "1", label: "1 Month" },
-                    { value: "2", label: "2 Months" },
-                    { value: "3", label: "3 Months" },
-                    { value: "custom", label: "Custom" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={durationMode === opt.value}
-                    onClick={() => setDurationMode(opt.value)}
-                    className={cn(
-                      "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                      durationMode === opt.value
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {durationMode === "custom" && (
-                <div className="flex items-center gap-2 pt-1">
-                  <Input
-                    type="number"
-                    min={MIN_MONTHS}
-                    max={MAX_MONTHS}
-                    value={customMonths}
-                    onChange={(e) => setCustomMonths(Number(e.target.value))}
-                    className="h-8 w-24"
-                  />
-                  <span className="text-xs text-muted-foreground">months ({MIN_MONTHS}–{MAX_MONTHS})</span>
-                </div>
-              )}
-            </div>
-
-            {/* Posts Per Week */}
-            <div className="space-y-2">
-              <Label>Posts per Week</Label>
-              <div className="flex flex-wrap gap-2">
-                {(
-                  [
-                    { value: "3", label: "3 / week" },
-                    { value: "5", label: "5 / week" },
-                    { value: "7", label: "Daily (7)" },
-                    { value: "custom", label: "Custom" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={freqMode === opt.value}
-                    onClick={() => selectFreqPreset(opt.value)}
-                    className={cn(
-                      "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                      freqMode === opt.value
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {freqMode === "custom" && (
-                <div className="flex items-center gap-2 pt-1">
-                  <Input
-                    type="number"
-                    min={MIN_POSTS_PER_WEEK}
-                    max={MAX_POSTS_PER_WEEK}
-                    value={customPostsPerWeek}
-                    onChange={(e) => handleCustomFreqChange(Number(e.target.value))}
-                    className="h-8 w-24"
-                  />
-                  <span className="text-xs text-muted-foreground">posts / week ({MIN_POSTS_PER_WEEK}–{MAX_POSTS_PER_WEEK})</span>
-                </div>
-              )}
-            </div>
-          </div>
-
+          <div className="space-y-5 border-t border-border pt-5">
+            <h2 className="text-base font-semibold">Schedule</h2>
           {/* Posting Days Checkboxes */}
           <div className="space-y-2">
-            <Label>Posting Days</Label>
+            <Label>Posting days</Label>
             <div className="flex flex-wrap gap-2">
               {WEEKDAYS.map((day) => {
                 const checked = postingDays.includes(day.index)
                 return (
-                  <label
-                    key={day.index}
-                    className={cn(
-                      "inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                      checked
-                        ? "border-primary/50 bg-primary/10 text-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-muted/40"
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleDay(day.index)}
-                      className="size-3.5 accent-[var(--primary)]"
-                    />
+                  <label key={day.index} className={cn(chipClass(checked), "cursor-pointer")}>
+                    <input type="checkbox" checked={checked} onChange={() => toggleDay(day.index)} className="size-4" />
                     {day.short}
                   </label>
                 )
@@ -882,10 +744,24 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
             </div>
           </div>
 
+            <div className="max-w-xs">
+            {/* Start Date */}
+            <div className="space-y-2">
+              <Label htmlFor="wizard-start-date">Start date</Label>
+              <Input
+                id="wizard-start-date"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Times rotate between 10:00, 13:00 and 18:00 GST.</p>
+            </div>
+
+            </div>
           {/* Summary Line */}
           <div
             className={cn(
-              "flex items-center gap-2.5 rounded-lg border px-4 py-3 text-sm",
+              "flex items-center gap-3 rounded-lg border px-4 py-3 text-sm",
               plannedCount > MAX_POSTS
                 ? "border-destructive/40 bg-destructive/10 text-destructive"
                 : "border-primary/30 bg-primary/5 text-foreground"
@@ -894,7 +770,7 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
             <CalendarDays className="size-4 shrink-0 text-primary" />
             {plannedCount > 0 && endDate ? (
               <span>
-                This will generate <strong className="tabular-nums">{plannedCount} posts</strong> from{" "}
+                <strong className="tabular-nums">{plannedCount} posts</strong> from{" "}
                 <strong>{formatShortDate(startDate)}</strong> to <strong>{formatShortDate(endDate)}</strong>
                 {plannedCount > MAX_POSTS ? ` (exceeds ${MAX_POSTS}-post limit)` : ""}.
               </span>
@@ -903,39 +779,25 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-border pt-4">
-            <Button variant="outline" onClick={() => setStep(2)}>
-              <ArrowLeft /> Back
+          </div>
+
+          <div className="flex justify-between gap-2 border-t border-border pt-4">
+            <Button variant="outline" onClick={() => setStep(1)}>
+              <ArrowLeft className="rtl:rotate-180" /> Back
             </Button>
-            <Button disabled={!canProceedStep3} onClick={() => setStep(4)}>
-              Continue to Generate <ArrowRight />
+            <Button disabled={!canProceedStep2 || !canProceedStep3} onClick={() => setStep(3)}>
+              Next <ArrowRight className="rtl:rotate-180" />
             </Button>
           </div>
         </Card>
       )}
 
-      {/* STEP 4: GENERATE & REVIEW */}
-      {step === 4 && (
-        <div className="space-y-5">
-          <Card className="space-y-4 border border-border p-6 ring-0">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-1">
-                <h2 className="text-base font-semibold">Step 4: Generate &amp; Review</h2>
-                <p className="text-sm text-muted-foreground">
-                  Gemini generates each post with Parasite SEO structure, 1:1 banner prompt, and runs the Humanizer automatically.
-                </p>
-              </div>
-
-              {!generatedPosts.length && (
-                <Button size="lg" disabled={generating} onClick={() => void handleGenerate()}>
-                  {generating ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                  {generating ? "Generating..." : "Generate Content"}
-                </Button>
-              )}
-            </div>
+      {shownStep === 3 && (
+        <Card className="space-y-4 p-4 md:p-6">
+          <h2 className="text-base font-semibold">Review</h2>
 
             {/* Recap Strip */}
-            <div className="grid gap-3 rounded-lg border border-border bg-muted/25 p-3.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 rounded-lg border border-border p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <span className="block text-muted-foreground">Client</span>
                 <span className="font-semibold">{selectedClient?.name}</span>
@@ -945,13 +807,13 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                 <span className="font-semibold tabular-nums">{activeKeywords.length} selected</span>
               </div>
               <div>
-                <span className="block text-muted-foreground">Language &amp; Cadence</span>
+                <span className="block text-muted-foreground">Language and frequency</span>
                 <span className="font-semibold">
                   {language === "ar" ? "Arabic (RTL)" : "English"} · {postsPerWeek}/week · {months}m
                 </span>
               </div>
               <div>
-                <span className="block text-muted-foreground">Total Posts</span>
+                <span className="block text-muted-foreground">Total posts</span>
                 <span className="font-semibold tabular-nums">
                   {plannedCount} posts ({formatShortDate(startDate)} – {formatShortDate(endDate)})
                 </span>
@@ -974,8 +836,8 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Large calendars are generated in batches and humanized inline. Keep this tab open until complete.
+                <p className="text-xs text-muted-foreground">
+                  Keep this tab open until it finishes.
                 </p>
               </div>
             )}
@@ -990,36 +852,39 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
               </div>
             )}
 
-            {!generatedPosts.length && !generating && (
-              <div className="flex items-center justify-between border-t border-border pt-4">
-                <Button variant="outline" onClick={() => setStep(3)}>
-                  <ArrowLeft /> Back to Schedule
+            {!generating && (
+              <div className="flex justify-between gap-2 border-t border-border pt-4">
+                <Button variant="outline" onClick={() => setStep(2)}>
+                  <ArrowLeft className="rtl:rotate-180" /> Back
                 </Button>
                 <Button onClick={() => void handleGenerate()}>
-                  <Sparkles /> Generate Content
+                  <Sparkles /> Generate posts
                 </Button>
               </div>
             )}
-          </Card>
+        </Card>
+      )}
 
+      {shownStep === 4 && (
+        <>
           {/* Scrollable Generated Posts Preview with Inline Edit */}
           {generatedPosts.length > 0 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold">
-                    Generated Posts Preview ({generatedPosts.length})
+                    Results ({generatedPosts.length})
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Review each humanized post below. Click Edit on any card to adjust copy or banner prompts before opening your calendar.
+                    Edit anything that needs changing, then save.
                   </p>
                 </div>
-                <Button size="lg" onClick={handleFinishSave}>
-                  <Save /> Save Calendar
+                <Button onClick={handleFinishSave}>
+                  <Save /> Save & close
                 </Button>
               </div>
 
-              <div className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
+              <div className="space-y-3">
                 {generatedPosts.map((post) => (
                   <PostCard
                     key={post.id}
@@ -1033,13 +898,13 @@ export function NewCalendarWizard({ clients, defaultClientId, today }: NewCalend
               </div>
 
               <div className="flex items-center justify-end border-t border-border pt-4">
-                <Button size="lg" onClick={handleFinishSave}>
-                  <Save /> Save Calendar
+                <Button onClick={handleFinishSave}>
+                  <Save /> Save & close
                 </Button>
               </div>
             </div>
           )}
-        </div>
+        </>
       )}
     </div>
   )

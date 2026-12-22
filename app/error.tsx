@@ -14,8 +14,8 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
 
   return (
     <div className="mx-auto max-w-2xl py-10">
-      <EmptyState icon={TriangleAlert} title="Something went wrong" description="This page could not be loaded. Your data is safe. Try again, and if it keeps happening, check the server log.">
-        <Button size="lg" onClick={() => retry()}>
+      <EmptyState icon={TriangleAlert} title="Something went wrong" description="Try again. If it keeps happening, check the server log.">
+        <Button onClick={() => retry()}>
           Try again
         </Button>
       </EmptyState>

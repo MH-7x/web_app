@@ -37,7 +37,7 @@ export function FaqPanel({ client }: { client: WorkspaceClient }) {
   return (
     <div className="space-y-5">
       {confirmDialog}
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4 rounded-xl bg-card p-4 border border-border">
         <div className="space-y-1.5">
           <Label htmlFor="faq-count">
             Count: <span className="font-semibold tabular-nums">{count}</span>
@@ -49,7 +49,7 @@ export function FaqPanel({ client }: { client: WorkspaceClient }) {
             max={FAQ_COUNT.max}
             value={count}
             onChange={(e) => setCount(Number(e.target.value))}
-            className="block h-9 w-44 accent-primary"
+            className="block h-10 w-44 accent-primary"
           />
         </div>
         <div className="min-w-56 flex-1 space-y-1.5">

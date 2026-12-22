@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertTriangle, ChevronDown, CircleHelp, CircleX, Download, FileCode, FileText, Info, ShieldAlert, TriangleAlert, CircleCheck } from "lucide-react"
+import { AlertTriangle, Check, ChevronDown, CircleHelp, CircleX, Download, FileCode, FileText, Info, ShieldAlert, TriangleAlert, CircleCheck, X } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { AuditLog } from "@/components/seo/audit-log"
@@ -10,18 +10,19 @@ import { buttonVariants } from "@/components/ui/button"
 import { Card, Eyebrow } from "@/components/ui/card"
 import { GROUPS } from "@/lib/audit/groups"
 import type { AuditPayloadV2, AuditScoresV2, CheckResult, CheckStatus, GroupId, KeywordCheck, LogEntry, PageRecord, Priority, RecommendationV2 } from "@/lib/audit/types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 const STATUS: Record<CheckStatus, { label: string; chip: string; icon: typeof Info }> = {
-  pass: { label: "Pass", chip: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", icon: CircleCheck },
-  warning: { label: "Warning", chip: "bg-amber-500/15 text-amber-700 dark:text-amber-300", icon: TriangleAlert },
+  pass: { label: "Pass", chip: "bg-success-light text-success-text", icon: CircleCheck },
+  warning: { label: "Warning", chip: "bg-warning-light text-warning-text", icon: TriangleAlert },
   fail: { label: "Fail", chip: "bg-destructive/15 text-destructive", icon: CircleX },
-  not_checked: { label: "Not checked", chip: "bg-muted text-muted-foreground ring-1 ring-dashed ring-foreground/20", icon: CircleHelp },
+  not_checked: { label: "Not checked", chip: "bg-muted text-muted-foreground border border-dashed border-border", icon: CircleHelp },
 }
 
 const PRIORITY: Record<Priority, { label: string; chip: string }> = {
   high: { label: "High", chip: "bg-destructive text-white" },
-  medium: { label: "Medium", chip: "bg-amber-500/20 text-amber-700 dark:text-amber-300" },
+  medium: { label: "Medium", chip: "bg-warning-light text-warning-text" },
   low: { label: "Low", chip: "bg-primary/10 text-primary" },
 }
 
@@ -31,7 +32,7 @@ function StatusChip({ status }: { status: CheckStatus }) {
   const s = STATUS[status]
   const Icon = s.icon
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold", s.chip)}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold", s.chip)}>
       <Icon className="size-3.5" /> {s.label}
     </span>
   )
@@ -81,7 +82,7 @@ function Header({ auditId, scores, payload }: { auditId: string; scores: AuditSc
   return (
     <section className="space-y-4" aria-label="Summary">
       {payload.crawl.confidenceNotes.length > 0 && (
-        <div role="status" className={cn("flex items-start gap-3 rounded-xl px-4 py-3 text-sm", payload.crawl.confidence === "low" ? "bg-destructive/10 text-destructive" : "bg-amber-500/10 text-amber-800 dark:text-amber-300")}>
+        <div role="status" className={cn("flex items-start gap-3 rounded-xl px-4 py-3 text-sm", payload.crawl.confidence === "low" ? "bg-destructive/10 text-destructive" : "bg-warning-light text-warning-text")}>
           {payload.crawl.confidence === "low" ? <ShieldAlert className="mt-0.5 size-4 shrink-0" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0" />}
           <div className="space-y-1">
             <p className="font-medium">{payload.crawl.confidence === "low" ? "The site blocked the crawler: these results may be incomplete or inaccurate" : "Some results may be incomplete"}</p>
@@ -108,7 +109,7 @@ function Header({ auditId, scores, payload }: { auditId: string; scores: AuditSc
           </p>
         </div>
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Export</p>
+          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Export</p>
           <div className="flex flex-wrap gap-2">
             {exports.map(({ format, label, icon: Icon }) => (
               <a key={format} href={`/api/seo/export?audit=${auditId}&format=${format}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -128,7 +129,7 @@ function GroupGrid({ scores, onPick }: { scores: AuditScoresV2; onPick: (g: Grou
       {GROUPS.map((g) => {
         const s = scores.groups[g.id]
         return (
-          <button key={g.id} type="button" onClick={() => onPick(g.id)} className="flex flex-col gap-3 rounded-xl bg-card p-4 text-start ring-1 ring-foreground/10 transition-shadow hover:ring-primary/40">
+          <button key={g.id} type="button" onClick={() => onPick(g.id)} className="flex flex-col gap-3 rounded-xl bg-card p-4 text-start border border-border transition-shadow hover:ring-primary/40">
             <div className="flex items-center gap-3">
               <ScoreRing score={s.score} grade={s.grade} size={64} label={g.label} />
               <div className="min-w-0">
@@ -137,7 +138,7 @@ function GroupGrid({ scores, onPick }: { scores: AuditScoresV2; onPick: (g: Grou
               </div>
             </div>
             <p className="text-xs text-muted-foreground tabular-nums">
-              <span className="text-emerald-600 dark:text-emerald-400">{s.passed} pass</span> · <span className="text-amber-600 dark:text-amber-400">{s.warnings} warn</span> · <span className="text-destructive">{s.failed} fail</span>
+              <span className="text-success-text">{s.passed} pass</span> · <span className="text-warning-text">{s.warnings} warn</span> · <span className="text-destructive">{s.failed} fail</span>
               {s.notChecked > 0 && <> · {s.notChecked} not checked</>}
             </p>
           </button>
@@ -159,8 +160,8 @@ const KEYWORD_COLUMNS = [
 
 function Tick({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span aria-label={`${label}: ${ok ? "yes" : "no"}`} className={cn("inline-flex size-6 items-center justify-center rounded-md text-sm font-bold", ok ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-destructive/15 text-destructive")}>
-      {ok ? "✓" : "✗"}
+    <span aria-label={`${label}: ${ok ? "yes" : "no"}`} className={cn("inline-flex size-6 items-center justify-center rounded-lg text-sm font-bold", ok ? "bg-success-light text-success-text" : "bg-destructive/15 text-destructive")}>
+      {ok ? <Check aria-hidden className="size-4" /> : <X aria-hidden className="size-4" />}
     </span>
   )
 }
@@ -172,42 +173,42 @@ function KeywordTable({ checks }: { checks: KeywordCheck[] }) {
         <h2 className="font-semibold">Keyword Optimization by Page</h2>
         <p className="text-sm text-muted-foreground">Where each page&apos;s primary keyword appears. 5/5 is fully optimised; 0 to 2 is critical.</p>
       </div>
-      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-muted/60 text-left text-[11px] tracking-wider text-muted-foreground uppercase">
+      <div className="overflow-x-auto rounded-xl bg-card border border-border">
+        <table className="data-table min-w-190">
+          <thead>
             <tr>
-              <th className="px-4 py-3 font-medium">Page</th>
-              <th className="px-4 py-3 font-medium">Keyword</th>
+              <th>Page</th>
+              <th>Keyword</th>
               {KEYWORD_COLUMNS.map((c) => (
-                <th key={c.key} className="px-3 py-3 text-center font-medium">
+                <th key={c.key} className="text-center">
                   {c.label}
                 </th>
               ))}
-              <th className="px-4 py-3 text-center font-medium">Score</th>
+              <th className="text-center">Score</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody>
             {checks.map((k, i) => (
               <tr key={`${i}-${k.url}-${k.keyword}`}>
-                <td className="px-4 py-3 font-mono text-xs" dir="auto">
+                <td className="font-mono text-xs" dir="auto">
                   {k.url === "/" ? "/ (homepage)" : decodeURIComponentSafe(k.url)}
                 </td>
-                <td className="px-4 py-3" dir="auto">
+                <td dir="auto">
                   {k.keyword}
                 </td>
                 {k.found ? (
                   <>
                     {KEYWORD_COLUMNS.map((c) => (
-                      <td key={c.key} className="px-3 py-3 text-center">
+                      <td key={c.key} className="text-center">
                         <Tick ok={k[c.key]} label={c.label} />
                       </td>
                     ))}
-                    <td className="px-4 py-3 text-center">
-                      <span className={cn("rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums", k.score === 5 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : k.score <= 2 ? "bg-destructive/15 text-destructive" : "bg-amber-500/15 text-amber-700 dark:text-amber-300")}>{k.score}/5</span>
+                    <td className="text-center">
+                      <span className={cn("rounded-lg px-2 py-0.5 text-xs font-semibold tabular-nums", k.score === 5 ? "bg-success-light text-success-text" : k.score <= 2 ? "bg-destructive/15 text-destructive" : "bg-warning-light text-warning-text")}>{k.score}/5</span>
                     </td>
                   </>
                 ) : (
-                  <td colSpan={KEYWORD_COLUMNS.length + 1} className="px-3 py-3 text-center text-sm text-destructive">
+                  <td colSpan={KEYWORD_COLUMNS.length + 1} className="text-center text-sm text-destructive">
                     Page not found during crawl
                   </td>
                 )}
@@ -238,19 +239,19 @@ function Recommendations({ recs }: { recs: RecommendationV2[] }) {
     <div className="space-y-3">
       <div role="group" aria-label="Filter by priority" className="flex flex-wrap items-center gap-2">
         {(["all", "high", "medium", "low"] as const).map((f) => (
-          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("h-8 rounded-lg px-3 text-sm font-medium transition-colors", filter === f ? "bg-foreground text-background" : "bg-muted/60 text-muted-foreground hover:bg-muted")}>
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={chipClass(filter === f)}>
             {f === "all" ? "All" : PRIORITY[f].label} ({f === "all" ? recs.length : count(f)})
           </button>
         ))}
         <span className="ml-auto text-xs text-muted-foreground">High first</span>
       </div>
       {shown.length === 0 ? (
-        <div className="rounded-xl bg-card px-6 py-12 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">{recs.length === 0 ? "Nothing to fix. Nice work." : "Nothing at this priority."}</div>
+        <div className="rounded-xl bg-card px-6 py-12 text-center text-sm text-muted-foreground border border-border">{recs.length === 0 ? "Nothing to fix. Nice work." : "Nothing at this priority."}</div>
       ) : (
         <ol className="space-y-3">
           {shown.map((r) => (
             <li key={r.id}>
-              <details className="group rounded-xl bg-card ring-1 ring-foreground/10 open:ring-foreground/20">
+              <details className="group rounded-xl bg-card border border-border open:border-border-hover">
                 <summary className="flex cursor-pointer list-none items-start gap-3 p-4 marker:hidden [&::-webkit-details-marker]:hidden">
                   <span className={cn("mt-0.5 rounded px-2 py-0.5 text-xs font-semibold", PRIORITY[r.priority].chip)}>{PRIORITY[r.priority].label}</span>
                   <div className="min-w-0 flex-1">
@@ -285,7 +286,7 @@ function ChecksByGroup({ scores, checks, focus }: { scores: AuditScoresV2; check
     <div className="space-y-4">
       <div role="group" aria-label="Filter by status" className="flex flex-wrap items-center gap-2">
         {(["all", "fail", "warning", "pass", "not_checked"] as const).map((s) => (
-          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={cn("h-8 rounded-lg px-3 text-sm font-medium transition-colors", status === s ? "bg-foreground text-background" : "bg-muted/60 text-muted-foreground hover:bg-muted")}>
+          <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={chipClass(status === s)}>
             {s === "all" ? "All" : STATUS[s].label} ({s === "all" ? checks.filter((c) => visible(c.group)).length : filterCount(s)})
           </button>
         ))}
@@ -302,7 +303,7 @@ function ChecksByGroup({ scores, checks, focus }: { scores: AuditScoresV2; check
               <Badge variant="muted">{s.score === null ? "Not graded" : `${s.score}/100 · ${s.grade}`}</Badge>
             </div>
             <p className="text-sm text-muted-foreground">{g.why}</p>
-            <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card border border-border">
               {rows.map((c) => {
                 const hasDetail = (c.urls.length > 0 || (c.groups?.length ?? 0) > 0) && c.status !== "pass"
                 const header = (
@@ -372,7 +373,7 @@ function Pages({ pages, checks }: { pages: PageRecord[]; checks: CheckResult[] }
           const passes = entries.filter(([, s]) => s === "pass").length
           return (
             <li key={p.url}>
-              <details className="group rounded-xl bg-card ring-1 ring-foreground/10 open:ring-foreground/20">
+              <details className="group rounded-xl bg-card border border-border open:border-border-hover">
                 <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3.5 marker:hidden sm:grid-cols-[minmax(0,1fr)_5rem_6rem_9rem_1.5rem] [&::-webkit-details-marker]:hidden">
                   <span className="truncate font-mono text-sm" title={p.url}>
                     {p.path}
@@ -381,8 +382,8 @@ function Pages({ pages, checks }: { pages: PageRecord[]; checks: CheckResult[] }
                   <span className="text-xs text-muted-foreground max-sm:hidden">{p.depth === null ? "not linked" : `${p.depth} ${p.depth === 1 ? "click" : "clicks"}`}</span>
                   <span className="flex gap-1.5 text-xs tabular-nums">
                     {p.failures > 0 && <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-semibold text-destructive">{p.failures} fail</span>}
-                    {p.warnings > 0 && <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">{p.warnings} warn</span>}
-                    {p.failures + p.warnings === 0 && <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300">clean</span>}
+                    {p.warnings > 0 && <span className="rounded bg-warning-light px-1.5 py-0.5 font-semibold text-warning-text">{p.warnings} warn</span>}
+                    {p.failures + p.warnings === 0 && <span className="rounded bg-success-light px-1.5 py-0.5 font-semibold text-success-text">clean</span>}
                   </span>
                   <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180 max-sm:hidden" />
                 </summary>
@@ -452,27 +453,27 @@ function CrawlLog({ scores, payload }: { scores: AuditScoresV2; payload: AuditPa
           <p className="text-sm text-muted-foreground">Lighthouse did not run, so speed figures were not measured.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead className="text-left text-[11px] tracking-wider text-muted-foreground uppercase">
+            <table className="data-table min-w-140">
+              <thead>
                 <tr>
                   {["Page", "Device", "Score", "FCP", "Speed Index", "LCP", "TBT", "CLS"].map((h) => (
-                    <th key={h} className="py-2 pr-4 font-medium">
+                    <th key={h} className="pr-4">
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {scores.lighthouse.map((l) => (
                   <tr key={l.url + l.device}>
-                    <td className="py-2 pr-4 font-mono text-xs">{new URL(l.url).pathname || "/"}</td>
-                    <td className="py-2 pr-4">{l.device}</td>
-                    <td className={cn("py-2 pr-4 font-semibold tabular-nums", scoreTone(l.score).text)}>{l.score}</td>
-                    <td className="py-2 pr-4 tabular-nums">{secs(l.fcpMs)}</td>
-                    <td className="py-2 pr-4 tabular-nums">{secs(l.speedIndexMs)}</td>
-                    <td className="py-2 pr-4 tabular-nums">{secs(l.lcpMs)}</td>
-                    <td className="py-2 pr-4 tabular-nums">{secs(l.tbtMs)}</td>
-                    <td className="py-2 pr-4 tabular-nums">{l.cls?.toFixed(2) ?? "n/a"}</td>
+                    <td className="pr-4 font-mono text-xs">{new URL(l.url).pathname || "/"}</td>
+                    <td className="pr-4">{l.device}</td>
+                    <td className={cn("pr-4 font-semibold tabular-nums", scoreTone(l.score).text)}>{l.score}</td>
+                    <td className="pr-4 tabular-nums">{secs(l.fcpMs)}</td>
+                    <td className="pr-4 tabular-nums">{secs(l.speedIndexMs)}</td>
+                    <td className="pr-4 tabular-nums">{secs(l.lcpMs)}</td>
+                    <td className="pr-4 tabular-nums">{secs(l.tbtMs)}</td>
+                    <td className="pr-4 tabular-nums">{l.cls?.toFixed(2) ?? "n/a"}</td>
                   </tr>
                 ))}
               </tbody>

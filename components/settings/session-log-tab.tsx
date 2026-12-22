@@ -20,7 +20,7 @@ const ACTIONS: Record<string, { label: string; variant: "success" | "muted" | "d
   password_reset: { label: "Password reset", variant: "outline" },
 }
 // the badge palette has no yellow, so the reset badge gets a warning tint of its own
-const RESET_TINT = "border-0 bg-amber-500/15 text-amber-700 dark:text-amber-400"
+const RESET_TINT = "border-0 bg-warning-light text-warning-text"
 
 const stamp = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })
 
@@ -88,14 +88,14 @@ export function SessionLogTab({ canFilterUsers }: { canFilterUsers: boolean }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-base font-semibold">Session log</h2>
-        <p className="text-sm text-muted-foreground">{canFilterUsers ? "Every sign-in, sign-out and failed attempt." : "Your own sign-ins and sign-outs."}</p>
+        <p className="text-sm text-muted-foreground">{canFilterUsers ? "All sign-ins and failed attempts" : "Your sign-ins"}</p>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
         {canFilterUsers && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="sl-user">User</Label>
-            <Select id="sl-user" value={userId} onChange={(e) => setUserId(e.target.value)} className="w-48">
+            <Select id="sl-user" value={userId} onChange={(e) => setUserId(e.target.value)} className="sm:w-48">
               <option value="">All users</option>
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -107,7 +107,7 @@ export function SessionLogTab({ canFilterUsers }: { canFilterUsers: boolean }) {
         )}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="sl-action">Event</Label>
-          <Select id="sl-action" value={action} onChange={(e) => setAction(e.target.value)} className="w-44">
+          <Select id="sl-action" value={action} onChange={(e) => setAction(e.target.value)} className="sm:w-44">
             <option value="">All events</option>
             {Object.entries(ACTIONS).map(([value, a]) => (
               <option key={value} value={value}>
@@ -118,11 +118,11 @@ export function SessionLogTab({ canFilterUsers }: { canFilterUsers: boolean }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="sl-from">From</Label>
-          <Input id="sl-from" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+          <Input id="sl-from" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="sm:w-40" />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="sl-to">To</Label>
-          <Input id="sl-to" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="w-40" />
+          <Input id="sl-to" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="sm:w-40" />
         </div>
         {(userId || action || from || to) && (
           <Button
@@ -144,41 +144,41 @@ export function SessionLogTab({ canFilterUsers }: { canFilterUsers: boolean }) {
 
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-muted/60 text-left text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+          <table className="data-table min-w-160">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Date &amp; time</th>
-                <th className="px-4 py-3 font-medium">User</th>
-                <th className="px-4 py-3 font-medium">Event</th>
-                <th className="px-4 py-3 font-medium">IP address</th>
+                <th>Date &amp; time</th>
+                <th>User</th>
+                <th>Event</th>
+                <th>IP address</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {logs.map((l) => {
                 const a = ACTIONS[l.action]
                 return (
                   <tr key={l.id}>
-                    <td className="px-4 py-3 whitespace-nowrap">{stamp(l.createdAt)}</td>
-                    <td className="px-4 py-3 font-medium">{l.userName}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap">{stamp(l.createdAt)}</td>
+                    <td className="font-medium">{l.userName}</td>
+                    <td>
                       <Badge variant={a?.variant ?? "outline"} className={l.action === "password_reset" ? RESET_TINT : undefined} title={l.userAgent || undefined}>
                         {a?.label ?? l.action}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">{l.ip}</td>
+                    <td className="font-mono text-xs">{l.ip}</td>
                   </tr>
                 )
               })}
               {!loading && !error && logs.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={4} className="py-10 text-center text-muted-foreground">
                     No events match.
                   </td>
                 </tr>
               )}
               {loading && logs.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={4} className="py-10 text-center text-muted-foreground">
                     <Loader2 className="mx-auto size-5 animate-spin" />
                   </td>
                 </tr>

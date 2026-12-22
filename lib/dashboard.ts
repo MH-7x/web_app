@@ -7,7 +7,7 @@ const DAY = 24 * 60 * 60 * 1000
 const TZ = "Asia/Dubai"
 
 /** Start of the given calendar day in Dubai (UTC+4, no DST). */
-function dubaiDayStart(date: Date) {
+export function dubaiDayStart(date: Date) {
   const shifted = new Date(date.getTime() + 4 * 60 * 60 * 1000)
   shifted.setUTCHours(0, 0, 0, 0)
   return new Date(shifted.getTime() - 4 * 60 * 60 * 1000)
@@ -26,25 +26,58 @@ export function longDate(date: Date) {
   return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(date)
 }
 
+export type ChartPoint = { label: string; count: number }
+export type ChartPeriod = "6m" | "month" | "quarter" | "year"
+
+const pad = (n: number) => String(n).padStart(2, "0")
+/** Midnight in Dubai on the 1st of a month. `month` is 1-based and may run past either end of the year. */
+function monthAt(year: number, month: number) {
+  const index = year * 12 + month - 1
+  return new Date(`${Math.floor(index / 12)}-${pad((((index % 12) + 12) % 12) + 1)}-01T00:00:00+04:00`)
+}
+
+const monthName = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: TZ })
+
+/** How much content was made in each bucket of the chart's periods, from one list of creation times. */
+function contentSeries(created: Date[], year: number, month: number): Record<ChartPeriod, ChartPoint[]> {
+  const between = (start: Date, end: Date) => created.filter((d) => d >= start && d < end).length
+  const months = (first: number, count: number) =>
+    Array.from({ length: count }, (_, i) => {
+      const start = monthAt(year, first + i)
+      return { label: monthName.format(start), count: between(start, monthAt(year, first + i + 1)) }
+    })
+
+  const monthStart = monthAt(year, month)
+  const monthEnd = monthAt(year, month + 1)
+  const weeks = Math.ceil((monthEnd.getTime() - monthStart.getTime()) / (7 * DAY))
+
+  return {
+    "6m": months(month - 5, 6),
+    month: Array.from({ length: weeks }, (_, i) => {
+      const start = new Date(monthStart.getTime() + i * 7 * DAY)
+      const end = new Date(Math.min(start.getTime() + 7 * DAY, monthEnd.getTime()))
+      return { label: `Week ${i + 1}`, count: between(start, end) }
+    }),
+    quarter: months(month - ((month - 1) % 3), ((month - 1) % 3) + 1),
+    year: months(1, month),
+  }
+}
+
 export async function getDashboardData(now: Date) {
   const todayStart = dubaiDayStart(now)
-  const monthParts = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: TZ }).format(now).split("-")
-  const year = Number(monthParts[0])
-  const month = Number(monthParts[1])
-  const monthStart = new Date(`${year}-${String(month).padStart(2, "0")}-01T00:00:00+04:00`)
-  const prevYear = month === 1 ? year - 1 : year
-  const prevMonth = month === 1 ? 12 : month - 1
-  const prevMonthStart = new Date(`${prevYear}-${String(prevMonth).padStart(2, "0")}-01T00:00:00+04:00`)
-  const weekStart = new Date(todayStart.getTime() - 6 * DAY)
+  const [year, month] = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: TZ }).format(now).split("-").map(Number)
+  const monthStart = monthAt(year, month)
   const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY)
+  // far enough back for both "last 6 months" and "this year"
+  const seriesStart = monthAt(year, Math.min(1, month - 5))
 
-  const [clients, thisMonth, lastMonth, total, idle, weekRows, topGroup, recentClients, reviewsNeedingReply, napIssues, checklists] = await Promise.all([
+  const [clients, newClients, thisMonth, total, idle, createdRows, topGroup, pendingReviews, negativeReviews, activeCalendars, napIssues, checklists] = await Promise.all([
     db.client.count(),
+    db.client.count({ where: { createdAt: { gte: monthStart } } }),
     db.generatedContent.count({ where: { createdAt: { gte: monthStart } } }),
-    db.generatedContent.count({ where: { createdAt: { gte: prevMonthStart, lt: monthStart } } }),
     db.generatedContent.count(),
     db.client.count({ where: { content: { none: { createdAt: { gte: thirtyDaysAgo } } } } }),
-    db.generatedContent.findMany({ where: { createdAt: { gte: weekStart } }, select: { createdAt: true } }),
+    db.generatedContent.findMany({ where: { createdAt: { gte: seriesStart } }, select: { createdAt: true } }),
     db.generatedContent.groupBy({
       by: ["clientId"],
       where: { createdAt: { gte: monthStart } },
@@ -52,8 +85,9 @@ export async function getDashboardData(now: Date) {
       orderBy: { _count: { clientId: "desc" } },
       take: 1,
     }),
-    db.client.findMany({ orderBy: { createdAt: "desc" }, take: 4, select: { id: true, name: true, emirate: true, createdAt: true } }),
+    db.review.count({ where: { replyStatus: "none" } }),
     db.review.count({ where: { rating: { lte: NEGATIVE_MAX_RATING }, replyStatus: "none" } }),
+    db.socialCalendar.count({ where: { endDate: { gte: todayStart } } }),
     db.clientCitation.count({ where: { status: "issues_found" } }),
     db.client.findMany({ select: { onboardingChecklist: true } }),
   ])
@@ -69,12 +103,7 @@ export async function getDashboardData(now: Date) {
       }
     : null
 
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const start = new Date(weekStart.getTime() + i * DAY)
-    const count = weekRows.filter((r) => r.createdAt >= start && r.createdAt < new Date(start.getTime() + DAY)).length
-    const label = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: TZ }).format(new Date(start.getTime() + 12 * 60 * 60 * 1000))
-    return { label, count }
-  })
+  const series = contentSeries(createdRows.map((r) => r.createdAt), year, month)
 
-  return { clients, thisMonth, lastMonth, total, idle, week, topClient, recentClients, reviewsNeedingReply, napIssues, onboardingAverage }
+  return { clients, newClients, thisMonth, total, idle, series, topClient, pendingReviews, negativeReviews, activeCalendars, napIssues, onboardingAverage }
 }

@@ -20,6 +20,8 @@ import type { WorkspaceClient } from "@/components/content/workspace"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { GBP_HIGHLIGHTS, GBP_MAX_CHARS, type Language } from "@/lib/content-types"
+import { chipClass } from "@/components/tab-styles"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 export function GbpPanel({ client }: { client: WorkspaceClient }) {
@@ -49,26 +51,17 @@ export function GbpPanel({ client }: { client: WorkspaceClient }) {
         </h2>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">Target output language</p>
+          <p className="text-sm font-medium">Language</p>
           <LanguageToggle value={language} onChange={setLanguage} disabled={g.loading} />
         </div>
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Selling points to include</legend>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {options.map((h) => {
               const on = highlights.includes(h)
               return (
-                <button
-                  key={h}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(h)}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 text-xs font-medium ring-1 transition-colors",
-                    on ? "bg-primary/10 text-primary ring-primary/40" : "bg-muted/60 text-muted-foreground ring-transparent hover:bg-muted"
-                  )}
-                >
+                <button key={h} type="button" aria-pressed={on} onClick={() => toggle(h)} className={chipClass(on)}>
                   {h}
                 </button>
               )
@@ -88,21 +81,21 @@ export function GbpPanel({ client }: { client: WorkspaceClient }) {
               aria-label="Custom selling point"
               maxLength={80}
             />
-            <button type="button" onClick={addCustom} aria-label="Add selling point" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted hover:bg-muted/70">
-              <Plus className="size-4" />
-            </button>
+            <Button type="button" variant="outline" size="icon" onClick={addCustom} aria-label="Add selling point" className="shrink-0">
+              <Plus />
+            </Button>
           </div>
         </fieldset>
 
         <dl className="space-y-2 rounded-lg bg-muted/60 p-4 text-sm">
-          <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Target parameters</p>
-          <Row label="Max character budget" value={`${GBP_MAX_CHARS} chars`} />
-          <Row label="Primary category" value="Moving company" />
+          <p className="text-xs font-medium text-muted-foreground uppercase">Limits</p>
+          <Row label="Maximum length" value={`${GBP_MAX_CHARS} chars`} />
+          <Row label="Category" value="Moving company" />
           <Row label="Area coverage" value={client.areas.slice(0, 3).join(", ") || client.emirate} />
         </dl>
 
         <GenerateButton loading={g.loading} onClick={run}>
-          Generate GBP Description
+          Generate description
         </GenerateButton>
       </Card>
 
@@ -118,7 +111,7 @@ export function GbpPanel({ client }: { client: WorkspaceClient }) {
                   <LangCard
                     key={lang}
                     lang={lang}
-                    title="Google Business Profile Description"
+                    title="Business description"
                     copyText={text}
                     footer={
                       <div className="flex items-center justify-between">

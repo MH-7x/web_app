@@ -55,12 +55,14 @@ export async function listReviews(query: ReviewQuery, limit = 300) {
 /** Counts for the alert banner and empty states. They follow the selected client but ignore the list's rating and status filters on purpose. */
 export async function getReviewSummary(clientId?: string): Promise<ReviewSummary> {
   const scope = clientId ? { clientId } : {}
-  const [total, needsAttention, totalClients] = await Promise.all([
+  const [total, needsAttention, totalClients, ratings, replied] = await Promise.all([
     db.review.count({ where: scope }),
     db.review.count({ where: { ...scope, rating: { lte: NEGATIVE_MAX_RATING }, replyStatus: "none" } }),
     db.client.count(),
+    db.review.aggregate({ where: scope, _avg: { rating: true } }),
+    db.review.count({ where: { ...scope, replyStatus: "replied" } }),
   ])
-  return { total, needsAttention, totalClients }
+  return { total, needsAttention, totalClients, average: ratings._avg.rating, replied }
 }
 
 /** Clients for the filter dropdown and the add-review form. */

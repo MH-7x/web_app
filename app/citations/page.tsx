@@ -4,6 +4,7 @@ import { connection } from "next/server"
 import { Suspense } from "react"
 
 import { CitationsWorkspace } from "@/components/citations/workspace"
+import { PageHeader } from "@/components/page-header"
 import { TableSkeleton } from "@/components/skeletons"
 import { countUntracked, listClientCitations, listClientSummaries, listCompetitors, listSources } from "@/lib/citations"
 import { getClient } from "@/lib/clients"
@@ -13,8 +14,8 @@ export const metadata: Metadata = { title: "Citations" }
 
 export default function CitationsPage() {
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Citations</h1>
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+      <PageHeader title="Citations" description="Directory listings, contact details and backlinks" />
       <Suspense fallback={<TableSkeleton rows={8} />}>
         <CitationsContent />
       </Suspense>

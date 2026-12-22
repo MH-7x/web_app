@@ -70,7 +70,7 @@ function Body({ clientId, citation, onClose, onSaved }: { clientId: string; cita
             </option>
           ))}
         </Select>
-        <p className="text-xs text-muted-foreground">Adding a URL with no status saves it as Pending. Use Check link in the table to confirm the page loads.</p>
+        <p className="text-xs text-muted-foreground">A URL with no status is saved as Pending.</p>
       </div>
 
       {error && <ErrorNote message={error} />}

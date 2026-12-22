@@ -59,7 +59,7 @@ export function CompetitorsPanel({
     <Card className="overflow-hidden">
       {confirmDialog}
       <div className="flex items-center gap-3 px-5 py-4">
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Swords className="size-5 text-muted-foreground" />
           <span className="flex-1">
             <span className="block font-semibold">Competitor comparison</span>
@@ -105,7 +105,7 @@ export function CompetitorsPanel({
                       <p className="text-xs font-medium text-muted-foreground">Missing from your listings ({r.missingFromClient.length}):</p>
                       <ul className="flex flex-wrap gap-1.5">
                         {r.missingFromClient.map((m) => (
-                          <li key={m.id} className="rounded-md bg-background px-2 py-0.5 text-xs ring-1 ring-foreground/10" title={m.unchecked ? "Not checked yet for this client" : "Not listed"}>
+                          <li key={m.id} className="rounded-lg bg-background px-2 py-0.5 text-xs border border-border" title={m.unchecked ? "Not checked yet for this client" : "Not listed"}>
                             {m.name}
                             {m.unchecked && <span className="text-muted-foreground"> (unchecked)</span>}
                           </li>
@@ -222,7 +222,7 @@ function CompetitorForm({
             <legend className="text-xs font-medium text-muted-foreground">{TIER_LABEL[g.tier]}</legend>
             <div className="grid gap-1 sm:grid-cols-2">
               {g.items.map((c) => (
-                <label key={c.source.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring">
+                <label key={c.source.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring">
                   <input type="checkbox" checked={picked.has(c.source.id)} onChange={() => toggle(c.source.id)} className="size-4 accent-primary" />
                   {c.source.name}
                 </label>

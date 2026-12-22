@@ -77,7 +77,7 @@ export function ForgotPasswordDialog() {
 
   return (
     <>
-      <button type="button" onClick={() => onOpenChange(true)} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+      <button type="button" onClick={() => onOpenChange(true)} className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
         Forgot password?
       </button>
       <Dialog open={open} onOpenChange={onOpenChange}>

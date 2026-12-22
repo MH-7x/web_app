@@ -1,12 +1,13 @@
 "use client"
 
-import { CalendarDays, ExternalLink, Loader2, Plus, Trash2 } from "lucide-react"
+import { CalendarDays, Download, Loader2, Plus, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import { EmptyState } from "@/components/empty-state"
+import { downloadCalendarCsv } from "@/components/social/download-calendar"
 import { CalendarStatusBadge, LanguageBadge } from "@/components/social/parts"
 import {
   AlertDialog,
@@ -17,9 +18,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Select } from "@/components/ui/input"
-import { formatShortDate, type SocialCalendarDTO } from "@/lib/social-types"
-import { cn } from "@/lib/utils"
+import { chipClass } from "@/components/tab-styles"
+import { formatShortDate, WEEKDAYS, type SocialCalendarDTO } from "@/lib/social-types"
 
 interface CalendarListProps {
   initialCalendars: SocialCalendarDTO[]
@@ -36,6 +38,7 @@ export function CalendarList({ initialCalendars, clients, defaultClientId = "" }
   const [langFilter, setLangFilter] = useState<LangFilter>("all")
   const [pendingDelete, setPendingDelete] = useState<SocialCalendarDTO | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [exportingId, setExportingId] = useState<string | null>(null)
 
   const filtered = useMemo(() => {
     return calendars.filter((c) => {
@@ -64,26 +67,32 @@ export function CalendarList({ initialCalendars, clients, defaultClientId = "" }
     }
   }
 
+  async function exportCsv(cal: SocialCalendarDTO) {
+    setExportingId(cal.id)
+    try {
+      await downloadCalendarCsv(cal.id, `${cal.clientName}-social-calendar-${cal.startDate}-to-${cal.endDate}.csv`)
+      setCalendars((prev) => prev.map((c) => (c.id === cal.id ? { ...c, status: "exported" } : c)))
+      toast.success(`Exported ${cal.counts.total} posts to CSV`)
+    } catch (error) {
+      toast.error("Export failed", { description: error instanceof Error ? error.message : "Please try again." })
+    } finally {
+      setExportingId(null)
+    }
+  }
+
   return (
     <div className="space-y-4">
-      {/* Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {calendars.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <Select
-            aria-label="Filter by client"
-            value={clientFilter}
-            onChange={(e) => setClientFilter(e.target.value)}
-            className="h-8 w-56 text-xs"
-          >
-            <option value="">All clients ({clients.length})</option>
+          <Select aria-label="Filter by client" value={clientFilter} onChange={(e) => setClientFilter(e.target.value)} className="w-full md:w-60">
+            <option value="">All clients</option>
             {clients.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
           </Select>
-
-          <div role="group" aria-label="Filter by language" className="flex rounded-md border border-border p-0.5">
+          <div role="group" aria-label="Filter by language" className="flex gap-2">
             {(
               [
                 { value: "all", label: "All" },
@@ -91,112 +100,66 @@ export function CalendarList({ initialCalendars, clients, defaultClientId = "" }
                 { value: "ar", label: "AR" },
               ] as const
             ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={langFilter === opt.value}
-                onClick={() => setLangFilter(opt.value)}
-                className={cn(
-                  "rounded px-2.5 py-1 text-xs font-medium transition-colors",
-                  langFilter === opt.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
+              <button key={opt.value} type="button" aria-pressed={langFilter === opt.value} onClick={() => setLangFilter(opt.value)} className={chipClass(langFilter === opt.value)}>
                 {opt.label}
               </button>
             ))}
           </div>
+          <p className="ms-auto text-sm text-muted-foreground tabular-nums">
+            {filtered.length} {filtered.length === 1 ? "calendar" : "calendars"}
+          </p>
         </div>
-
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {filtered.length} {filtered.length === 1 ? "calendar" : "calendars"}
-        </p>
-      </div>
+      )}
 
       {filtered.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
-          title={calendars.length === 0 ? "No social calendars yet" : "No matching calendars"}
-          description={
-            calendars.length === 0
-              ? "Scrape a client's sitemap for keywords, set a posting schedule, and generate parasite-SEO Facebook & Instagram posts with 1:1 banner prompts."
-              : "Try clearing the client or language filter above, or create a new calendar."
-          }
+          title={calendars.length === 0 ? "No calendars yet" : "No matching calendars"}
+          description={calendars.length === 0 ? "Create a calendar to plan a client's posts." : "Try another client or language."}
         >
           <Link href="/social/new" className={buttonVariants()}>
-            <Plus /> New Calendar
+            <Plus /> New calendar
           </Link>
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className="w-full min-w-[700px] text-sm">
-            <thead className="border-b border-border bg-muted/50 text-left text-[11px] tracking-wider text-muted-foreground uppercase">
-              <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Date Range</th>
-                <th className="px-4 py-3 font-medium">Posts</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Language</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((cal) => (
-                <tr key={cal.id} className="transition-colors hover:bg-muted/30">
-                  <td className="px-4 py-3">
-                    <Link href={`/social/${cal.id}`} className="font-medium text-foreground hover:text-primary hover:underline">
+        <ul className="space-y-3">
+          {filtered.map((cal) => (
+            <li key={cal.id}>
+              <Card className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:p-6">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/social/${cal.id}`} className="font-semibold hover:text-primary">
                       {cal.clientName}
                     </Link>
-                    {cal.websiteUrl && (
-                      <p className="max-w-[260px] truncate text-xs text-muted-foreground">{cal.websiteUrl}</p>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <Link href={`/social/${cal.id}`} className="block hover:text-primary">
-                      <span className="font-medium tabular-nums">
-                        {formatShortDate(cal.startDate)} – {formatShortDate(cal.endDate)}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {cal.months} {cal.months === 1 ? "month" : "months"} · {cal.postsPerWeek}/week
-                      </span>
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap tabular-nums">
-                    <span className="font-medium">{cal.counts.total}</span>
-                    <span className="text-xs text-muted-foreground"> posts</span>
-                  </td>
-                  <td className="px-4 py-3">
                     <CalendarStatusBadge status={cal.status} />
-                  </td>
-                  <td className="px-4 py-3">
                     <LanguageBadge language={cal.language} />
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <Link href={`/social/${cal.id}`} className={buttonVariants({ variant: "outline", size: "xs" })}>
-                        <ExternalLink /> Open
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label={`Delete calendar for ${cal.clientName}`}
-                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => setPendingDelete(cal)}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {formatShortDate(cal.startDate)} – {formatShortDate(cal.endDate)} · {cal.counts.total} posts
+                  </p>
+                  <p className="text-xs text-subtle">{WEEKDAYS.filter((d) => cal.postingDays.includes(d.index)).map((d) => d.short).join(", ")}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/social/${cal.id}`} className={buttonVariants({ variant: "outline" })}>
+                    View
+                  </Link>
+                  <Button variant="ghost" disabled={exportingId !== null || cal.counts.total === 0} onClick={() => void exportCsv(cal)}>
+                    {exportingId === cal.id ? <Loader2 className="animate-spin" /> : <Download />} Export CSV
+                  </Button>
+                  <Button variant="ghost" size="icon" aria-label={`Delete calendar for ${cal.clientName}`} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => setPendingDelete(cal)}>
+                    <Trash2 />
+                  </Button>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!pendingDelete} onOpenChange={(open) => !open && !deleting && setPendingDelete(null)}>
         <AlertDialogContent>
-          <AlertDialogTitle>Delete social calendar?</AlertDialogTitle>
+          <AlertDialogTitle>Delete calendar?</AlertDialogTitle>
           <AlertDialogDescription>
             {pendingDelete
               ? `This will permanently delete the ${pendingDelete.clientName} calendar (${pendingDelete.counts.total} posts) from ${pendingDelete.startDate} to ${pendingDelete.endDate}. This action cannot be undone.`
@@ -208,7 +171,7 @@ export function CalendarList({ initialCalendars, clients, defaultClientId = "" }
             </AlertDialogClose>
             <Button variant="destructive" disabled={deleting} onClick={() => void confirmDelete()}>
               {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
-              Delete Calendar
+              Delete calendar
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

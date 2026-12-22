@@ -4,6 +4,7 @@ import { Suspense } from "react"
 
 import { FormSkeleton } from "@/components/skeletons"
 import { ClientForm } from "@/components/client-form"
+import { PageHeader } from "@/components/page-header"
 import { normalizeUaeNumber, displayDomain, type ClientInput } from "@/lib/client-schema"
 import { getClient } from "@/lib/clients"
 
@@ -16,11 +17,8 @@ function national(e164: string) {
 
 export default function EditClientPage(props: PageProps<"/clients/[id]/edit">) {
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Edit Client</h1>
-        <p className="text-sm text-muted-foreground">Update company details, brand specs and coverage.</p>
-      </header>
+    <div className="mx-auto max-w-160 space-y-4 md:space-y-6">
+      <PageHeader title="Edit client" description="Company details, brand and coverage" />
       <Suspense fallback={<FormSkeleton />}>
         <EditForm params={props.params} />
       </Suspense>

@@ -59,21 +59,21 @@ function ModelPicker({ activeModel, onChange, hasKey }: { activeModel: string; o
 
   return (
     <div className="space-y-3 border-t border-border pt-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-medium">Available Models</h3>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-sm font-medium">Available models</h3>
           <p className="text-xs text-muted-foreground">
-            Active: <span className="font-mono">{activeModel}</span>. Saved in the database and applied immediately.
+            Active: <span className="font-mono">{activeModel}</span>
           </p>
         </div>
         <Button variant="outline" onClick={refresh} disabled={loading || !hasKey}>
-          {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh Models
+          {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh models
         </Button>
       </div>
 
       {error && <ErrorNote message={error} />}
       {unavailable && (
-        <p role="alert" className="flex items-start gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+        <p role="alert" className="flex items-start gap-2 rounded-lg bg-warning-light px-3 py-2 text-sm text-warning-text">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <span>{activeModel} is no longer available for this API key. Pick another model below.</span>
         </p>
@@ -161,30 +161,30 @@ export function ApiKeysTab({ initialMasked, model }: { initialMasked: string | n
   }
 
   return (
-    <Card className="max-w-2xl space-y-5 p-5">
+    <Card className="max-w-2xl space-y-5 p-4 md:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <KeyRound className="size-4 text-muted-foreground" /> API Configuration
+          <KeyRound className="size-4 text-muted-foreground" /> API keys
         </h2>
         <Badge variant={masked ? "success" : "destructive"}>{masked ? "Key set" : "Not set"}</Badge>
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="gemini-key" className="text-xs font-normal text-muted-foreground">
-          Gemini API Key (GEMINI_API_KEY)
+          Gemini API key
         </Label>
         {editing ? (
           <div className="flex gap-2">
-            <Input id="gemini-key" type={show ? "text" : "password"} value={value} onChange={(e) => setValue(e.target.value)} placeholder="Paste the new key" autoComplete="off" spellCheck={false} disabled={saving} className="h-10 font-mono" autoFocus />
-            <Button type="button" variant="outline" size="icon-lg" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide key" : "Show key"} className="size-10">
+            <Input id="gemini-key" type={show ? "text" : "password"} value={value} onChange={(e) => setValue(e.target.value)} placeholder="Paste the new key" autoComplete="off" spellCheck={false} disabled={saving} className="font-mono" autoFocus />
+            <Button type="button" variant="outline" size="icon-lg" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide key" : "Show key"}>
               {show ? <EyeOff /> : <Eye />}
             </Button>
           </div>
         ) : (
-          <Input id="gemini-key" readOnly value={masked ?? ""} placeholder="No key saved yet" className="h-10 font-mono" />
+          <Input id="gemini-key" readOnly value={masked ?? ""} placeholder="No key saved yet" className="font-mono" />
         )}
         <p className="text-xs text-muted-foreground">
-          Stored encrypted in the database. A key set in the server&apos;s environment variables (GEMINI_API_KEY) is used until you save one here. The full key is never sent back to the browser. Changing it takes effect immediately.
+          Stored encrypted. The server&apos;s GEMINI_API_KEY is used until a key is saved here.
         </p>
       </div>
 
@@ -224,11 +224,11 @@ export function ApiKeysTab({ initialMasked, model }: { initialMasked: string | n
             </Button>
           </>
         )}
-        {saved && !editing && <span className="text-sm text-emerald-600 dark:text-emerald-400">Saved.</span>}
+        {saved && !editing && <span className="text-sm text-success-text">Saved.</span>}
       </div>
 
       {test.state === "ok" && (
-        <p role="status" className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400">
+        <p role="status" className="rounded-lg bg-success-light px-3 py-2 text-sm text-success-text">
           Connected. Gemini answered using {test.model}.
         </p>
       )}

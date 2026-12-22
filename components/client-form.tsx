@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, ArrowRight, Check, MapPin, Plus, Sofa, Truck, X, Zap } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Loader2, MapPin, Plus, Sofa, Truck, X } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useId, useRef, useState, useTransition } from "react"
@@ -8,6 +8,7 @@ import { useId, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 import { PlaceField } from "@/components/clients/place-field"
 import { SetupProgress } from "@/components/clients/setup-progress"
+import { Stepper } from "@/components/stepper"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input, Label, Select, Textarea } from "@/components/ui/input"
 import { createClientAction, updateClientAction } from "@/lib/actions"
@@ -24,11 +25,7 @@ import { CATEGORIES, CATEGORY_INFO, EMIRATES, INITIAL_SETUP_OPTIONS, SERVICES_BY
 import type { SetupClient, SetupStepId } from "@/lib/onboarding"
 import { cn } from "@/lib/utils"
 
-const STEPS = [
-  { title: "Company Info", hint: "Emirate, coverage & contacts" },
-  { title: "Brand & Style", hint: "Tone, profile & links" },
-  { title: "Initial Setup", hint: "What to generate first" },
-] as const
+const STEPS = ["Company", "Brand", "Initial setup"] as const
 
 type Props =
   | { mode: "create"; clientId?: undefined; initial?: undefined }
@@ -121,9 +118,9 @@ export function ClientForm({ mode, clientId, initial }: Props) {
         if (wizard && !last) goNext()
         else submit()
       }}
-      className="space-y-5"
+      className="space-y-4 md:space-y-6"
     >
-      {wizard && <Stepper step={step} />}
+      {wizard && <Stepper steps={STEPS} current={step} onSelect={setStep} />}
 
       {formError && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
@@ -138,73 +135,28 @@ export function ClientForm({ mode, clientId, initial }: Props) {
       {show(1) && <BrandStep values={values} errors={errors} set={set} />}
       {show(2) && <SetupStep values={values} set={set} edit={!wizard} />}
 
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-card px-5 py-4 ring-1 ring-foreground/10">
-        <p className="text-sm text-muted-foreground max-sm:hidden">
-          {wizard ? `Step ${step + 1} of ${STEPS.length}` : "Changes apply to every module that uses this client."}
-        </p>
-        <div className="ml-auto flex gap-2">
-          {wizard && step > 0 ? (
-            <Button type="button" variant="outline" size="lg" onClick={() => setStep(step - 1)} disabled={pending}>
-              <ArrowLeft /> Back
-            </Button>
-          ) : (
-            <Link
-              href={wizard ? "/clients" : `/clients/${clientId}`}
-              className={buttonVariants({ variant: "outline", size: "lg" })}
-            >
-              Cancel
-            </Link>
-          )}
-          {wizard && !last ? (
-            <Button type="submit" size="lg">
-              Save &amp; Continue to {STEPS[step + 1].title} <ArrowRight />
-            </Button>
-          ) : (
-            <Button type="submit" size="lg" disabled={pending}>
-              {wizard ? <Zap /> : <Check />}
-              {pending ? "Saving…" : wizard ? (values.initialSetup.length ? "Create Client & Generate" : "Create Client") : "Save Changes"}
-            </Button>
-          )}
-        </div>
+      <div className="flex flex-wrap justify-end gap-2">
+        {wizard && step > 0 ? (
+          <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={pending}>
+            <ArrowLeft className="rtl:rotate-180" /> Back
+          </Button>
+        ) : (
+          <Link href={wizard ? "/clients" : `/clients/${clientId}`} className={buttonVariants({ variant: "ghost" })}>
+            Cancel
+          </Link>
+        )}
+        {wizard && !last ? (
+          <Button type="submit">
+            Next <ArrowRight className="rtl:rotate-180" />
+          </Button>
+        ) : (
+          <Button type="submit" disabled={pending}>
+            {pending ? <Loader2 className="animate-spin" /> : <Check />}
+            {wizard ? (values.initialSetup.length ? "Create and generate" : "Create client") : "Save changes"}
+          </Button>
+        )}
       </div>
     </form>
-  )
-}
-
-/* ---------------------------------------------------------------- stepper */
-
-function Stepper({ step }: { step: number }) {
-  return (
-    <ol className="rounded-xl bg-card p-5 ring-1 ring-foreground/10">
-      <div className="grid gap-3 sm:grid-cols-3">
-        {STEPS.map((s, i) => {
-          const state = i < step ? "done" : i === step ? "active" : "todo"
-          return (
-            <li
-              key={s.title}
-              aria-current={state === "active" ? "step" : undefined}
-              className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5", state === "active" && "bg-muted")}
-            >
-              <span
-                className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold",
-                  state === "todo" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
-                )}
-              >
-                {state === "done" ? <Check className="size-4" /> : i + 1}
-              </span>
-              <span className="min-w-0">
-                <span className={cn("block text-sm font-medium", state === "todo" && "text-muted-foreground")}>{s.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{s.hint}</span>
-              </span>
-            </li>
-          )
-        })}
-      </div>
-      <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted" role="presentation">
-        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
-      </div>
-    </ol>
   )
 }
 
@@ -218,9 +170,9 @@ type StepProps = {
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-5 rounded-xl bg-card p-6 ring-1 ring-foreground/10">
+    <section className="space-y-5 rounded-xl border border-border bg-card p-4 md:p-6">
       <header>
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-base font-semibold">{title}</h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </header>
       {children}
@@ -274,8 +226,8 @@ function Field({
 
 function PhoneInput({ value, onChange, ...aria }: { value: string; onChange: (v: string) => void } & Omit<React.ComponentProps<"input">, "value" | "onChange">) {
   return (
-    <div className="flex">
-      <span className="flex h-9 items-center rounded-l-lg border border-r-0 border-input bg-muted px-2.5 text-sm text-muted-foreground">
+    <div dir="ltr" className="flex">
+      <span className="flex h-10 items-center rounded-l-lg border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
         +971
       </span>
       <Input
@@ -341,10 +293,10 @@ function CompanyStep({
   }
 
   return (
-    <Section title="Company Identity & Coverage" description="Core registration details and operational footprint across the Emirates.">
+    <Section title="Company and coverage">
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Business Category</legend>
-        <div role="radiogroup" aria-label="Business Category" className="grid gap-3 sm:grid-cols-3">
+        <legend className="text-sm font-medium">Category</legend>
+        <div role="radiogroup" aria-label="Category" className="grid gap-3 sm:grid-cols-3">
           {CATEGORIES.map((c) => {
             const on = values.category === c
             const Icon = c === "used_furniture" ? Sofa : Truck
@@ -352,8 +304,8 @@ function CompanyStep({
               <label
                 key={c}
                 className={cn(
-                  "flex cursor-pointer flex-col gap-2 rounded-xl bg-muted/60 p-4 ring-1 ring-transparent transition-colors hover:bg-muted has-focus-visible:ring-ring",
-                  on && "bg-primary/5 ring-2 ring-primary"
+                  "flex cursor-pointer flex-col gap-2 rounded-xl border border-border p-4 transition-colors hover:border-border-hover has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                  on && "border-primary bg-primary-light hover:border-primary"
                 )}
               >
                 <input type="radio" name="category" value={c} checked={on} onChange={() => changeCategory(c)} className="sr-only" />
@@ -374,20 +326,18 @@ function CompanyStep({
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Company Name (English)" required error={errors.name} hint="Official trade license name in Latin script.">
+        <Field label="Company name (English)" required error={errors.name}>
           {(p) => <Input {...p} value={values.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Al Afnan Furniture Transfer" autoComplete="organization" />}
         </Field>
         <Field
-          label="Company Name (Arabic)"
+          label="Company name (Arabic)"
           required
           error={errors.nameAr}
-          hint="مطلوب للإعلانات والحملات الموجهة للجمهور العربي"
-          action={<span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">RTL</span>}
         >
           {(p) => <Input {...p} dir="rtl" lang="ar" value={values.nameAr} onChange={(e) => set("nameAr", e.target.value)} placeholder="مثال: نقل أثاث الأفنان" />}
         </Field>
 
-        <Field label="Primary Emirate" required error={errors.emirate} hint="The default geo-anchor for localized campaign bids.">
+        <Field label="Primary emirate" required error={errors.emirate}>
           {(p) => (
             <Select {...p} value={values.emirate} onChange={(e) => {
                 set("emirate", e.target.value)
@@ -395,7 +345,7 @@ function CompanyStep({
                 if (values.emiratesServed.includes(e.target.value)) set("emiratesServed", values.emiratesServed.filter((x) => x !== e.target.value))
               }}>
               <option value="" disabled>
-                Select primary HQ location
+                Select an emirate
               </option>
               {EMIRATES.map((e) => (
                 <option key={e} value={e}>
@@ -405,18 +355,17 @@ function CompanyStep({
             </Select>
           )}
         </Field>
-        <Field label="Website URL" error={errors.website} hint="Destination for ad landing pages and conversion tags.">
+        <Field label="Website" error={errors.website}>
           {(p) => <Input {...p} type="url" inputMode="url" value={values.website} onChange={(e) => set("website", e.target.value)} placeholder="https://alafnanmovers.ae" />}
         </Field>
 
-        <Field label="Contact Phone" required error={errors.phone} hint="Default call extension number for Google Search Ads.">
+        <Field label="Phone" required error={errors.phone}>
           {(p) => <PhoneInput {...p} value={values.phone} onChange={(v) => set("phone", v)} />}
         </Field>
         <Field
-          label="WhatsApp Booking Line"
+          label="WhatsApp"
           required
           error={errors.whatsapp}
-          hint="Direct click-to-chat link used in Meta lead ads."
           action={
             <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
               <input
@@ -436,17 +385,17 @@ function CompanyStep({
 
       <fieldset className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <legend className="text-sm font-medium">Emirates We Serve</legend>
+          <legend className="text-sm font-medium">Other emirates served</legend>
           {values.emiratesServed.length > 0 && (
-            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
               {values.emiratesServed.length} {values.emiratesServed.length === 1 ? "emirate" : "emirates"}
             </span>
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          {values.emirate ? `Other emirates you serve besides ${values.emirate}.` : "Pick the primary emirate first, then add the other emirates you serve."} Not used in GBP descriptions.
+          {values.emirate ? `Besides ${values.emirate}. ` : "Pick the primary emirate first. "}Not used in GBP descriptions.
         </p>
-        <div className="flex flex-wrap gap-2 rounded-lg bg-muted/60 p-3">
+        <div className="flex flex-wrap gap-2">
           {EMIRATES.filter((e) => e !== values.emirate).map((e) => {
             const on = values.emiratesServed.includes(e)
             return (
@@ -456,8 +405,8 @@ function CompanyStep({
                 aria-pressed={on}
                 onClick={() => set("emiratesServed", on ? values.emiratesServed.filter((x) => x !== e) : [...values.emiratesServed, e])}
                 className={cn(
-                  "flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm ring-1 transition-colors",
-                  on ? "bg-primary text-primary-foreground ring-primary" : "bg-background ring-foreground/10 hover:bg-muted"
+                  "flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors",
+                  on ? "border-primary bg-primary-light font-medium text-primary" : "border-border hover:border-border-hover"
                 )}
               >
                 {on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
@@ -468,20 +417,20 @@ function CompanyStep({
         </div>
       </fieldset>
 
-      <Field label="Areas Served (key focus neighborhoods)" hint="Press Enter or comma to add. Used for location-anchored pages and GBP geotargets.">
+      <Field label="Areas served" hint="Press Enter or comma to add.">
         {(p) => (
-          <div className="space-y-2 rounded-lg bg-muted/60 p-3">
+          <div className="space-y-2">
             {values.areas.length > 0 && (
               <ul className="flex flex-wrap gap-2">
                 {values.areas.map((area) => (
-                  <li key={area} className="flex items-center gap-1.5 rounded-md bg-background py-1 pr-1 pl-2 text-sm ring-1 ring-foreground/10">
+                  <li key={area} className="flex items-center gap-1.5 rounded-lg bg-background py-1 pr-1 pl-2 text-sm border border-border">
                     <MapPin className="size-3.5 text-muted-foreground" />
                     {area}
                     <button
                       type="button"
                       aria-label={`Remove ${area}`}
                       onClick={() => set("areas", values.areas.filter((a) => a !== area))}
-                      className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="relative after:absolute after:-inset-2.5 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <X className="size-3.5" />
                     </button>
@@ -500,9 +449,9 @@ function CompanyStep({
                     addArea()
                   }
                 }}
-                placeholder="Type a neighborhood (e.g. Arabian Ranches, Al Majaz)"
+                placeholder="e.g. Arabian Ranches, Al Majaz"
               />
-              <Button type="button" onClick={addArea} size="lg">
+              <Button type="button" variant="outline" onClick={addArea}>
                 <Plus /> Add
               </Button>
             </div>
@@ -513,25 +462,25 @@ function CompanyStep({
       <fieldset aria-describedby="services-error" className="space-y-2">
         <div className="flex items-center justify-between">
           <legend className="text-sm font-medium">
-            Services Offered <span className="text-destructive">*</span>
+            Services <span className="text-destructive">*</span>
           </legend>
           <button
             type="button"
             onClick={() => set("services", allSelected ? customServices : [...predefined, ...customServices])}
-            className="text-sm text-primary hover:underline"
+            className="min-h-10 text-sm font-medium text-primary hover:underline"
           >
             {allSelected ? "Clear all" : "Select all"}
           </button>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2">
           {serviceOptions.map((s) => {
             const checked = values.services.includes(s.value)
             return (
               <label
                 key={s.value}
                 className={cn(
-                  "flex cursor-pointer items-start gap-2.5 rounded-lg bg-muted/60 p-3 ring-1 ring-transparent transition-colors hover:bg-muted has-focus-visible:ring-ring",
-                  checked && "ring-primary/40"
+                  "flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 transition-colors hover:border-border-hover has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                  checked && "border-primary bg-primary-light hover:border-primary"
                 )}
               >
                 <input
@@ -548,7 +497,7 @@ function CompanyStep({
             )
           })}
         </div>
-        <div className="space-y-2 rounded-lg bg-muted/60 p-3">
+        <div className="space-y-2">
           <div className="flex gap-2">
             <Input
               aria-label="Add a custom service"
@@ -560,22 +509,22 @@ function CompanyStep({
                   addCustomService()
                 }
               }}
-              placeholder="e.g. Curtain installation, TV mounting..."
+              placeholder="Add another service"
             />
-            <Button type="button" onClick={addCustomService} size="lg">
+            <Button type="button" variant="outline" onClick={addCustomService}>
               <Plus /> Add
             </Button>
           </div>
           {customServices.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {customServices.map((service) => (
-                <li key={service} className="flex items-center gap-1.5 rounded-full bg-background py-1 pr-1 pl-3 text-sm ring-1 ring-foreground/10">
+                <li key={service} className="flex items-center gap-1.5 rounded-full bg-background py-1 pr-1 pl-3 text-sm border border-border">
                   {service}
                   <button
                     type="button"
                     aria-label={`Remove ${service}`}
                     onClick={() => set("services", values.services.filter((s) => s !== service))}
-                    className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="relative rounded-full p-0.5 after:absolute after:-inset-2.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     <X className="size-3.5" />
                   </button>
@@ -606,9 +555,9 @@ function ColorField({ label, value, error, onChange }: { label: string; value: s
             aria-label={`${label} picker`}
             value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000"}
             onChange={(e) => onChange(e.target.value)}
-            className="size-9 shrink-0 cursor-pointer rounded-lg border border-input bg-background p-1"
+            className="size-10 shrink-0 cursor-pointer rounded-lg border border-input bg-surface p-1"
           />
-          <Input {...p} value={value} onChange={(e) => onChange(e.target.value)} placeholder="#0f766e" spellCheck={false} className="font-mono" />
+          <Input {...p} value={value} onChange={(e) => onChange(e.target.value)} placeholder="#FF6B35" spellCheck={false} className="font-mono" />
         </div>
       )}
     </Field>
@@ -618,20 +567,20 @@ function ColorField({ label, value, error, onChange }: { label: string; value: s
 function BrandStep({ values, errors, set }: StepProps) {
   return (
     <>
-    <Section title="Brand & Style" description="Used to keep generated copy on-brand.">
+    <Section title="Brand">
       <div className="grid gap-5 sm:grid-cols-2">
-        <ColorField label="Primary Color" value={values.primaryColor} error={errors.primaryColor} onChange={(v) => set("primaryColor", v)} />
-        <ColorField label="Secondary Color" value={values.secondaryColor} error={errors.secondaryColor} onChange={(v) => set("secondaryColor", v)} />
-        <Field label="Fleet / Truck Type" hint="e.g. “3-ton closed box truck, white with teal lettering”.">
+        <ColorField label="Primary color" value={values.primaryColor} error={errors.primaryColor} onChange={(v) => set("primaryColor", v)} />
+        <ColorField label="Secondary color" value={values.secondaryColor} error={errors.secondaryColor} onChange={(v) => set("secondaryColor", v)} />
+        <Field label="Truck type">
           {(p) => <Input {...p} value={values.truckType} onChange={(e) => set("truckType", e.target.value)} placeholder="e.g. Mercedes Actros" />}
         </Field>
-        <Field label="Staff Uniform" hint="e.g. “Teal polo shirt with embroidered badge, khaki trousers”.">
+        <Field label="Staff uniform">
           {(p) => <Input {...p} value={values.uniform} onChange={(e) => set("uniform", e.target.value)} placeholder="e.g. Teal polo shirt" />}
         </Field>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Tone of Voice</legend>
+        <legend className="text-sm font-medium">Tone of voice</legend>
         <div className="flex flex-wrap gap-2">
           {TONES.map((tone) => {
             const on = values.tones.includes(tone)
@@ -642,8 +591,8 @@ function BrandStep({ values, errors, set }: StepProps) {
                 aria-pressed={on}
                 onClick={() => set("tones", on ? values.tones.filter((t) => t !== tone) : [...values.tones, tone])}
                 className={cn(
-                  "flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm ring-1 transition-colors",
-                  on ? "bg-primary text-primary-foreground ring-primary" : "bg-muted/60 ring-transparent hover:bg-muted"
+                  "flex h-10 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors",
+                  on ? "border-primary bg-primary-light font-medium text-primary" : "border-border hover:border-border-hover"
                 )}
               >
                 {on && <Check className="size-3.5" />}
@@ -654,22 +603,22 @@ function BrandStep({ values, errors, set }: StepProps) {
         </div>
       </fieldset>
 
-      <Field label="Internal Operating Notes" hint="Anything the writers should know (client requests, operating constraints).">
+      <Field label="Internal notes" hint="Requests and constraints the writers should know.">
         {(p) => <Textarea {...p} value={values.notes} onChange={(e) => set("notes", e.target.value)} placeholder="e.g. Client wants the WhatsApp button prominent on all ad copy." rows={4} />}
       </Field>
     </Section>
-    <Section title="Company Profile" description="Everything the client has told you about the business. The landing page generator and other content tools use it so the copy carries real details.">
+    <Section title="Company profile" description="Content tools use these details in the copy.">
       <Field
-        label="Company Profile"
+        label="Profile"
         error={errors.companyProfile}
-        hint={`${values.companyProfile.length.toLocaleString("en-US")} / ${MAX_COMPANY_PROFILE.toLocaleString("en-US")} characters. Paste it from WhatsApp, a brochure or the client's own notes.`}
+        hint={`${values.companyProfile.length.toLocaleString("en-US")} / ${MAX_COMPANY_PROFILE.toLocaleString("en-US")} characters`}
       >
         {(p) => (
           <Textarea
             {...p}
             value={values.companyProfile}
             onChange={(e) => set("companyProfile", e.target.value)}
-            placeholder="Paste the company's full profile: services, selling points, years of experience, fleet details, certifications, pricing advantages, customer testimonials..."
+            placeholder="Services, selling points, experience, fleet, certifications, testimonials"
             rows={12}
           />
         )}
@@ -686,7 +635,7 @@ function LinksSection({ values, errors, set }: StepProps) {
   }
 
   return (
-    <Section title="Links" description="Social pages and the Drive folder. Used by the WhatsApp message on the client page.">
+    <Section title="Links" description="Used in the WhatsApp message on the client page.">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Facebook Page URL" error={errors.facebookUrl}>
           {(p) => <Input {...p} type="url" inputMode="url" value={values.facebookUrl} onChange={(e) => set("facebookUrl", e.target.value)} placeholder="https://facebook.com/alafnanmovers" />}
@@ -694,18 +643,18 @@ function LinksSection({ values, errors, set }: StepProps) {
         <Field label="Instagram Page URL" error={errors.instagramUrl}>
           {(p) => <Input {...p} type="url" inputMode="url" value={values.instagramUrl} onChange={(e) => set("instagramUrl", e.target.value)} placeholder="https://instagram.com/alafnanmovers" />}
         </Field>
-        <Field label="Google Drive Link" error={errors.driveLink} hint="Folder where the client's assets are stored." className="sm:col-span-2">
+        <Field label="Google Drive folder" error={errors.driveLink} className="sm:col-span-2">
           {(p) => <Input {...p} type="url" inputMode="url" value={values.driveLink} onChange={(e) => set("driveLink", e.target.value)} placeholder="https://drive.google.com/drive/folders/..." />}
         </Field>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Other Links</legend>
+        <legend className="text-sm font-medium">Other links</legend>
         {values.otherLinks.map((link, i) => (
           <div key={i} className="flex gap-2">
             <Input aria-label={`Other link ${i + 1} label`} value={link.label} onChange={(e) => updateLink(i, { label: e.target.value })} placeholder="Label (e.g. TikTok)" className="w-40 shrink-0" />
             <Input aria-label={`Other link ${i + 1} URL`} type="url" inputMode="url" value={link.url} onChange={(e) => updateLink(i, { url: e.target.value })} placeholder="https://tiktok.com/@alafnan" />
-            <Button type="button" variant="outline" size="icon-lg" aria-label={`Remove other link ${i + 1}`} onClick={() => set("otherLinks", values.otherLinks.filter((_, j) => j !== i))} className="size-9 shrink-0">
+            <Button type="button" variant="outline" size="icon" aria-label={`Remove other link ${i + 1}`} onClick={() => set("otherLinks", values.otherLinks.filter((_, j) => j !== i))} className="shrink-0">
               <X />
             </Button>
           </div>
@@ -728,18 +677,9 @@ function LinksSection({ values, errors, set }: StepProps) {
 function SetupStep({ values, set, edit }: Pick<StepProps, "values" | "set"> & { edit: boolean }) {
   return (
     <Section
-      title="Initial Setup"
-      description={
-        edit
-          ? "Content queued to generate for this client."
-          : "Select what to generate right after the client is created."
-      }
+      title="Initial setup"
+      description={edit ? "Saved with the client. Saving does not generate anything." : "Ticked items are generated right after the client is saved."}
     >
-      <p className="rounded-lg bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
-        {edit
-          ? "These choices are saved with the client. Saving changes does not generate anything; use the Content, Ads and GBP Posts pages for that."
-          : "Click Create Client & Generate and the client is saved first, then each ticked item is generated in order, with progress shown here. Leave an item unticked to do it later from its own page."}
-      </p>
       <div className="grid gap-2 sm:grid-cols-2">
         {INITIAL_SETUP_OPTIONS.map((o) => {
           const checked = values.initialSetup.includes(o.value)
@@ -747,8 +687,8 @@ function SetupStep({ values, set, edit }: Pick<StepProps, "values" | "set"> & { 
             <label
               key={o.value}
               className={cn(
-                "flex cursor-pointer items-start gap-2.5 rounded-lg bg-muted/60 p-3 ring-1 ring-transparent transition-colors hover:bg-muted has-focus-visible:ring-ring",
-                checked && "ring-primary/40"
+                "flex cursor-pointer items-start gap-2.5 rounded-lg bg-muted/60 p-3 border border-transparent transition-colors hover:bg-muted has-focus-visible:ring-ring",
+                checked && "border-primary/40"
               )}
             >
               <input

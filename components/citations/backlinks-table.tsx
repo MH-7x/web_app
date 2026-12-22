@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { LINK_STATUSES, LINK_STATUS_LABEL, categoryLabel, type CitationDTO, type LinkStatus } from "@/lib/citations-types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 type Filter = "all" | "none" | LinkStatus
@@ -97,7 +98,7 @@ export function BacklinksTable({ clientId, citations, onReplace }: { clientId: s
               type="button"
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
-              className={cn("flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm ring-1 transition-colors", filter === f ? "bg-primary text-primary-foreground ring-primary" : "bg-background ring-foreground/10 hover:bg-muted")}
+              className={chipClass(filter === f)}
             >
               {f === "all" ? "All" : LINK_STATUS_LABEL[f]}
               <span className={cn("text-xs tabular-nums", filter === f ? "text-primary-foreground/80" : "text-muted-foreground")}>{count}</span>
@@ -107,22 +108,22 @@ export function BacklinksTable({ clientId, citations, onReplace }: { clientId: s
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr className="border-b border-border">
-              <th scope="col" className="px-5 py-2.5 font-medium">Source</th>
-              <th scope="col" className="px-3 py-2.5 text-right font-medium" title="Domain authority">DA</th>
-              <th scope="col" className="px-3 py-2.5 font-medium">Category</th>
-              <th scope="col" className="min-w-64 px-3 py-2.5 font-medium">Link URL</th>
-              <th scope="col" className="px-3 py-2.5 font-medium">Link status</th>
-              <th scope="col" className="px-3 py-2.5 font-medium">Created</th>
-              <th scope="col" className="px-5 py-2.5 text-right font-medium">Actions</th>
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Source</th>
+              <th scope="col" className="text-right" title="Domain authority">DA</th>
+              <th scope="col">Category</th>
+              <th scope="col" className="min-w-64">Link URL</th>
+              <th scope="col">Link status</th>
+              <th scope="col">Created</th>
+              <th scope="col" className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             {shown.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">
+                <td colSpan={7} className="py-10 text-center text-muted-foreground">
                   No backlinks with this status.
                 </td>
               </tr>
@@ -131,24 +132,24 @@ export function BacklinksTable({ clientId, citations, onReplace }: { clientId: s
                 const working = busy.has(c.id)
                 const hasLink = Boolean(c.linkUrl || c.linkStatus)
                 return (
-                  <tr key={c.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                    <td className="px-5 py-2.5">
+                  <tr key={c.id}>
+                    <td>
                       <a href={c.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-primary hover:underline">
                         {c.source.name} <ExternalLink className="size-3 text-muted-foreground" />
                       </a>
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{c.source.domainAuthority || <span className="text-muted-foreground">-</span>}</td>
-                    <td className="px-3 py-2.5">
+                    <td className="text-right tabular-nums">{c.source.domainAuthority || <span className="text-muted-foreground">-</span>}</td>
+                    <td>
                       <Badge variant="muted">{categoryLabel(c.source.category)}</Badge>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td>
                       <LinkUrlInput key={`${c.id}:${c.linkUrl}`} citation={c} disabled={working} onCommit={(linkUrl) => save(c, { linkUrl })} />
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td>
                       <LinkStatusBadge status={c.linkStatus} />
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-muted-foreground tabular-nums">{createdOn(c.linkCreatedAt)}</td>
-                    <td className="px-5 py-2.5">
+                    <td className="whitespace-nowrap text-muted-foreground tabular-nums">{createdOn(c.linkCreatedAt)}</td>
+                    <td>
                       <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <Button type="button" variant="outline" size="sm" onClick={() => checkLink(c)} disabled={working || !c.linkUrl} title={c.linkUrl ? "Load the page and confirm it is still there" : "Add the link URL first"}>
                           {working ? <Loader2 className="animate-spin" /> : <ShieldCheck />} Check link
@@ -196,7 +197,7 @@ function LinkUrlInput({ citation, disabled, onCommit }: { citation: CitationDTO;
         onBlur={commit}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         placeholder="Paste the link once created"
-        className="h-8"
+        
       />
       {citation.linkUrl && (
         <a href={citation.linkUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open the ${citation.source.name} link`} className="shrink-0 text-muted-foreground hover:text-primary">

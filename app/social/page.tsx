@@ -6,7 +6,8 @@ import { connection } from "next/server"
 import { Suspense } from "react"
 
 import { GeminiKeyBanner } from "@/components/gemini-key-banner"
-import { TableSkeleton } from "@/components/skeletons"
+import { PageHeader } from "@/components/page-header"
+import { CardListSkeleton } from "@/components/skeletons"
 import { CalendarList } from "@/components/social/calendar-list"
 import { buttonVariants } from "@/components/ui/button"
 import { getClientOptions } from "@/lib/clients"
@@ -17,24 +18,18 @@ export const metadata: Metadata = { title: "Social Calendar" }
 
 export default function SocialPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Social Calendar</h1>
-          <p className="text-sm text-muted-foreground">
-            Parasite-SEO social media calendars with website keyword scraping, inline humanization, and 1:1 banner prompts.
-          </p>
-        </div>
-        <Link href="/social/new" className={buttonVariants({ size: "lg" })}>
-          <Plus /> New Calendar
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+      <PageHeader title="Social Calendars" description="Plan and manage social media content">
+        <Link href="/social/new" className={buttonVariants()}>
+          <Plus /> New calendar
         </Link>
-      </div>
+      </PageHeader>
 
       <Suspense fallback={null}>
         <GeminiKeyBanner />
       </Suspense>
 
-      <Suspense fallback={<TableSkeleton rows={6} />}>
+      <Suspense fallback={<CardListSkeleton />}>
         <LoadedCalendarList />
       </Suspense>
     </div>

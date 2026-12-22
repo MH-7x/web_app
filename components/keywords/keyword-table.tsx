@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input, Select } from "@/components/ui/input"
 import { COMPETITIONS, keyOf, normalizeChange, normalizeRow, type KeywordRow } from "@/lib/keywords-types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 type Field = keyof KeywordRow
@@ -15,11 +16,11 @@ type Sort = { key: Field; dir: "asc" | "desc" }
 
 const COLUMNS: { key: Field; label: string; numeric?: boolean }[] = [
   { key: "keyword", label: "Keyword" },
-  { key: "avgMonthlySearches", label: "Monthly Searches", numeric: true },
+  { key: "avgMonthlySearches", label: "Monthly searches", numeric: true },
   { key: "threeMonthChange", label: "3-Month Change", numeric: true },
   { key: "competition", label: "Competition" },
-  { key: "topOfPageBidLow", label: "Bid Low", numeric: true },
-  { key: "topOfPageBidHigh", label: "Bid High", numeric: true },
+  { key: "topOfPageBidLow", label: "Bid low", numeric: true },
+  { key: "topOfPageBidHigh", label: "Bid high", numeric: true },
 ]
 
 const RANK = { "": 0, Low: 1, Medium: 2, High: 3 } as const
@@ -35,7 +36,7 @@ function compare(a: KeywordRow, b: KeywordRow, key: Field) {
 
 function Change({ value }: { value: string }) {
   const n = Number.parseFloat(value) || 0
-  return <span className={cn("tabular-nums", n > 0 ? "text-emerald-600 dark:text-emerald-400" : n < 0 ? "text-destructive" : "text-muted-foreground")}>{n > 0 ? `+${value}` : value}</span>
+  return <span className={cn("tabular-nums", n > 0 ? "text-success-text" : n < 0 ? "text-destructive" : "text-muted-foreground")}>{n > 0 ? `+${value}` : value}</span>
 }
 
 function CompetitionBadge({ value }: { value: KeywordRow["competition"] }) {
@@ -141,7 +142,7 @@ export function KeywordTable({
     const isEditing = editing?.id === keyOf(r.keyword) && editing.field === field
     if (isEditing && field === "competition") {
       return (
-        <Select autoFocus aria-label="Competition" value={r.competition} onChange={(e) => setCompetitionOf(r, e.target.value)} onBlur={() => setEditing(null)} className="h-8 w-28">
+        <Select autoFocus aria-label="Competition" value={r.competition} onChange={(e) => setCompetitionOf(r, e.target.value)} onBlur={() => setEditing(null)} className="w-28">
           <option value="">–</option>
           {COMPETITIONS.map((c) => (
             <option key={c}>{c}</option>
@@ -162,7 +163,7 @@ export function KeywordTable({
             if (e.key === "Enter") e.currentTarget.blur()
             if (e.key === "Escape") setEditing(null)
           }}
-          className={cn("h-8", numeric && "w-28 text-right tabular-nums")}
+          className={cn(numeric && "w-28 text-right tabular-nums")}
         />
       )
     }
@@ -206,7 +207,7 @@ export function KeywordTable({
         )}
       </div>
 
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-xl bg-card p-4 border border-border">
         <fieldset className="space-y-1.5">
           <legend className="text-xs font-medium text-muted-foreground">Competition · matches any</legend>
           <div className="flex gap-1.5">
@@ -221,7 +222,7 @@ export function KeywordTable({
                     setLevels((l) => { const n = new Set(l); if (n.has(c)) n.delete(c); else n.add(c); return n })
                     setLimit(PAGE)
                   }}
-                  className={cn("flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm ring-1 transition-colors", on ? "bg-primary text-primary-foreground ring-primary" : "bg-muted/60 ring-transparent hover:bg-muted")}
+                  className={chipClass(on)}
                 >
                   {on && <Check className="size-3.5" />}
                   {c}
@@ -246,11 +247,11 @@ export function KeywordTable({
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-        <table className="w-full min-w-[820px] text-sm">
-          <thead className="bg-muted/60 text-left text-[11px] tracking-wider text-muted-foreground uppercase">
+      <div className="overflow-x-auto rounded-xl bg-card border border-border">
+        <table className="data-table min-w-205">
+          <thead>
             <tr>
-              <th className="w-10 px-3 py-3">
+              <th className="w-10">
                 <input type="checkbox" aria-label="Select all keywords" checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => keyOf(r.keyword))))} className="size-4 accent-primary" />
               </th>
               {COLUMNS.map((c) => {
@@ -264,10 +265,10 @@ export function KeywordTable({
                   </th>
                 )
               })}
-              <th className="px-3 py-3 text-right font-medium">Actions</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody>
             {adding && <AddRow keywords={keywords} onAdd={(row) => onChange([row, ...keywords])} onClose={onCloseAdd} />}
             {shown.map((r) => {
               const id = keyOf(r.keyword)
@@ -341,11 +342,11 @@ function RangeFilter({ label, min, max, onMin, onMax }: { label: string; min: st
         <span className="text-sm text-muted-foreground" aria-hidden>
           ≥
         </span>
-        <Input aria-label={`${label}: at least`} inputMode="decimal" value={min} onChange={(e) => onMin(e.target.value)} placeholder="min" className="h-8 w-24 text-right" />
+        <Input aria-label={`${label}: at least`} inputMode="decimal" value={min} onChange={(e) => onMin(e.target.value)} placeholder="min" className="w-24 text-right" />
         <span className="text-sm text-muted-foreground" aria-hidden>
           ≤
         </span>
-        <Input aria-label={`${label}: at most`} inputMode="decimal" value={max} onChange={(e) => onMax(e.target.value)} placeholder="max" className="h-8 w-24 text-right" />
+        <Input aria-label={`${label}: at most`} inputMode="decimal" value={max} onChange={(e) => onMax(e.target.value)} placeholder="max" className="w-24 text-right" />
       </div>
     </fieldset>
   )
@@ -377,16 +378,16 @@ function AddRow({ keywords, onAdd, onClose }: { keywords: KeywordRow[]; onAdd: (
         <Plus className="size-4 text-muted-foreground" />
       </td>
       <td className="px-3 py-2">
-        <Input autoFocus aria-label="New keyword" value={v.keyword} onChange={(e) => set("keyword", e.target.value)} placeholder="movers in dubai" className="h-8" />
+        <Input autoFocus aria-label="New keyword" value={v.keyword} onChange={(e) => set("keyword", e.target.value)} placeholder="movers in dubai"  />
       </td>
       <td className="px-3 py-2">
-        <Input aria-label="Monthly searches" inputMode="numeric" value={v.avgMonthlySearches} onChange={(e) => set("avgMonthlySearches", e.target.value)} placeholder="12100" className="h-8 text-right" />
+        <Input aria-label="Monthly searches" inputMode="numeric" value={v.avgMonthlySearches} onChange={(e) => set("avgMonthlySearches", e.target.value)} placeholder="12100" className="text-right" />
       </td>
       <td className="px-3 py-2">
-        <Input aria-label="3-month change" value={v.threeMonthChange} onChange={(e) => set("threeMonthChange", e.target.value)} placeholder="0%" className="h-8 text-right" />
+        <Input aria-label="3-month change" value={v.threeMonthChange} onChange={(e) => set("threeMonthChange", e.target.value)} placeholder="0%" className="text-right" />
       </td>
       <td className="px-3 py-2">
-        <Select aria-label="Competition" value={v.competition} onChange={(e) => set("competition", e.target.value)} className="h-8">
+        <Select aria-label="Competition" value={v.competition} onChange={(e) => set("competition", e.target.value)} >
           <option value="">–</option>
           {COMPETITIONS.map((c) => (
             <option key={c}>{c}</option>
@@ -394,10 +395,10 @@ function AddRow({ keywords, onAdd, onClose }: { keywords: KeywordRow[]; onAdd: (
         </Select>
       </td>
       <td className="px-3 py-2">
-        <Input aria-label="Bid low" inputMode="decimal" value={v.topOfPageBidLow} onChange={(e) => set("topOfPageBidLow", e.target.value)} placeholder="0.00" className="h-8 text-right" />
+        <Input aria-label="Bid low" inputMode="decimal" value={v.topOfPageBidLow} onChange={(e) => set("topOfPageBidLow", e.target.value)} placeholder="0.00" className="text-right" />
       </td>
       <td className="px-3 py-2">
-        <Input aria-label="Bid high" inputMode="decimal" value={v.topOfPageBidHigh} onChange={(e) => set("topOfPageBidHigh", e.target.value)} placeholder="0.00" className="h-8 text-right" />
+        <Input aria-label="Bid high" inputMode="decimal" value={v.topOfPageBidHigh} onChange={(e) => set("topOfPageBidHigh", e.target.value)} placeholder="0.00" className="text-right" />
       </td>
       <td className="px-3 py-2 text-right whitespace-nowrap">
         <Button size="sm" onClick={submit}>

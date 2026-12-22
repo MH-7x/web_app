@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 
+import { PageHeader } from "@/components/page-header"
 import { ProjectForm } from "@/components/proposals/project-form"
 
-export const metadata: Metadata = { title: "New Project" }
+export const metadata: Metadata = { title: "New proposal" }
 
 export default function NewProjectPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">New Project</h1>
-        <p className="text-sm text-muted-foreground">Fill in what the client told you. Nothing is sent to them.</p>
-      </header>
+    <div className="mx-auto max-w-4xl space-y-4 md:space-y-6">
+      <PageHeader title="New proposal" description="Nothing is sent to the client" />
       <ProjectForm mode="create" />
     </div>
   )

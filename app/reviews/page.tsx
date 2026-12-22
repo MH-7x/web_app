@@ -4,8 +4,9 @@ import { cookies } from "next/headers"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
+import { PageHeader } from "@/components/page-header"
 import { ReviewsWorkspace, type ReviewFilterState } from "@/components/reviews/workspace"
-import { TableSkeleton } from "@/components/skeletons"
+import { ReviewsSkeleton } from "@/components/skeletons"
 import { ACTIVE_CLIENT_COOKIE } from "@/lib/constants"
 import { getReviewSummary, listReviewClients, listReviews } from "@/lib/reviews"
 import { isReplyStatus, type RatingFilter } from "@/lib/reviews-types"
@@ -16,12 +17,18 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default function ReviewsPage(props: PageProps<"/reviews">) {
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Reviews</h1>
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
       <Suspense fallback={null}>
         <GeminiKeyBanner />
       </Suspense>
-      <Suspense fallback={<TableSkeleton rows={5} />}>
+      <Suspense
+        fallback={
+          <>
+            <PageHeader title="Reviews" description="Monitor and manage client reviews" />
+            <ReviewsSkeleton />
+          </>
+        }
+      >
         <ReviewsContent searchParams={props.searchParams} />
       </Suspense>
     </div>
@@ -52,5 +59,5 @@ async function ReviewsContent({ searchParams }: { searchParams: PageProps<"/revi
     replyStatus: filters.status === "all" ? undefined : filters.status,
   })
 
-  return <ReviewsWorkspace reviews={reviews} summary={summary} clients={clients} activeClient={activeClient} filters={filters} />
+  return <ReviewsWorkspace reviews={reviews} summary={summary} clients={clients} filters={filters} />
 }

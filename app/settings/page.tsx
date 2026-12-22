@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
+import { PageHeader } from "@/components/page-header"
 import { getSession } from "@/lib/auth"
 import { SettingsSkeleton } from "@/components/skeletons"
 import { SettingsWorkspace } from "@/components/settings/workspace"
@@ -13,8 +14,8 @@ export const metadata: Metadata = { title: "Settings" }
 
 export default function SettingsPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+    <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+      <PageHeader title="Settings" description="Business details, API keys, prompts and users" />
       <Suspense fallback={<SettingsSkeleton />}>
         <Loaded />
       </Suspense>

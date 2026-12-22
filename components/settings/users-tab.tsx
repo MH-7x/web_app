@@ -63,13 +63,13 @@ export function UsersTab({ currentUserId }: { currentUserId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold">Users</h2>
-          <p className="text-sm text-muted-foreground">Everyone who can sign in to the dashboard. Deactivated users are blocked straight away but their history is kept.</p>
+          <p className="text-sm text-muted-foreground">Deactivated users cannot sign in</p>
         </div>
-        <Button size="lg" onClick={() => setEditing("new")}>
-          <Plus /> Add User
+        <Button onClick={() => setEditing("new")}>
+          <Plus /> Add user
         </Button>
       </div>
 
@@ -77,41 +77,41 @@ export function UsersTab({ currentUserId }: { currentUserId: string }) {
 
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-muted/60 text-left text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+          <table className="data-table min-w-190">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Email</th>
-                <th className="px-4 py-3 font-medium">Role</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Created</th>
-                <th className="px-4 py-3 font-medium">Last login</th>
-                <th className="px-4 py-3 text-right font-medium">Actions</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Last login</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {users === null && !error && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={7} className="py-10 text-center text-muted-foreground">
                     <Loader2 className="mx-auto size-5 animate-spin" />
                   </td>
                 </tr>
               )}
               {users?.map((u) => (
                 <tr key={u.id} className={u.isActive ? undefined : "text-muted-foreground"}>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="font-medium">
                     {u.name} {u.id === currentUserId && <span className="font-normal text-muted-foreground">(you)</span>}
                   </td>
-                  <td className="px-4 py-3">{u.email}</td>
-                  <td className="px-4 py-3">
+                  <td>{u.email}</td>
+                  <td>
                     <Badge variant={u.role === "super_admin" ? "default" : "muted"}>{roleLabel(u.role)}</Badge>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <Badge variant={u.isActive ? "success" : "destructive"}>{u.isActive ? "Active" : "Inactive"}</Badge>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">{day(u.createdAt)}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{when(u.lastLogin)}</td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap">{day(u.createdAt)}</td>
+                  <td className="whitespace-nowrap">{when(u.lastLogin)}</td>
+                  <td>
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon-sm" aria-label={`Edit ${u.name}`} onClick={() => setEditing(u)}>
                         <Pencil />
@@ -184,7 +184,7 @@ function UserDialog({ user, onClose, onSaved }: { user: UserRow | null; onClose:
     <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
       <DialogContent className="max-w-md">
         <DialogTitle>{user ? "Edit user" : "Add user"}</DialogTitle>
-        <DialogDescription>{user ? "Leave the password empty to keep the current one." : "They can sign in with this email and password straight away."}</DialogDescription>
+        <DialogDescription>{user ? "Empty password keeps the current one." : "Signs in with email and password."}</DialogDescription>
         <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="u-name">Name</Label>
@@ -197,11 +197,11 @@ function UserDialog({ user, onClose, onSaved }: { user: UserRow | null; onClose:
           <div className="space-y-1.5">
             <Label htmlFor="u-password">{user ? "New password" : "Password"}</Label>
             <Input id="u-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <p className="text-xs text-muted-foreground">At least 8 characters with an uppercase letter, a lowercase letter and a number.</p>
+            <p className="text-xs text-muted-foreground">8+ characters with upper case, lower case and a number</p>
           </div>
           <div className="space-y-1.5">
             <Label>Role</Label>
-            <p className="text-sm text-muted-foreground">{user ? roleLabel(user.role) : "Admin"} — can use everything except user management and deleting clients.</p>
+            <p className="text-sm text-muted-foreground">{user ? roleLabel(user.role) : "Admin"}. No user management or client deletion.</p>
           </div>
           {error && (
             <p role="alert" className="text-sm text-destructive">

@@ -40,8 +40,8 @@ export function AddReviewDialog({
 
   return (
     <>
-      <Button size="lg" onClick={() => setOpen(true)} disabled={clients.length === 0}>
-        <Plus /> Add Review
+      <Button onClick={() => setOpen(true)} disabled={clients.length === 0}>
+        <Plus /> Add reviews
       </Button>
       <Dialog
         open={open}
@@ -70,8 +70,8 @@ export function AddReviewDialog({
                     aria-controls={`${id}-panel-${t.id}`}
                     onClick={() => setTab(t.id)}
                     className={cn(
-                      "flex-1 rounded-md px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                      tab === t.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                      "flex-1 rounded-lg px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                      tab === t.id ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {t.label}
@@ -115,7 +115,7 @@ function AddReviewForm({ clients, defaultClientId, onClose, onAdded }: { clients
       const res = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientId, authorName, rating, text, date }) })
       const body = (await res.json().catch(() => null)) as { review?: ReviewDTO; error?: string } | null
       if (!res.ok || !body?.review) throw new Error(body?.error ?? `Request failed (${res.status}).`)
-      toast.success("Review added", { description: `${body.review.authorName}, ${body.review.rating}★` })
+      toast.success("Review added", { description: `${body.review.authorName}, ${body.review.rating} stars` })
       onAdded(body.review.id)
       onClose()
     } catch (err) {
@@ -150,7 +150,7 @@ function AddReviewForm({ clients, defaultClientId, onClose, onAdded }: { clients
         </div>
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium">Rating</legend>
-          <div role="radiogroup" aria-label="Star rating" className="flex h-9 items-center gap-1">
+          <div role="radiogroup" aria-label="Star rating" className="flex h-10 items-center gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -159,9 +159,9 @@ function AddReviewForm({ clients, defaultClientId, onClose, onAdded }: { clients
                 aria-checked={rating === n}
                 aria-label={`${n} ${n === 1 ? "star" : "stars"}`}
                 onClick={() => setRating(n)}
-                className="rounded p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-lg p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Star className={cn("size-6 transition-colors", n <= rating ? "fill-amber-400 text-amber-400" : "fill-transparent text-muted-foreground/40 hover:text-amber-400")} />
+                <Star className={cn("size-6 transition-colors", n <= rating ? "fill-warning text-warning" : "fill-transparent text-muted-foreground/40 hover:text-warning")} />
               </button>
             ))}
           </div>
@@ -188,7 +188,7 @@ function AddReviewForm({ clients, defaultClientId, onClose, onAdded }: { clients
           Cancel
         </Button>
         <Button type="submit" size="lg" disabled={saving}>
-          {saving && <Loader2 className="animate-spin" />} Add Review
+          {saving && <Loader2 className="animate-spin" />} Add review
         </Button>
       </DialogFooter>
     </form>

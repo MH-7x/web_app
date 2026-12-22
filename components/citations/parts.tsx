@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const STATUS_VARIANT: Record<CitationStatus, React.ComponentProps<typeof Badge>["variant"]> = {
   unchecked: "muted",
   listed: "success",
-  not_listed: "outline",
+  not_listed: "warning",
   issues_found: "destructive",
 }
 
@@ -16,7 +16,7 @@ export function StatusBadge({ status }: { status: CitationStatus }) {
   return <Badge variant={STATUS_VARIANT[status]}>{STATUS_LABEL[status]}</Badge>
 }
 
-const LINK_VARIANT: Record<LinkStatus | "none", React.ComponentProps<typeof Badge>["variant"]> = { none: "outline", pending: "muted", live: "success", dead: "destructive" }
+const LINK_VARIANT: Record<LinkStatus | "none", React.ComponentProps<typeof Badge>["variant"]> = { none: "outline", pending: "warning", live: "success", dead: "destructive" }
 
 export function LinkStatusBadge({ status }: { status: LinkStatus | "" }) {
   const key = status || "none"
@@ -25,8 +25,8 @@ export function LinkStatusBadge({ status }: { status: LinkStatus | "" }) {
 
 /** Text colour for a NAP score, keyed by `scoreTone`. */
 export const TONE_CLASS = {
-  good: "text-emerald-600 dark:text-emerald-400",
-  warn: "text-amber-600 dark:text-amber-400",
+  good: "text-success-text",
+  warn: "text-warning-text",
   bad: "text-destructive",
   none: "text-muted-foreground",
 } as const
@@ -54,7 +54,7 @@ export function MatchCell({ citation, field }: { citation: CitationDTO; field: M
   const ok = matchOf(citation, field)
   return (
     <span title={ok ? "Matches" : "Doesn't match"}>
-      {ok ? <Check aria-hidden className="mx-auto size-4 text-emerald-600 dark:text-emerald-400" /> : <X aria-hidden className="mx-auto size-4 text-destructive" />}
+      {ok ? <Check aria-hidden className="mx-auto size-4 text-success-text" /> : <X aria-hidden className="mx-auto size-4 text-destructive" />}
       <span className="sr-only">{ok ? "Matches" : "Doesn't match"}</span>
     </span>
   )
@@ -78,5 +78,5 @@ export function RelevantTags({ relevantFor }: { relevantFor: string[] }) {
 }
 
 export function Chip({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <span className={cn("rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground tabular-nums", className)}>{children}</span>
+  return <span className={cn("rounded-lg bg-muted px-2 py-1 text-xs font-medium text-muted-foreground tabular-nums", className)}>{children}</span>
 }

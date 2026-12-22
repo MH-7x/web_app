@@ -5,12 +5,13 @@ import { useMemo } from "react"
 import { Badge } from "@/components/ui/badge"
 import { diffWords } from "@/lib/diff"
 import { STRICTNESS, scoreTone, type Strictness } from "@/lib/humanizer-types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 const TONE_CLASS = {
   high: "bg-destructive/10 text-destructive",
-  mid: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-  low: "bg-chart-1/30 text-chart-5 dark:bg-chart-3/25 dark:text-chart-1",
+  mid: "bg-warning-light text-warning-text",
+  low: "bg-success-light text-success-text",
 } as const
 
 export function ScoreBadge({ score, label, className }: { score: number; label?: string; className?: string }) {
@@ -23,21 +24,9 @@ export function ScoreBadge({ score, label, className }: { score: number; label?:
 
 export function StrictnessToggle({ value, onChange, disabled }: { value: Strictness; onChange: (v: Strictness) => void; disabled?: boolean }) {
   return (
-    <div role="radiogroup" aria-label="Strictness" className="flex gap-1.5">
+    <div role="radiogroup" aria-label="Strictness" className="flex flex-wrap gap-2">
       {STRICTNESS.map((s) => (
-        <button
-          key={s.id}
-          type="button"
-          role="radio"
-          aria-checked={value === s.id}
-          title={s.hint}
-          disabled={disabled}
-          onClick={() => onChange(s.id)}
-          className={cn(
-            "h-8 rounded-lg px-3.5 text-sm font-medium ring-1 transition-colors disabled:opacity-50",
-            value === s.id ? "bg-primary text-primary-foreground ring-primary" : "bg-background text-muted-foreground ring-border hover:text-foreground"
-          )}
-        >
+        <button key={s.id} type="button" role="radio" aria-checked={value === s.id} title={s.hint} disabled={disabled} onClick={() => onChange(s.id)} className={chipClass(value === s.id)}>
           {s.label}
         </button>
       ))}
@@ -58,7 +47,7 @@ export function DiffPair({ before, after, beforeScore, afterScore }: { before: s
 
 function DiffCard({ title, score, pieces }: { title: string; score: number; pieces: { text: string; changed: boolean }[] }) {
   return (
-    <section className="min-w-0 space-y-3 rounded-xl bg-card p-5 ring-1 ring-foreground/10" aria-label={title}>
+    <section className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4 md:p-6" aria-label={title}>
       <div className="flex items-center gap-2">
         <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{title}</h3>
         <ScoreBadge score={score} label="AI score" />
@@ -66,7 +55,7 @@ function DiffCard({ title, score, pieces }: { title: string; score: number; piec
       <p dir="auto" className="text-sm leading-relaxed whitespace-pre-wrap">
         {pieces.map((p, i) =>
           p.changed ? (
-            <mark key={i} className="rounded-sm bg-amber-300/60 px-0.5 text-foreground dark:bg-amber-400/30">
+            <mark key={i} className="rounded-sm bg-warning/25 px-0.5 text-foreground">
               {p.text}
             </mark>
           ) : (

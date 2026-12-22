@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, ArrowRight, Check, Loader2, Rocket } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { AuthCard, FormError, PageLoading } from "@/components/auth/auth-card"
@@ -12,9 +12,9 @@ import { SECURITY_QUESTIONS } from "@/lib/security-questions"
 import { cn } from "@/lib/utils"
 
 const CUSTOM = "__custom__"
-const STEPS = ["Account", "Security question", "Ready"] as const
+const STEPS = ["Account", "Security question", "Review"] as const
 const STRENGTH = ["", "Weak", "Fair", "Good", "Strong"] as const
-const STRENGTH_COLOR = ["", "bg-destructive", "bg-chart-2/70", "bg-chart-3", "bg-chart-4"] as const
+const STRENGTH_COLOR = ["", "bg-error", "bg-warning", "bg-success/70", "bg-success"] as const
 
 function StrengthMeter({ password }: { password: string }) {
   const score = passwordStrength(password)
@@ -86,14 +86,14 @@ export function SetupForm() {
   if (!ready) return <PageLoading />
 
   return (
-    <AuthCard title={["Create admin account", "Security question", "Ready!"][step]} subtitle="Initial setup">
+    <AuthCard title={["Create admin account", "Security question", "Review"][step]} subtitle="Initial setup">
       <ol className="mb-6 flex items-center gap-2" aria-label="Progress">
         {STEPS.map((label, i) => (
           <li key={label} className="flex flex-1 items-center gap-2" aria-current={i === step ? "step" : undefined}>
             <span
               className={cn(
                 "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                i < step ? "bg-primary text-primary-foreground" : i === step ? "bg-primary/15 text-primary ring-1 ring-primary" : "bg-muted text-muted-foreground"
+                i < step ? "bg-primary text-primary-foreground" : i === step ? "bg-primary/15 text-primary border border-primary" : "bg-muted text-muted-foreground"
               )}
             >
               {i < step ? <Check className="size-3.5" /> : i + 1}
@@ -116,7 +116,7 @@ export function SetupForm() {
       >
         {step === 0 && (
           <>
-            <p className="text-sm text-muted-foreground">This is the first time the dashboard is being used. Create the super admin account that manages everyone else.</p>
+            <p className="text-sm text-muted-foreground">Create the super admin account.</p>
             <div className="space-y-1.5">
               <Label htmlFor="su-name">Full name</Label>
               <Input id="su-name" autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
@@ -139,7 +139,7 @@ export function SetupForm() {
 
         {step === 1 && (
           <>
-            <p className="text-sm text-muted-foreground">If you forget your password, answering this question lets you set a new one. Pick something only you would know.</p>
+            <p className="text-sm text-muted-foreground">Used to reset a forgotten password.</p>
             <div className="space-y-1.5">
               <Label htmlFor="su-question">Question</Label>
               <Select id="su-question" value={choice} onChange={(e) => setChoice(e.target.value)}>
@@ -201,8 +201,8 @@ export function SetupForm() {
             </Button>
           ) : (
             <Button type="submit" size="lg" disabled={pending}>
-              {pending ? <Loader2 className="animate-spin" /> : <Rocket />}
-              {pending ? "Creating…" : "Create Account & Start"}
+              {pending && <Loader2 className="animate-spin" />}
+              Create account
             </Button>
           )}
         </div>

@@ -198,7 +198,7 @@ export function GenerateWizard({
     >
       <DialogTrigger render={<Button size="lg" id="gbp-generate-trigger" />}>
         {running ? <Loader2 className="animate-spin" /> : <Sparkles />}
-        {running ? `Writing ${job!.written}/${job!.total}…` : "Generate Posts"}
+        {running ? `Writing ${job!.written}/${job!.total}…` : "Generate posts"}
       </DialogTrigger>
 
       <DialogContent className="max-w-xl">
@@ -224,7 +224,7 @@ export function GenerateWizard({
               {STEPS.map((s, i) => (
                 <li key={s} aria-current={i === step ? "step" : undefined} className="flex-1">
                   <div className={cn("h-1 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-muted")} />
-                  <span className={cn("mt-1.5 block text-[11px] font-medium", i === step ? "text-foreground" : "text-muted-foreground")}>{s}</span>
+                  <span className={cn("mt-1.5 block text-xs font-medium", i === step ? "text-foreground" : "text-muted-foreground")}>{s}</span>
                 </li>
               ))}
             </ol>
@@ -255,7 +255,7 @@ export function GenerateWizard({
                     <Label htmlFor="w-weeks">
                       How many weeks of posts? <span className="font-semibold tabular-nums">{weeks}</span>
                     </Label>
-                    <input id="w-weeks" type="range" min={1} max={MAX_WEEKS} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} className="block h-9 w-full accent-primary" />
+                    <input id="w-weeks" type="range" min={1} max={MAX_WEEKS} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} className="block h-10 w-full accent-primary" />
                     <p className="rounded-lg bg-primary/5 px-3 py-2 text-sm">
                       <span className="font-medium">{POSTS_PER_WEEK} posts every week</span> → {total} posts in total
                     </p>
@@ -295,9 +295,9 @@ export function GenerateWizard({
                   {keywords.length > 0 && (
                     <ul className="flex flex-wrap gap-2">
                       {keywords.map((k) => (
-                        <li key={k} className="flex items-center gap-1.5 rounded-md bg-primary/10 py-1 pr-1 pl-2.5 text-sm text-primary">
+                        <li key={k} className="flex items-center gap-1.5 rounded-lg bg-primary/10 py-1 pr-1 pl-2.5 text-sm text-primary">
                           {k}
-                          <button type="button" aria-label={`Remove ${k}`} onClick={() => setKeywords((cur) => cur.filter((x) => x !== k))} className="rounded p-0.5 hover:bg-primary/15">
+                          <button type="button" aria-label={`Remove ${k}`} onClick={() => setKeywords((cur) => cur.filter((x) => x !== k))} className="relative after:absolute after:-inset-2.5 rounded p-0.5 hover:bg-primary/15">
                             <X className="size-3.5" />
                           </button>
                         </li>
@@ -310,7 +310,7 @@ export function GenerateWizard({
                       {suggestionsFor(client)
                         .filter((s) => !keywords.includes(s))
                         .map((s) => (
-                          <button key={s} type="button" onClick={() => setKeywords((cur) => [...new Set([...cur, s])].slice(0, MAX_KEYWORDS))} className="rounded-md bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
+                          <button key={s} type="button" onClick={() => setKeywords((cur) => [...new Set([...cur, s])].slice(0, MAX_KEYWORDS))} className="rounded-lg bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
                             + {s}
                           </button>
                         ))}
@@ -334,7 +334,7 @@ export function GenerateWizard({
                           role="radio"
                           aria-checked={language === l.value}
                           onClick={() => setLanguage(l.value)}
-                          className={cn("flex flex-col gap-1 rounded-xl p-3 text-start ring-1 transition-colors", language === l.value ? "bg-primary/5 ring-2 ring-primary" : "bg-muted/40 ring-transparent hover:bg-muted")}
+                          className={cn("flex flex-col gap-1 rounded-xl p-3 text-start border transition-colors", language === l.value ? "bg-primary/5 border-primary ring-1 ring-primary" : "bg-muted/40 border-transparent hover:bg-muted")}
                         >
                           <span className="flex items-center justify-between font-semibold" lang={l.lang}>
                             {l.title}
@@ -353,7 +353,7 @@ export function GenerateWizard({
                     <Row label="Keywords" value={keywords.join(", ")} />
                   </dl>
                   <p className="text-xs text-muted-foreground">
-                    SEO-optimised, natural-sounding drafts, each with a call to action and an image prompt. Allow about a minute per post. They appear on the calendar as they are written, and you can close this window meanwhile.
+                    About a minute per post. You can close this window while they generate.
                   </p>
                 </div>
               )}
@@ -376,7 +376,7 @@ export function GenerateWizard({
               ) : (
                 <Button size="lg" onClick={generate} disabled={starting}>
                   {starting ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                  {starting ? "Starting…" : `Generate ${total} posts`}
+                  {`Generate ${total} posts`}
                 </Button>
               )}
             </DialogFooter>
@@ -403,7 +403,7 @@ function ProgressView({ job, onDone, onAnother }: { job: GbpJobSnapshot; onDone:
     <div aria-live="polite" className="space-y-5">
       <div className="space-y-1">
         <DialogTitle className="flex items-center gap-2">
-          {running ? <Loader2 className="size-5 animate-spin text-primary" /> : job.status === "completed" ? <CheckCircle2 className="size-5 text-emerald-500" /> : null}
+          {running ? <Loader2 className="size-5 animate-spin text-primary" /> : job.status === "completed" ? <CheckCircle2 className="size-5 text-success" /> : null}
           {running ? "Writing your posts" : job.status === "completed" ? "Posts ready" : "Stopped early"}
         </DialogTitle>
         <DialogDescription>{job.message}</DialogDescription>

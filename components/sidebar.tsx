@@ -1,89 +1,94 @@
 "use client"
 
-import {
-  CalendarDays,
-  KeyRound,
-  FileText,
-  LayoutDashboard,
-  Link2,
-  Megaphone,
-  MessageCircle,
-  Search,
-  Settings,
-  Users,
-  Wand2,
-  Box,
-} from "lucide-react"
+import { PanelLeftClose, PanelLeftOpen, Truck } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useSyncExternalStore } from "react"
 
-import { cn } from "@/lib/utils"
+import { Avatar } from "@/components/shell/avatar"
+import { LogoutButton } from "@/components/shell/logout-button"
+import { NavList } from "@/components/shell/nav-list"
+import { roleLabel } from "@/lib/roles"
 
-const NAV = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/clients", label: "Clients", icon: Users },
-  { href: "/content", label: "Content", icon: FileText },
-  { href: "/ads", label: "Facebook Ads", icon: Megaphone },
-  { href: "/gbp-posts", label: "GBP Posts", icon: CalendarDays },
-  { href: "/social", label: "Social Calendar", icon: CalendarDays },
-  { href: "/reviews", label: "Reviews", icon: MessageCircle },
-  { href: "/seo", label: "SEO Audit", icon: Search },
-  { href: "/citations", label: "Citations", icon: Link2 },
-  { href: "/keywords", label: "Keywords", icon: KeyRound },
-  { href: "/humanizer", label: "Humanizer", icon: Wand2 },
-  { href: "/proposals", label: "Proposals", icon: FileText },
-] as const
+export type SidebarUser = { name: string; role: string }
 
-function NavLink({ href, label, icon: Icon, active }: { href: string; label: string; icon: typeof Users; active: boolean }) {
+export function Brand({ rail = false, onNavigate }: { rail?: boolean; onNavigate?: () => void }) {
   return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors",
-        active
-          ? "bg-sidebar-primary text-sidebar-primary-foreground"
-          : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-      )}
-    >
-      <Icon className="size-4 shrink-0" />
-      {label}
+    <Link href="/" onClick={onNavigate} className={rail ? "flex min-w-0 items-center gap-3 rail:justify-center" : "flex min-w-0 items-center gap-3"}>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <Truck aria-hidden className="size-5" />
+      </span>
+      <span className={rail ? "text-sm leading-tight font-bold rail:sr-only" : "text-sm leading-tight font-bold"}>
+        Movers
+        <br />
+        Marketing Hub
+      </span>
     </Link>
   )
 }
 
-/** usePathname() is runtime data, so the live sidebar streams in behind this static one. */
-export function Sidebar() {
-  return <SidebarView pathname={usePathname()} />
+/* The collapsed state is a class on <html> (set before paint by the script in the layout), so CSS does the resizing. */
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+  return () => observer.disconnect()
 }
+const isCollapsed = () => document.documentElement.classList.contains("sidebar-collapsed")
 
-export function SidebarFallback() {
-  return <SidebarView pathname="" />
-}
+function CollapseButton() {
+  const collapsed = useSyncExternalStore(subscribe, isCollapsed, () => false)
+  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose
 
-function SidebarView({ pathname }: { pathname: string }) {
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`))
+  function toggle() {
+    const next = document.documentElement.classList.toggle("sidebar-collapsed")
+    try {
+      localStorage.setItem("sidebar", next ? "collapsed" : "open")
+    } catch {
+      // storage unavailable (private mode): the choice just will not persist
+    }
+  }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-[200px] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
-      <Link href="/" className="flex h-12 shrink-0 items-center gap-2 border-b border-sidebar-border px-3">
-        <span className="flex size-7 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-          <Box className="size-4" />
-        </span>
-        <span className="leading-tight">
-          <span className="block text-[13px] font-semibold">UAE Marketing</span>
-          <span className="block text-[10px] font-medium tracking-wider text-muted-foreground uppercase">Hub · Movers</span>
-        </span>
-      </Link>
+    <button
+      type="button"
+      onClick={toggle}
+      aria-expanded={!collapsed}
+      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      className="hidden size-10 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-muted hover:text-foreground lg:flex"
+    >
+      <Icon className="size-5" />
+    </button>
+  )
+}
 
-      <nav aria-label="Main navigation" className="flex-1 space-y-0.5 overflow-y-auto p-2">
-        {NAV.map((item) => (
-          <NavLink key={item.href} {...item} active={isActive(item.href)} />
-        ))}
+/** usePathname() is runtime data, so the live sidebar streams in behind a static one. */
+export function Sidebar({ user }: { user: SidebarUser }) {
+  return <SidebarView pathname={usePathname()} user={user} />
+}
+
+export function SidebarFallback({ user }: { user: SidebarUser }) {
+  return <SidebarView pathname="" user={user} />
+}
+
+function SidebarView({ pathname, user }: { pathname: string; user: SidebarUser }) {
+  return (
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-(--sidebar-w) flex-col border-r border-border bg-sidebar md:flex print:hidden">
+      <div className="flex min-h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2 rail:flex-col rail:justify-center rail:px-2">
+        <Brand rail />
+        <CollapseButton />
+      </div>
+
+      <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto py-2">
+        <NavList pathname={pathname} rail />
       </nav>
 
-      <div className="border-t border-sidebar-border p-2">
-        <NavLink href="/settings" label="Settings" icon={Settings} active={isActive("/settings")} />
+      <div className="flex shrink-0 items-center gap-3 border-t border-border p-3 rail:flex-col rail:gap-1 rail:px-2">
+        <Avatar name={user.name} />
+        <div className="min-w-0 flex-1 rail:hidden">
+          <p className="truncate text-sm font-semibold">{user.name}</p>
+          <p className="truncate text-xs text-subtle">{roleLabel(user.role)}</p>
+        </div>
+        <LogoutButton />
       </div>
     </aside>
   )

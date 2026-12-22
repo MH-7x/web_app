@@ -12,6 +12,7 @@ import { StatusDialog } from "@/components/citations/status-dialog"
 import { EmptyState } from "@/components/empty-state"
 import { Button } from "@/components/ui/button"
 import { isBacklink, isNapCitation, type CitationClient, type CitationDTO, type CompetitorDTO } from "@/lib/citations-types"
+import { chipClass } from "@/components/tab-styles"
 import { cn } from "@/lib/utils"
 
 /** which kind of source the tab shows */
@@ -66,10 +67,10 @@ export function MyCitations({
       <EmptyState
         icon={ListChecks}
         title="Citation tracking hasn't started for this client"
-        description={`Initialize citation tracking for this client. This adds every directory and backlink source that suits a ${client.category.replace("_", " ")} business, ready to check one by one. You can add more in Citation Sources.`}
+        description={`Adds every directory and backlink source for a ${client.category.replace("_", " ")} business.`}
       >
         <Button size="lg" onClick={initialize} disabled={initializing}>
-          {initializing ? <Loader2 className="animate-spin" /> : <Plus />} Initialize Citation Tracking
+          {initializing ? <Loader2 className="animate-spin" /> : <Plus />} Initialize citation tracking
         </Button>
       </EmptyState>
     )
@@ -85,7 +86,7 @@ export function MyCitations({
   return (
     <div className="space-y-5">
       {untracked > 0 && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-primary/5 px-4 py-3 text-sm ring-1 ring-primary/20">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-primary/5 px-4 py-3 text-sm border border-primary/20">
           <p className="flex-1">
             <span className="font-medium">{untracked} {untracked === 1 ? "source" : "sources"}</span> in the master list {untracked === 1 ? "isn't" : "aren't"} being tracked for this client yet.
           </p>
@@ -102,7 +103,7 @@ export function MyCitations({
             type="button"
             aria-pressed={kind === k.id}
             onClick={() => setKind(k.id)}
-            className={cn("flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm ring-1 transition-colors", kind === k.id ? "bg-primary text-primary-foreground ring-primary" : "bg-background ring-foreground/10 hover:bg-muted")}
+            className={chipClass(kind === k.id)}
           >
             {k.label}
             <span className={cn("text-xs tabular-nums", kind === k.id ? "text-primary-foreground/80" : "text-muted-foreground")}>{kindCount[k.id]}</span>
@@ -124,7 +125,7 @@ export function MyCitations({
         <section aria-label="Backlinks" className="space-y-3">
           {kind === "all" && <h2 className="text-sm font-semibold">Backlinks</h2>}
           {backlinks.length === 0 ? (
-            <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-sm text-muted-foreground">No backlink sources are being tracked for this client. Use Add to tracking above to include them.</p>
+            <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-sm text-muted-foreground">No backlink sources tracked. Use Add to tracking.</p>
           ) : (
             <BacklinksTable clientId={client.id} citations={backlinks} onReplace={replace} />
           )}

@@ -24,7 +24,7 @@ export default function PrivacyPage() {
     <LegalShell>
       <div className="space-y-9">
         <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Privacy Policy</h1>
           <p className="text-sm text-muted-foreground">Last updated {PRIVACY_LAST_UPDATED}</p>
           <p className="text-sm leading-relaxed text-muted-foreground">
             This policy explains what information {LEGAL_APP_NAME} (&quot;the dashboard&quot;) collects, how it is used and how you can have it removed. The

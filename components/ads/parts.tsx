@@ -13,7 +13,7 @@ export function LimitCounter({ value, max, className }: { value: number; max: nu
   return (
     <span
       aria-label={`${value} of ${max} characters${over ? ", over the limit" : ""}`}
-      className={cn("font-mono text-xs tabular-nums", over ? "font-semibold text-destructive" : "text-emerald-600 dark:text-emerald-400", className)}
+      className={cn("font-mono text-xs tabular-nums", over ? "font-semibold text-destructive" : "text-success-text", className)}
     >
       {value}/{max}
     </span>
@@ -22,18 +22,18 @@ export function LimitCounter({ value, max, className }: { value: number; max: nu
 
 export function BatchToggle({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+    <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm font-medium">
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50", checked ? "bg-primary" : "bg-muted-foreground/30")}
+        className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors after:absolute after:-inset-2 disabled:opacity-50", checked ? "bg-primary" : "bg-border-hover")}
       >
-        <span className={cn("absolute top-0.5 left-0.5 size-4 rounded-full bg-background shadow transition-transform", checked && "translate-x-4")} />
+        <span className={cn("absolute start-0.5 top-0.5 size-5 rounded-full bg-white transition-transform", checked && "translate-x-5 rtl:-translate-x-5")} />
       </button>
-      Batch: All Emirates
+      All emirates served
     </label>
   )
 }
@@ -59,15 +59,15 @@ export function AdsActionBar({
 }) {
   const saved = !dirty && saveState !== "saving"
   return (
-    <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-card p-3 shadow-md ring-1 ring-foreground/10">
-      <Button type="button" size="sm" onClick={onExport}>
+    <div className="sticky bottom-19 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3 md:bottom-3">
+      <Button type="button" onClick={onExport}>
         <Download /> {exportLabel}
       </Button>
-      <Button type="button" variant="outline" size="sm" onClick={onSave} disabled={!dirty || saveState === "saving"}>
+      <Button type="button" variant="outline"  onClick={onSave} disabled={!dirty || saveState === "saving"}>
         {saveState === "saving" ? <Loader2 className="animate-spin" /> : saved ? <Check /> : <Save />}
-        {saveState === "saving" ? "Saving…" : saved ? "Saved to history" : "Save changes"}
+        {saved ? "Saved to history" : "Save changes"}
       </Button>
-      <Button type="button" variant="secondary" size="sm" onClick={onRegenerate} disabled={loading}>
+      <Button type="button" variant="ghost" onClick={onRegenerate} disabled={loading}>
         <RefreshCw className={cn(loading && "animate-spin")} /> Regenerate
       </Button>
       {children}

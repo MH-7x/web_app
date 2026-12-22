@@ -63,7 +63,7 @@ function Body({ clientId, clientName, onClose }: { clientId: string; clientName:
         </p>
       )}
       {markdown && (
-        <div className="max-h-[60vh] space-y-3 overflow-y-auto rounded-lg bg-muted/30 p-5 ring-1 ring-foreground/10">
+        <div className="max-h-[60vh] space-y-3 overflow-y-auto rounded-lg bg-muted/30 p-5 border border-border">
           <Markdown source={markdown} />
         </div>
       )}
@@ -74,7 +74,7 @@ function Body({ clientId, clientName, onClose }: { clientId: string; clientName:
         </Button>
         {markdown && (
           <>
-            <CopyButton text={markdown} label="Copy Markdown" />
+            <CopyButton text={markdown} label="Copy markdown" />
             <Button type="button" size="lg" onClick={() => downloadFile(`citation-report-${slugify(clientName)}.md`, markdown, "text/markdown")}>
               <Download /> Download .md
             </Button>
