@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // Vercel restores .next/cache between deployments, and Turbopack's saved work there can ship the previous
+    // deployment's stylesheet with the new pages. Compile from scratch on every build.
+    turbopackFileSystemCacheForBuild: false,
   },
   // native / ESM-only packages that must be loaded by Node, not bundled (the SEO audit crawler)
   serverExternalPackages: ["puppeteer", "lighthouse", "exceljs"],
